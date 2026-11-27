@@ -1,0 +1,56 @@
+import io
+import unittest
+from contextlib import redirect_stderr
+from unittest.mock import patch
+
+from src.argparser import ArgParse
+
+
+class ArgParseTests(unittest.TestCase):
+    def parse(self, *argv: str) -> ArgParse:
+        with patch("sys.argv", ["eiga-cli", *argv]):
+            return ArgParse().parse()
+
+    def assertRejected(self, *argv: str) -> None:
+        with patch("sys.argv", ["eiga-cli", *argv]), redirect_stderr(io.StringIO()):
+            with self.assertRaises(SystemExit):
+                ArgParse().parse()
+
+    def test_redacted-source_search(self):
+        args = self.parse("--localized", "-s", "leo", "-y", "2023")
+        self.assertEqual("leo", args.query)
+        self.assertEqual("2023", args.year)
+        self.assertFalse(args.localized)
+        self.assertFalse(args.latest)
+        self.assertTrue(args.download)
+
+    def test_dubbed_search_and_play(self):
+        args = self.parse("--localized", "--localized", "--search", "Spider", "Man", "--play")
+        self.assertEqual("Spider Man", args.query)
+        self.assertTrue(args.localized)
+        self.assertFalse(args.download)
+
+    def test_latest_listing(self):
+        latest = self.parse("--localized", "--latest")
+        self.assertTrue(latest.latest)
+        self.assertIsNone(latest.query)
+        self.assertFalse(latest.localized)
+
+    def test_legacy_commands_and_missing_provider_are_rejected(self):
+        self.assertRejected("list-latest")
+        self.assertRejected("list-localized")
+        self.assertRejected("-s", "leo")
+        self.assertRejected("--localized", "-s", "leo")
+
+    def test_unsupported_and_conflicting_flags_are_rejected(self):
+        self.assertRejected("--localized", "--localized", "--latest")
+        self.assertRejected("--localized", "--latest", "-s", "leo")
+        self.assertRejected("--localized", "--latest", "-y", "2023")
+        self.assertRejected("--localized", "-y", "2023")
+        self.assertRejected("--localized")
+        self.assertRejected("--localized", "--localized")
+        self.assertRejected("--localized", "-p", "-d")
+
+
+if __name__ == "__main__":
+    unittest.main()
