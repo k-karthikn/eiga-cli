@@ -3,11 +3,16 @@
         "redacted-source": "https://redacted-source36.com",
         "redacted-source": "https://isaiidub.com/"
     },
-    "config_url": "https://raw.githubusercontent.com/HaimiyaKurotsuki/eiga-cli/refs/heads/main/config/config.json",
     "download_path": "~/Downloads/",
     "endpoints": {
         "redacted-source_home": "/home.html",
-        "dubbed_movies": "/localized-localized-movies/"
+        "redacted-source_atoz": "/localized-atoz-movies/",
+        "redacted-source_by_letter": "/localized-movies/{first}/",
+        "redacted-source_by_year": "/localized-{year}-movies/",
+        "dubbed_movies": "/localized-localized-movies/",
+        "redacted-source_atoz_dubbed": "/localized-atoz-localized-movies/",
+        "redacted-source_by_letter_dubbed": "/localized-atoz-localized-movies/{first}",
+        "redacted-source_by_year_dubbed": "/localized-{year}-localized-movies/"
     },
     "headers": {
         "User-Agent": "Mozilla/5.0 (X11; Linux x86_64)"
