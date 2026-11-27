@@ -77,6 +77,7 @@ class ConfigTests(unittest.TestCase):
                 "redacted-source_atoz_dubbed": "/localized/{first}/",
                 "redacted-source_by_letter_dubbed": "/localized/letter/{first}",
                 "redacted-source_by_year_dubbed": "/localized/{year}/",
+                "redacted-source_english_movies": "/english/all/",
             }}))
             config = Config(local, root / "cache.json")
         self.assertEqual("https://redacted-source.ski/start.html", config.redacted-source_home_endpoint)
@@ -85,6 +86,9 @@ class ConfigTests(unittest.TestCase):
         self.assertEqual("/localized/2025/", config.endpoint("redacted-source_by_year_dubbed", year="2025"))
         self.assertEqual("/localized/letter/a", config.endpoint("redacted-source_by_letter_dubbed", first="a"))
         self.assertEqual("/localized-all/", config.dubbed_movies_path)
+        self.assertEqual("/english/all/", config.redacted-source_english_movies_path)
+        self.assertEqual("https://isaiidub.com/english/all/",
+                         config.redacted-source_english_movies_endpoint)
 
     def test_missing_and_invalid_endpoints_fall_back_to_defaults(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -93,6 +97,7 @@ class ConfigTests(unittest.TestCase):
             local.write_text(json.dumps({"endpoints": {
                 "redacted-source_atoz": "not-a-path",
                 "dubbed_movies": 42,
+                "redacted-source_english_movies": "not-a-path",
             }}))
             config = Config(local, root / "cache.json")
         self.assertEqual("/localized-atoz-movies/", config.redacted-source_atoz_path)
@@ -100,6 +105,10 @@ class ConfigTests(unittest.TestCase):
         self.assertEqual("/localized-movies/{first}/", config.redacted-source_by_letter_path)
         self.assertEqual("/localized-atoz-localized-movies/{first}",
                          config.redacted-source_by_letter_dubbed_path)
+        self.assertEqual("/movie/hollywood-movies-in-english/",
+                         config.redacted-source_english_movies_path)
+        self.assertEqual("https://isaiidub.com/movie/hollywood-movies-in-english/",
+                         config.redacted-source_english_movies_endpoint)
 
     def test_builtin_remote_url_is_used_even_if_local_config_url_differs(self):
         with tempfile.TemporaryDirectory() as directory:
