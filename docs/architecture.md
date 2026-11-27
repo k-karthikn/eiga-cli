@@ -18,8 +18,10 @@ under `if __name__ == "__main__"`.
 5. It catches `KeyboardInterrupt` (returns 130) and `(ScrapeError, ValueError)`
    (prints in red, returns 1).
 
-`run()` builds the provider through `get_provider(config, localized=args.localized)`,
-creates `ProviderRequest(query=args.query, year=args.year, latest=args.latest)`,
+`run()` builds the provider through
+`get_provider(config, localized=args.localized, english=args.english)`, creates
+`ProviderRequest(query=args.query, year=args.year, latest=args.latest,
+english=args.english)`,
 and opens one `httpx.AsyncClient(follow_redirects=True, timeout=30,
 headers=config.headers)` for the whole resolution. It then calls
 `await provider.resolve(client, request)`.
@@ -40,6 +42,8 @@ flowchart TD
     C --> D[get_provider]
     D -->|localized| D2[DubbedProvider]
     D2 --> D3[redacted-source localized + redacted-source, in parallel]
+    D -->|english| D4[redacted-sourceProvider English catalogue]
+    D4 --> E
     D -->|plain localized| E[Provider.resolve]
     D3 --> E
     E --> F[Provider.list_movies: source-specific catalogue]
@@ -67,7 +71,7 @@ in `src/media.py`.
 | `src/utils.py` | URL canonicalization and text filters |
 | `src/providers/base.py` | Shared provider contract and shared resolution flow |
 | `src/providers/redacted-source/provider.py` | redacted-source catalogue, latest releases and localized catalogue |
-| `src/providers/redacted-source/provider.py` | redacted-source localized catalogue listing/search |
+| `src/providers/redacted-source/provider.py` | redacted-source localized and English catalogue listing/search |
 | `src/providers/localized/provider.py` | `--localized`: merges redacted-source + redacted-source into one tagged list |
 
 ## Fetching and security rules in `src/scraper.py`

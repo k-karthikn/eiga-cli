@@ -7,7 +7,8 @@ Source of truth: `src/argparser.py`, `main.py`, `README.md`,
 
 | Flag | Effect |
 | --- | --- |
-| `--localized` | Required by validation; selects the redacted-source provider (confirmed by the project owner: mandatory, no default) |
+| `--localized` | Selects the redacted-source provider; required unless `--english` is given (confirmed by the project owner: mandatory, no default) |
+| `--english` | Selects the redacted-source English movie catalogue; requires `--search` |
 | `--localized --localized -s MOVIE` | Searches **both** localized catalogues (redacted-source + redacted-source) and merges the results; `-y` is optional |
 | `--localized --latest` | Uses the redacted-source home endpoint's latest-release cards |
 | `-s`, `--search MOVIE...` | Search words joined with spaces into one query |
@@ -22,18 +23,25 @@ Source of truth: `src/argparser.py`, `main.py`, `README.md`,
 
 Each condition calls `self.parser.error(...)`:
 
-1. `--localized` missing → `Choose a source with --localized (add --localized for redacted-source).`
-2. `--localized` and `--latest` together → `--localized --localized --latest is not supported yet.`
-3. `--latest` with `--search` or `--year` → `--latest cannot be combined with --search or --year.`
+1. Neither `--localized` nor `--english` →
+   `Choose a source with --localized or --english (add --localized with --localized for redacted-source).`
+2. `--english` and `--localized` together → `--english cannot be combined with --localized.`
+3. `--english` and `--localized` together → `--english cannot be combined with --localized.`
+4. `--english` and `--latest` together → `--english --latest is not supported yet.`
+5. `--localized` and `--latest` together → `--localized --localized --latest is not supported yet.`
+6. `--latest` with `--search` or `--year` → `--latest cannot be combined with --search or --year.`
    Confirmed by the project owner: the latest list is very small, so search/year
    are not useful there.
-4. `--year` without `--search` → `--year requires --search.`
-5. `--localized` without `--search` → `--localized requires --search.`
-6. No `--search` and no `--latest` →
-   `Enter --localized --search MOVIE or --localized --latest.`
+7. `--year` without `--search` → `--year requires --search.`
+8. `--english` without `--search` → `--english requires --search.`
+9. `--localized` without `--search` → `--localized requires --search.`
+10. No `--search` and no `--latest` →
+    `Enter --localized --search MOVIE, --english --search MOVIE or --localized --latest.`
 
 A bare `--localized --localized` is rejected, per the project owner. `--localized` requires
-a query, while `-y` stays optional beside it.
+a query, while `-y` stays optional beside it. `--english` is an alternative
+source flag, not an extra filter: it must be used alone, and `-y` is optional
+beside its required query.
 
 `--localized --localized -s MOVIE` uses `DubbedProvider`, which queries the redacted-source
 localized catalogue and the redacted-source catalogue in parallel and returns one merged
@@ -47,6 +55,8 @@ printed and results from the other source are used.
 eiga-cli --localized -s leo -y 2023
 eiga-cli --localized --localized -s "Spider Man"
 eiga-cli --localized --localized -s virus -y 2026
+eiga-cli --english -s "Spider Man"
+eiga-cli --english -s avatar -y 2009
 eiga-cli --localized -s vikram --play
 eiga-cli --localized --latest
 ```
@@ -61,9 +71,10 @@ eiga-cli --localized --latest
 `--help` exits during `ArgParse().parse()`, before `Config()` and before any
 network request (also noted in `main.py`).
 
-## Planned language flags (not implemented)
+## Language flags
 
-`--localized` is currently the only language/provider flag. The project owner plans
-to add others in the same pattern, e.g. `--english` for native English movies
-and `--english --localized` for English localized movies. These are not in the parser
-yet; see [providers.md](providers.md).
+`--localized` and `--english` are the implemented language/provider flags. `--english`
+searches native English movies in the redacted-source catalogue; the project owner also
+plans `--english --localized` for English localized movies and further languages in the
+same pattern. `--english --localized` is deliberately rejected for now; see
+[providers.md](providers.md).
