@@ -12,7 +12,8 @@
         "dubbed_movies": "/localized-localized-movies/",
         "redacted-source_atoz_dubbed": "/localized-atoz-localized-movies/",
         "redacted-source_by_letter_dubbed": "/localized-atoz-localized-movies/{first}",
-        "redacted-source_by_year_dubbed": "/localized-{year}-localized-movies/"
+        "redacted-source_by_year_dubbed": "/localized-{year}-localized-movies/",
+        "redacted-source_english_movies": "/movie/hollywood-movies-in-english/"
     },
     "headers": {
         "User-Agent": "Mozilla/5.0 (X11; Linux x86_64)"
