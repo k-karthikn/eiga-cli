@@ -19,7 +19,16 @@ REMOTE_CONFIG_URL = "https://raw.githubusercontent.com/HaimiyaKurotsuki/eiga-cli
 DEFAULT_CONFIG = {
     "domains": {"redacted-source": "https://redacted-source.ski", "redacted-source": "https://isaiidub.com"},
     "download_path": "~/Downloads/",
-    "endpoints": {"redacted-source_home": "/home.html", "dubbed_movies": "/localized-localized-movies/"},
+    "endpoints": {
+        "redacted-source_home": "/home.html",
+        "redacted-source_atoz": "/localized-atoz-movies/",
+        "redacted-source_by_letter": "/localized-movies/{first}/",
+        "redacted-source_by_year": "/localized-{year}-movies/",
+        "dubbed_movies": "/localized-localized-movies/",
+        "redacted-source_atoz_dubbed": "/localized-atoz-localized-movies/",
+        "redacted-source_by_letter_dubbed": "/localized-atoz-localized-movies/{first}",
+        "redacted-source_by_year_dubbed": "/localized-{year}-localized-movies/",
+    },
     "headers": {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64)"},
     "junk_titles": [],
 }
@@ -127,15 +136,26 @@ class Config:
         self.domains = validate_domains(config["domains"])
         self.redacted-source = self.domains["redacted-source"]
         self.redacted-source = self.domains["redacted-source"]
+        defaults = DEFAULT_CONFIG["endpoints"]
         endpoints = config.get("endpoints") if isinstance(config.get("endpoints"), dict) else {}
-        home_path = endpoints.get("redacted-source_home", "/home.html")
-        dubbed_path = endpoints.get("dubbed_movies", "/localized-localized-movies/")
-        if not isinstance(home_path, str) or not home_path.startswith("/"):
-            home_path = "/home.html"
-        if not isinstance(dubbed_path, str) or not dubbed_path.startswith("/"):
-            dubbed_path = "/localized-localized-movies/"
-        self.redacted-source_home_endpoint = self.redacted-source + home_path
-        self.redacted-source_dubbed_movies_endpoint = self.redacted-source + dubbed_path
+
+        def path(name: str) -> str:
+            value = endpoints.get(name, defaults[name])
+            if not isinstance(value, str) or not value.startswith("/"):
+                Logger.log(f"Ignoring invalid {name} endpoint; using default")
+                value = defaults[name]
+            return value
+
+        self.redacted-source_home_path = path("redacted-source_home")
+        self.redacted-source_atoz_path = path("redacted-source_atoz")
+        self.redacted-source_by_letter_path = path("redacted-source_by_letter")
+        self.redacted-source_by_year_path = path("redacted-source_by_year")
+        self.dubbed_movies_path = path("dubbed_movies")
+        self.redacted-source_atoz_dubbed_path = path("redacted-source_atoz_dubbed")
+        self.redacted-source_by_letter_dubbed_path = path("redacted-source_by_letter_dubbed")
+        self.redacted-source_by_year_dubbed_path = path("redacted-source_by_year_dubbed")
+        self.redacted-source_home_endpoint = self.redacted-source + self.redacted-source_home_path
+        self.redacted-source_dubbed_movies_endpoint = self.redacted-source + self.dubbed_movies_path
         download_path = config.get("download_path")
         self.download_path = download_path if isinstance(download_path, str) and download_path else "~/Downloads/"
         headers = config.get("headers")
@@ -145,6 +165,15 @@ class Config:
                         if isinstance(headers, dict) else {})
         junk_titles = config.get("junk_titles")
         self.junks = [title for title in junk_titles if isinstance(title, str)] if isinstance(junk_titles, list) else []
+
+    def endpoint(self, name: str, **values: str) -> str:
+        """Fill a configured path template, e.g. `year=` or `first=`."""
+        template = getattr(self, f"{name}_path")
+        try:
+            return template.format(**values)
+        except (KeyError, ValueError, IndexError) as exc:
+            Logger.log(f"Invalid {name} endpoint template {template!r}: {exc}")
+            return template
 
     def fetch_config(self) -> bool:
         """Refresh domains from the trusted repository, retaining prior values on failure."""

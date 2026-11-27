@@ -8,19 +8,23 @@ class ArgParse:
             description="Browse, stream and download localized movies."
         )
 
-        # latest command
-        parser.add_argument(
-            "command",
-            nargs="?",
-            choices=["list-latest", "list-localized"],
-            help="Show latest or localized movies"
-        )
-
-        # localized search flag
+        # provider selection
         parser.add_argument(
             "--localized",
             action="store_true",
-            help="Search movie in localized lists"
+            help="Use the localized source (redacted-source; both sources with --localized)"
+        )
+
+        parser.add_argument(
+            "--localized",
+            action="store_true",
+            help="Search both redacted-source and redacted-source localized catalogues (requires --search)"
+        )
+
+        parser.add_argument(
+            "--latest",
+            action="store_true",
+            help="Show latest redacted-source releases"
         )
 
         # search
@@ -58,20 +62,23 @@ class ArgParse:
 
     def parse(self):
         args = self.parser.parse_args()
-        if args.command and args.search:
-            self.parser.error("Choose a command or --search, not both.")
+        if not args.localized:
+            self.parser.error("Choose a source with --localized (add --localized for redacted-source).")
+        if args.localized and args.latest:
+            self.parser.error("--localized --localized --latest is not supported yet.")
+        if args.latest and (args.search or args.year):
+            self.parser.error("--latest cannot be combined with --search or --year.")
         if args.year and not args.search:
             self.parser.error("--year requires --search.")
         if args.localized and not args.search:
             self.parser.error("--localized requires --search.")
-        if not args.command and not args.search:
-            self.parser.error("Enter --search MOVIE, list-latest, or list-localized.")
+        if not args.search and not args.latest:
+            self.parser.error("Enter --localized --search MOVIE or --localized --latest.")
 
         self.query = " ".join(args.search) if args.search else None
         self.year = args.year
-        self.isdubsearch = args.localized
-        self.latest = args.command == "list-latest"
-        self.localized = args.command == "list-localized"
+        self.latest = args.latest
+        self.localized = args.localized
 
         # Download is the default
         self.download = not args.play
