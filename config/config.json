@@ -1,0 +1,39 @@
+{
+    "domains": {
+        "redacted-source": "https://redacted-source36.com",
+        "redacted-source": "https://isaiidub.com/"
+    },
+    "config_url": "https://raw.githubusercontent.com/HaimiyaKurotsuki/eiga-cli/refs/heads/main/config/config.json",
+    "download_path": "~/Downloads/",
+    "endpoints": {
+        "redacted-source_home": "/home.html",
+        "dubbed_movies": "/localized-localized-movies/"
+    },
+    "headers": {
+        "User-Agent": "Mozilla/5.0 (X11; Linux x86_64)"
+    },
+    "junk_titles": [
+            "redacted-source33.com",
+            "localized A to Z Movies",
+            "localized Movies Collection",
+            "localized Single Parts Movies",
+            "localized HD Mobile Movies",
+            "localized localized Movies",
+            "localized Daily Movies",
+            "Request a Movie",
+            "Latest localized Web Series",
+            "Latest localized Web Serie",
+            "Download Now",
+            "Latest Movies Updates",
+            "»",
+            "«",
+            "Check out our Latest Updates",
+            "localized A-Z localized Movies",
+            "localized Yearly localized Movies",
+            "localized localized Collections",
+            "localized Genres localized Movies",
+            "localized HD localized Movies",
+            "localized localized Web Series",
+            "localized Chinese localized Movies"
+        ]
+}
