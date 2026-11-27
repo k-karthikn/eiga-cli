@@ -28,6 +28,7 @@ DEFAULT_CONFIG = {
         "redacted-source_atoz_dubbed": "/localized-atoz-localized-movies/",
         "redacted-source_by_letter_dubbed": "/localized-atoz-localized-movies/{first}",
         "redacted-source_by_year_dubbed": "/localized-{year}-localized-movies/",
+        "redacted-source_english_movies": "/movie/hollywood-movies-in-english/",
     },
     "headers": {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64)"},
     "junk_titles": [],
@@ -154,8 +155,10 @@ class Config:
         self.redacted-source_atoz_dubbed_path = path("redacted-source_atoz_dubbed")
         self.redacted-source_by_letter_dubbed_path = path("redacted-source_by_letter_dubbed")
         self.redacted-source_by_year_dubbed_path = path("redacted-source_by_year_dubbed")
+        self.redacted-source_english_movies_path = path("redacted-source_english_movies")
         self.redacted-source_home_endpoint = self.redacted-source + self.redacted-source_home_path
         self.redacted-source_dubbed_movies_endpoint = self.redacted-source + self.dubbed_movies_path
+        self.redacted-source_english_movies_endpoint = self.redacted-source + self.redacted-source_english_movies_path
         download_path = config.get("download_path")
         self.download_path = download_path if isinstance(download_path, str) and download_path else "~/Downloads/"
         headers = config.get("headers")
