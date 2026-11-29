@@ -13,9 +13,9 @@ Python 3.10+ terminal CLI (`main.py` → `src/`). Sources: redacted-source (`--l
 - `validate_domains()` requires exactly `redacted-source`, `redacted-source`, `redacted-source`; never hardcode source paths (use `endpoints`).
 - `--redacted-source` requires `--search`; no `--latest`; `--year` is appended only if the title lacks it.
 - redacted-source output is the site's raw `magnet:` link (never `.torrent`); group releases by quality with counts, sort by seeds.
-- Series picker is two-stage: packs vs individual episodes. `[file]` episodes ask Download/Watch; `[watch only]` goes straight to the browser player.
-- Watch fallback is a dedicated embed player from `srvMixin` (prefer ad-free `redacted-source VIP`); never return `lightserv/...` or the whole catalogue page. HLS is token/IP-bound; no stable direct media URL.
-- `kind="stream"` becomes `--kind stream` for the embedded player; magnets become `--kind magnet` and go to the OS torrent handler. Both bypass `yt-dlp`/`ffmpeg`/`vlc`. Preserve `#watch` fragments for stream links.
+- Series picker is two-stage: packs vs individual episodes. `[file]` episodes ask Download/Watch; `[watch only]` goes straight to the browser player; `a:false` offers pack magnets. Picker entries keep plain titles.
+- Watch fallback ranks `srvMixin` embeds (ad-free first, `redacted-source VIP` preferred), preflights redacted-source metadata, then offers packs or explicit ad-backed servers. Never return `lightserv/...`, a `#watch` page, or the whole catalogue. HLS is token/IP-bound; no stable direct media URL.
+- `kind="stream"` becomes `--kind stream` for the embedded player; magnets become `--kind magnet` and go to the OS torrent handler. Both bypass `yt-dlp`/`ffmpeg`/`vlc`. redacted-source stream links are dedicated embeds; the media layer still preserves fragments generically.
 - Never cache magnets in `CatalogueCache` (`secure_url()` rejects non-HTTPS).
 - Don't overwrite unrelated uncommitted files (e.g. `pyproject.toml`, `uv.lock`, `.vscode/`, `yes u are correct.md`).
 - Update `README.md`, `docs/`, task notes and test counts when behavior changes.
