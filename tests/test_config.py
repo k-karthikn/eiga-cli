@@ -16,14 +16,17 @@ class ConfigTests(unittest.TestCase):
             local = root / "local.json"
             cache = root / "cache.json"
             local.write_text(json.dumps({
-                "domains": {"redacted-source": "https://old.example", "redacted-source": "https://old-dub.example"},
+                "domains": {"redacted-source": "https://old.example", "redacted-source": "https://old-dub.example",
+                            "redacted-source": "https://old-redacted-source.example"},
                 "download_path": "~/Movies",
             }))
-            remote = {"domains": {"redacted-source": "https://new.example", "redacted-source": "https://new-dub.example/"}}
+            remote = {"domains": {"redacted-source": "https://new.example", "redacted-source": "https://new-dub.example/",
+                                  "redacted-source": "https://new-redacted-source.example"}}
             config = Config(local, cache, lambda _: json.dumps(remote).encode())
             self.assertTrue(config.fetch_config())
             self.assertEqual("https://new.example/home.html", config.redacted-source_home_endpoint)
             self.assertEqual("https://new-dub.example", config.redacted-source)
+            self.assertEqual("https://new-redacted-source.example", config.redacted-source)
             self.assertEqual("~/Movies", config.download_path)
             offline = Config(local, cache, lambda _: (_ for _ in ()).throw(OSError("offline")))
             self.assertEqual("https://new.example", offline.redacted-source)
@@ -35,7 +38,8 @@ class ConfigTests(unittest.TestCase):
             root = Path(directory)
             cache = root / "cache.json"
             cache.write_text(json.dumps({"domains": {
-                "redacted-source": "https://good.example", "redacted-source": "https://good-dub.example"}}))
+                "redacted-source": "https://good.example", "redacted-source": "https://good-dub.example",
+                "redacted-source": "https://good-redacted-source.example"}}))
             config = Config(root / "missing.json", cache,
                             lambda _: b'{"domains":{"redacted-source":"http://bad.example"}}')
             self.assertFalse(config.fetch_config())
@@ -78,6 +82,7 @@ class ConfigTests(unittest.TestCase):
                 "redacted-source_by_letter_dubbed": "/localized/letter/{first}",
                 "redacted-source_by_year_dubbed": "/localized/{year}/",
                 "redacted-source_english_movies": "/english/all/",
+                "yts_search": "/find?q={query}",
             }}))
             config = Config(local, root / "cache.json")
         self.assertEqual("https://redacted-source.ski/start.html", config.redacted-source_home_endpoint)
@@ -87,6 +92,8 @@ class ConfigTests(unittest.TestCase):
         self.assertEqual("/localized/letter/a", config.endpoint("redacted-source_by_letter_dubbed", first="a"))
         self.assertEqual("/localized-all/", config.dubbed_movies_path)
         self.assertEqual("/english/all/", config.redacted-source_english_movies_path)
+        self.assertEqual("/find?q=avatar+2009",
+                         config.endpoint("yts_search", query="avatar+2009"))
         self.assertEqual("https://isaiidub.com/english/all/",
                          config.redacted-source_english_movies_endpoint)
 
@@ -98,6 +105,7 @@ class ConfigTests(unittest.TestCase):
                 "redacted-source_atoz": "not-a-path",
                 "dubbed_movies": 42,
                 "redacted-source_english_movies": "not-a-path",
+                "yts_search": 42,
             }}))
             config = Config(local, root / "cache.json")
         self.assertEqual("/localized-atoz-movies/", config.redacted-source_atoz_path)
@@ -109,6 +117,7 @@ class ConfigTests(unittest.TestCase):
                          config.redacted-source_english_movies_path)
         self.assertEqual("https://isaiidub.com/movie/hollywood-movies-in-english/",
                          config.redacted-source_english_movies_endpoint)
+        self.assertEqual("/search?q={query}", config.yts_search_path)
 
     def test_builtin_remote_url_is_used_even_if_local_config_url_differs(self):
         with tempfile.TemporaryDirectory() as directory:

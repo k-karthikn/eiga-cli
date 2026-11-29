@@ -12,6 +12,7 @@ from src.providers import (
     redacted-sourceProvider,
     redacted-sourceProvider,
     ProviderRequest,
+    YtsProvider,
     choose_link,
     get_provider,
 )
@@ -244,8 +245,11 @@ class ProviderTests(unittest.IsolatedAsyncioTestCase):
             config = test_config(directory)
             self.assertIsInstance(get_provider(config, english=True), redacted-sourceProvider)
             self.assertIsInstance(get_provider(config), redacted-sourceProvider)
+            self.assertIsInstance(get_provider(config, redacted-source=True), YtsProvider)
             with self.assertRaisesRegex(ValueError, "cannot be combined"):
                 get_provider(config, english=True, localized=True)
+            with self.assertRaisesRegex(ValueError, "cannot be combined"):
+                get_provider(config, redacted-source=True, english=True)
 
     async def test_redacted-source_latest_uses_the_home_endpoint(self):
         calls = []

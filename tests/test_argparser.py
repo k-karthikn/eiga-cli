@@ -23,6 +23,7 @@ class ArgParseTests(unittest.TestCase):
         self.assertFalse(args.localized)
         self.assertFalse(args.english)
         self.assertFalse(args.latest)
+        self.assertFalse(args.redacted-source)
         self.assertTrue(args.download)
 
     def test_english_search_and_play(self):
@@ -45,6 +46,24 @@ class ArgParseTests(unittest.TestCase):
         self.assertTrue(latest.latest)
         self.assertIsNone(latest.query)
         self.assertFalse(latest.localized)
+
+    def test_yts_search(self):
+        args = self.parse("--redacted-source", "-s", "spider", "man", "2026", "-y", "2026")
+        self.assertEqual("spider man 2026", args.query)
+        self.assertEqual("2026", args.year)
+        self.assertTrue(args.redacted-source)
+        self.assertFalse(args.localized)
+        self.assertFalse(args.english)
+        self.assertFalse(args.latest)
+        self.assertTrue(args.download)
+
+    def test_yts_requires_search_and_rejects_conflicting_flags(self):
+        self.assertRejected("--redacted-source")
+        self.assertRejected("--redacted-source", "--latest")
+        self.assertRejected("--redacted-source", "-y", "2026")
+        self.assertRejected("--redacted-source", "--localized", "-s", "jjk")
+        self.assertRejected("--redacted-source", "--english", "-s", "jjk")
+        self.assertRejected("--redacted-source", "--localized", "-s", "jjk")
 
     def test_legacy_commands_and_missing_provider_are_rejected(self):
         self.assertRejected("list-latest")

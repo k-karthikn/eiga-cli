@@ -23,7 +23,7 @@ class RunTests(unittest.IsolatedAsyncioTestCase):
                 from main import run
                 self.assertEqual(0, await run(args, config))
 
-        get_provider.assert_called_once_with(config, localized=True, english=False)
+        get_provider.assert_called_once_with(config, localized=True, english=False, redacted-source=False)
         provider.resolve.assert_awaited_once()
         client, request = provider.resolve.await_args.args
         self.assertIsNotNone(client)
@@ -47,7 +47,7 @@ class RunTests(unittest.IsolatedAsyncioTestCase):
                 from main import run
                 self.assertEqual(0, await run(args, config))
 
-        get_provider.assert_called_once_with(config, localized=False, english=True)
+        get_provider.assert_called_once_with(config, localized=False, english=True, redacted-source=False)
         client, request = provider.resolve.await_args.args
         self.assertIsNotNone(client)
         self.assertEqual(ProviderRequest("avatar", "2009", False, True), request)

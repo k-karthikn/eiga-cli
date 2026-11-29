@@ -17,7 +17,8 @@ from src.logger import Logger
 
 REMOTE_CONFIG_URL = "https://raw.githubusercontent.com/HaimiyaKurotsuki/eiga-cli/refs/heads/main/config/config.json"
 DEFAULT_CONFIG = {
-    "domains": {"redacted-source": "https://redacted-source.ski", "redacted-source": "https://isaiidub.com"},
+    "domains": {"redacted-source": "https://redacted-source.ski", "redacted-source": "https://isaiidub.com",
+                "redacted-source": "https://redacted-source"},
     "download_path": "~/Downloads/",
     "endpoints": {
         "redacted-source_home": "/home.html",
@@ -29,6 +30,7 @@ DEFAULT_CONFIG = {
         "redacted-source_by_letter_dubbed": "/localized-atoz-localized-movies/{first}",
         "redacted-source_by_year_dubbed": "/localized-{year}-localized-movies/",
         "redacted-source_english_movies": "/movie/hollywood-movies-in-english/",
+        "yts_search": "/search?q={query}",
     },
     "headers": {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64)"},
     "junk_titles": [],
@@ -71,7 +73,8 @@ def validate_domains(data: object) -> dict[str, str]:
     if not isinstance(data, dict):
         raise ConfigError("Config must contain a domains object")
     try:
-        return {name: validate_domain(data[name]) for name in ("redacted-source", "redacted-source")}
+        return {name: validate_domain(data[name])
+                for name in ("redacted-source", "redacted-source", "redacted-source")}
     except KeyError as exc:
         raise ConfigError(f"Missing source domain: {exc.args[0]}") from exc
 
@@ -137,6 +140,7 @@ class Config:
         self.domains = validate_domains(config["domains"])
         self.redacted-source = self.domains["redacted-source"]
         self.redacted-source = self.domains["redacted-source"]
+        self.redacted-source = self.domains["redacted-source"]
         defaults = DEFAULT_CONFIG["endpoints"]
         endpoints = config.get("endpoints") if isinstance(config.get("endpoints"), dict) else {}
 
@@ -156,6 +160,7 @@ class Config:
         self.redacted-source_by_letter_dubbed_path = path("redacted-source_by_letter_dubbed")
         self.redacted-source_by_year_dubbed_path = path("redacted-source_by_year_dubbed")
         self.redacted-source_english_movies_path = path("redacted-source_english_movies")
+        self.yts_search_path = path("yts_search")
         self.redacted-source_home_endpoint = self.redacted-source + self.redacted-source_home_path
         self.redacted-source_dubbed_movies_endpoint = self.redacted-source + self.dubbed_movies_path
         self.redacted-source_english_movies_endpoint = self.redacted-source + self.redacted-source_english_movies_path
