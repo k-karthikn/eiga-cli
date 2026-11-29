@@ -24,7 +24,8 @@ under `if __name__ == "__main__"`.
 `run()` builds the provider through
 `get_provider(config, localized=args.localized, english=args.english, redacted-source=args.redacted-source)`,
 creates `ProviderRequest(query=args.query, year=args.year, latest=args.latest,
-english=args.english, redacted-source=args.redacted-source)`,
+english=args.english, redacted-source=args.redacted-source, download=args.download)` so providers can
+honor download intent (the default) versus play mode,
 and opens one `httpx.AsyncClient(follow_redirects=True, timeout=30,
 headers=config.headers)` for the whole resolution. It then calls
 `await provider.resolve(client, request)`.

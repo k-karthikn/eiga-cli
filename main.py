@@ -21,7 +21,8 @@ async def run(args: ArgParse, config: Config) -> int:
     provider = get_provider(config, localized=args.localized, english=args.english,
                             redacted-source=args.redacted-source)
     request = ProviderRequest(query=args.query, year=args.year, latest=args.latest,
-                              english=args.english, redacted-source=args.redacted-source)
+                              english=args.english, redacted-source=args.redacted-source,
+                              download=args.download)
     async with httpx.AsyncClient(follow_redirects=True, timeout=30,
                                  headers=config.headers) as client:
         resolved = await provider.resolve(client, request)
