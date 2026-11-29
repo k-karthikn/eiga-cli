@@ -7,36 +7,53 @@ Source of truth: `src/argparser.py`, `main.py`, `README.md`,
 
 | Flag | Effect |
 | --- | --- |
+| `--player-version` | Prints `eiga-player <embedded version>` and exits before config/network setup |
 | `--localized` | Selects the redacted-source provider; required unless `--english` is given (confirmed by the project owner: mandatory, no default) |
 | `--english` | Selects the redacted-source English movie catalogue; requires `--search` |
+| `--redacted-source` | Selects the redacted-source movie/series magnet catalogue; requires `--search`; release picker is grouped by quality (best-seeded first) |
 | `--localized --localized -s MOVIE` | Searches **both** localized catalogues (redacted-source + redacted-source) and merges the results; `-y` is optional |
 | `--localized --latest` | Uses the redacted-source home endpoint's latest-release cards |
 | `-s`, `--search MOVIE...` | Search words joined with spaces into one query |
 | `-y`, `--year YEAR` | Passed to the provider; requires `--search` |
-| `-p`, `--play` | Play via `Media.stream()` |
+| `-p`, `--play` | Play via the embedded eiga-player (VLC → mpv → player window → browser); redacted-source magnets go to the torrent handler |
 | `-d`, `--download` | Download via `Media.download()` (default when neither is given) |
 
 `-p` and `-d` are in one `argparse` mutually exclusive group. The positional
 `list-latest` / `list-localized` commands no longer exist.
 
+## `--redacted-source` interactive flow
+
+1. Pick a movie or series from search results.
+2. For a series, pick **Season / whole-show packs** or **Individual episodes**.
+3. For an individual episode marked `[file]`, pick **Download (magnet)** or
+   **Watch in player**. `[watch only]` episodes skip this prompt and go straight
+   to the embedded player. Watch mode uses the dedicated embed player from the
+   episode page's server list; Download mode hands the site's raw `magnet:` link
+   to the OS torrent handler.
+4. If several torrent files exist, pick a quality group (with counts) and then a
+   release, sorted by seed count.
+
 ## Validation in `ArgParse.parse()`
 
 Each condition calls `self.parser.error(...)`:
 
-1. Neither `--localized` nor `--english` →
-   `Choose a source with --localized or --english (add --localized with --localized for redacted-source).`
-2. `--english` and `--localized` together → `--english cannot be combined with --localized.`
-3. `--english` and `--localized` together → `--english cannot be combined with --localized.`
-4. `--english` and `--latest` together → `--english --latest is not supported yet.`
-5. `--localized` and `--latest` together → `--localized --localized --latest is not supported yet.`
-6. `--latest` with `--search` or `--year` → `--latest cannot be combined with --search or --year.`
+1. Neither `--localized`, `--english` nor `--redacted-source` →
+   `Choose a source with --localized, --english or --redacted-source (add --localized with --localized for redacted-source).`
+2. `--redacted-source` with `--localized`, `--english`, `--localized` or `--latest` → rejected as an
+   unsupported combination.
+4. `--english` and `--localized` together → `--english cannot be combined with --localized.`
+5. `--english` and `--localized` together → `--english cannot be combined with --localized.`
+6. `--english` and `--latest` together → `--english --latest is not supported yet.`
+7. `--localized` and `--latest` together → `--localized --localized --latest is not supported yet.`
+8. `--latest` with `--search` or `--year` → `--latest cannot be combined with --search or --year.`
    Confirmed by the project owner: the latest list is very small, so search/year
    are not useful there.
-7. `--year` without `--search` → `--year requires --search.`
-8. `--english` without `--search` → `--english requires --search.`
-9. `--localized` without `--search` → `--localized requires --search.`
-10. No `--search` and no `--latest` →
-    `Enter --localized --search MOVIE, --english --search MOVIE or --localized --latest.`
+9. `--year` without `--search` → `--year requires --search.`
+10. `--english` without `--search` → `--english requires --search.`
+11. `--localized` without `--search` → `--localized requires --search.`
+12. `--redacted-source` without `--search` → `--redacted-source requires --search.`
+13. No `--search` and no `--latest` →
+    `Enter --localized/--english/--redacted-source --search MOVIE or --localized --latest.`
 
 A bare `--localized --localized` is rejected, per the project owner. `--localized` requires
 a query, while `-y` stays optional beside it. `--english` is an alternative
@@ -57,6 +74,8 @@ eiga-cli --localized --localized -s "Spider Man"
 eiga-cli --localized --localized -s virus -y 2026
 eiga-cli --english -s "Spider Man"
 eiga-cli --english -s avatar -y 2009
+eiga-cli --redacted-source -s "spider man 2026"
+eiga-cli --redacted-source -s jjk -y 2020
 eiga-cli --localized -s vikram --play
 eiga-cli --localized --latest
 ```
@@ -68,12 +87,30 @@ eiga-cli --localized --latest
   reached `main()` and was printed in red.
 - `130` — `KeyboardInterrupt`.
 
-`--help` exits during `ArgParse().parse()`, before `Config()` and before any
-network request (also noted in `main.py`).
+`--help` and `--player-version` exit during `ArgParse().parse()`, before
+`Config()` and before any network request (also noted in `main.py`).
+
+Player exit statuses are mapped inside `src/player.py` to the booleans that
+produce these codes: `0` → success; `1` (no playback path worked), `2` (bad
+player arguments) and `130` (interrupt) → error/interrupt handling in `main()`.
+
+## Embedded player
+
+There is no companion player executable. `Media` hands the final URL to
+`src/player.play()`, which calls `eiga_player.cli.main()` in-process with
+`--kind media|stream|magnet`. Stream pages keep their `#watch` fragment;
+Referer/Cookie are passed as dedicated player flags and other headers as
+`--header`. On Termux, aarch64 and Linux hosts without a usable
+GTK/WebKit2/Soup backend the bridge sets `EIGA_NO_WEBVIEW=1`, so the player skips
+the native webview and uses its browser fallback without pywebview import
+tracebacks. The binary also
+accepts the internal `--_yt-dlp` flag before normal parsing; it runs the bundled
+`yt_dlp` module for mpv's shim and is not a source-selection flag.
 
 ## Language flags
 
-`--localized` and `--english` are the implemented language/provider flags. `--english`
+`--localized`, `--english` and `--redacted-source` are the implemented provider flags; redacted-source is a
+movie/series magnet catalogue rather than a language catalogue. `--english`
 searches native English movies in the redacted-source catalogue; the project owner also
 plans `--english --localized` for English localized movies and further languages in the
 same pattern. `--english --localized` is deliberately rejected for now; see
