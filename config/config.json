@@ -1,47 +1,10 @@
 {
-    "domains": {
-        "redacted-source": "https://redacted-source36.com",
-        "redacted-source": "https://isaiidub.com/",
-        "redacted-source": "https://redacted-source"
-    },
-    "download_path": "~/Downloads/",
-    "endpoints": {
-        "redacted-source_home": "/home.html",
-        "redacted-source_atoz": "/localized-atoz-movies/",
-        "redacted-source_by_letter": "/localized-movies/{first}/",
-        "redacted-source_by_year": "/localized-{year}-movies/",
-        "dubbed_movies": "/localized-localized-movies/",
-        "redacted-source_atoz_dubbed": "/localized-atoz-localized-movies/",
-        "redacted-source_by_letter_dubbed": "/localized-atoz-localized-movies/{first}",
-        "redacted-source_by_year_dubbed": "/localized-{year}-localized-movies/",
-        "redacted-source_english_movies": "/movie/hollywood-movies-in-english/",
-        "yts_search": "/search?q={query}"
-    },
-    "headers": {
-        "User-Agent": "Mozilla/5.0 (X11; Linux x86_64)"
-    },
-    "junk_titles": [
-            "redacted-source33.com",
-            "localized A to Z Movies",
-            "localized Movies Collection",
-            "localized Single Parts Movies",
-            "localized HD Mobile Movies",
-            "localized localized Movies",
-            "localized Daily Movies",
-            "Request a Movie",
-            "Latest localized Web Series",
-            "Latest localized Web Serie",
-            "Download Now",
-            "Latest Movies Updates",
-            "»",
-            "«",
-            "Check out our Latest Updates",
-            "localized A-Z localized Movies",
-            "localized Yearly localized Movies",
-            "localized localized Collections",
-            "localized Genres localized Movies",
-            "localized HD localized Movies",
-            "localized localized Web Series",
-            "localized Chinese localized Movies"
-        ]
+  "schema_version": 2,
+  "extensions_dir": "../extensions",
+  "download_path": "~/Downloads/",
+  "headers": {
+    "User-Agent": "Mozilla/5.0 (X11; Linux x86_64)"
+  },
+  "cache_ttl_seconds": 900,
+  "extensions": {}
 }
