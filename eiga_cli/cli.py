@@ -100,6 +100,7 @@ def build_global_parser(commands: list[tuple[str, str, tuple[str, ...]]]) -> arg
     sub = parser.add_subparsers(dest="command", metavar="COMMAND")
     sub.add_parser("extensions", help="Install, list, update, remove, or configure extensions")
     sub.add_parser("self", help="Show install info, check for updates, update, or uninstall")
+    sub.add_parser("explore", help="Search all installed extensions (default with -s and no command)")
     for name, help_text, aliases in commands:
         sub.add_parser(name, help=help_text, aliases=list(aliases), add_help=False)
     return parser

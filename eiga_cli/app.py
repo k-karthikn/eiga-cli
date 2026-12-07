@@ -1,23 +1,32 @@
 from __future__ import annotations
 
+import argparse
 import asyncio
 import os
 import sys
+from contextlib import AsyncExitStack, nullcontext
 from pathlib import Path
+from typing import Any
 from urllib.request import Request
 
 import httpx
 
+from .api.cache import CatalogueCache
 from .api.errors import EigaError, ExtensionError, SelectionCancelled
-from .api.types import MediaRequest
+from .api.fetch import Scraper
+from .api.prompts import Prompts, add_search_args, choose_search_result
+from .api.resolve import ResolveSpec, resolve_chain
+from .api.types import Link, MediaRequest, SearchProvider, SearchResult
 from .cli import _extract_globals, parse_argv
 from .config import Config
+from .explore import SearchTask, coverage, fan_out, merge
 from .extensions.loader import load_extensions
 from .extensions.context import ExtensionAccess, ExtensionContext, ExtensionInfo
 from .extensions.registry import ExtensionRegistry
+from .logger import Logger
 from .media import Media
 from .player import player_main
-from .ui import console, error, info, warn
+from .ui import console, detail, error, info, status, warn
 from .utils import safe_header_items
 
 
@@ -101,7 +110,6 @@ def _resolve_extensions_dirs(config: Config, override: str | list[str] | None) -
 
 
 def _build_command_parser(registry: ExtensionRegistry, command_name: str):
-    import argparse
     spec = registry.resolve(command_name)
     if spec is None:
         return None, None
@@ -114,60 +122,62 @@ def _build_command_parser(registry: ExtensionRegistry, command_name: str):
     return parser, spec
 
 
-async def _run_command(config: Config, registry: ExtensionRegistry, modules: dict, spec, args,
-                       download: bool, *, print_url: bool = False) -> int:
-    # Merge extension defaults (manifest) with config overrides.
-    settings = config.extension_settings(spec.extension_id)
-    manifest = registry.manifests.get(spec.extension_id)
+def _extension_context_inputs(config: Config, registry: ExtensionRegistry,
+                              extension_id: str,
+                              extra_defaults: dict[str, Any] | None = None):
+    """Merge manifest/provider defaults and config, and prepare per-extension info."""
+    manifest = registry.manifests.get(extension_id)
     if manifest is None:
-        raise ExtensionError(f"Extension metadata missing for {spec.extension_id}")
+        raise ExtensionError(f"Extension metadata missing for {extension_id}")
     merged = dict(manifest.defaults)
-    merged.update(settings)
+    if extra_defaults:
+        merged.update(extra_defaults)
+    merged.update(config.extension_settings(extension_id))
     ext_info = ExtensionInfo(id=manifest.id, name=manifest.name, version=manifest.version,
                              api=manifest.api, description=manifest.description,
                              path=manifest.path or Path("."), manifest=manifest)
     headers = dict(config.headers)
     for key, value in safe_header_items(merged.get("headers")):
         headers[key] = value
+    return manifest, merged, ext_info, headers
 
-    async with httpx.AsyncClient(follow_redirects=True, timeout=30, headers=headers) as client:
-        from .api.cache import CatalogueCache
-        from .api.fetch import Scraper
-        from .api.prompts import Prompts
-        from .logger import Logger
-        cache_dir = config.core.cache_dir / "extensions" / spec.extension_id / "catalogue"
-        data_dir = config.core.cache_dir / "extensions" / spec.extension_id / "data"
-        cache = CatalogueCache(cache_dir, ttl_seconds=config.core.cache_ttl_seconds)
-        ctx = ExtensionContext(
-            extension=ext_info,
-            config=config.core,
-            settings=merged,
-            http=client,
-            scraper=Scraper(),
-            cache=cache,
-            prompts=Prompts(),
-            log=Logger,
-            console=console,
-            download=download,
-            data_dir=data_dir,
-            cache_dir=cache_dir.parent,
-            extensions=ExtensionAccess(modules),
-        )
-        result = await spec.handler(ctx, args)
-        if not isinstance(result, MediaRequest):
-            raise ExtensionError(f"Extension {spec.extension_id!r} returned an invalid result")
 
-        # Assemble headers/cookies for the final URL.
-        final_headers = dict(headers)
-        for key, value in safe_header_items(result.headers):
-            final_headers[key] = value
-        if result.referer:
-            final_headers["Referer"] = result.referer
-        cookie_request = Request(result.url)
-        client.cookies.jar.add_cookie_header(cookie_request)
-        cookie = cookie_request.get_header("Cookie")
-        if cookie:
-            final_headers["Cookie"] = cookie
+def _build_extension_context(config: Config, ext_info: ExtensionInfo, settings: dict[str, Any],
+                             client: httpx.AsyncClient, modules: dict,
+                             download: bool) -> ExtensionContext:
+    cache_dir = config.core.cache_dir / "extensions" / ext_info.id / "catalogue"
+    data_dir = config.core.cache_dir / "extensions" / ext_info.id / "data"
+    cache = CatalogueCache(cache_dir, ttl_seconds=config.core.cache_ttl_seconds)
+    return ExtensionContext(
+        extension=ext_info,
+        config=config.core,
+        settings=settings,
+        http=client,
+        scraper=Scraper(),
+        cache=cache,
+        prompts=Prompts(),
+        log=Logger,
+        console=console,
+        download=download,
+        data_dir=data_dir,
+        cache_dir=cache_dir.parent,
+        extensions=ExtensionAccess(modules),
+    )
+
+
+def _finalize_media(config: Config, result: MediaRequest, client: httpx.AsyncClient,
+                    headers: dict[str, str], download: bool, print_url: bool) -> int:
+    # Assemble headers/cookies for the final URL.
+    final_headers = dict(headers)
+    for key, value in safe_header_items(result.headers):
+        final_headers[key] = value
+    if result.referer:
+        final_headers["Referer"] = result.referer
+    cookie_request = Request(result.url)
+    client.cookies.jar.add_cookie_header(cookie_request)
+    cookie = cookie_request.get_header("Cookie")
+    if cookie:
+        final_headers["Cookie"] = cookie
 
     media = Media(result.url, result.title, config.download_path, final_headers,
                   kind=result.kind, fallbacks=tuple(result.fallbacks))
@@ -193,6 +203,174 @@ async def _run_command(config: Config, registry: ExtensionRegistry, modules: dic
     action = "download" if download else ("play/stream" if result.kind != "stream" else "stream")
     info(f"Next action: {action}")
     return 0 if media.process(download) else 1
+
+
+async def _run_command(config: Config, registry: ExtensionRegistry, modules: dict, spec, args,
+                       download: bool, *, print_url: bool = False) -> int:
+    manifest, merged, ext_info, headers = _extension_context_inputs(
+        config, registry, spec.extension_id)
+
+    async with httpx.AsyncClient(follow_redirects=True, timeout=30, headers=headers) as client:
+        ctx = _build_extension_context(config, ext_info, merged, client, modules, download)
+        result = await spec.handler(ctx, args)
+        if not isinstance(result, MediaRequest):
+            raise ExtensionError(f"Extension {spec.extension_id!r} returned an invalid result")
+        return _finalize_media(config, result, client, headers, download, print_url)
+
+
+def _explore_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="eiga-cli explore",
+        description="Search every installed extension in parallel and pick one result.",
+    )
+    add_search_args(parser)
+    return parser
+
+
+def _has_search_flag(argv: list[str]) -> bool:
+    return any(token in ("-s", "--search") or token.startswith("--search=")
+               for token in argv)
+
+
+def _is_explore_invocation(argv: list[str], registry: ExtensionRegistry) -> bool:
+    """True when argv asks for global search rather than a registered command."""
+    if not argv:
+        return False
+    if argv[0] == "explore":
+        return True
+    first = next((token for token in argv if not token.startswith("-")), None)
+    known = set(registry.commands) | set(registry.aliases) | {"extensions", "self", "explore"}
+    if first in known:
+        return False
+    return _has_search_flag(argv)
+
+
+def _format_coverage(outcomes) -> str:
+    parts: list[str] = []
+    for source, count, state in coverage(outcomes):
+        if state == "ok":
+            parts.append(f"[green]✓ {source} {count}[/green]")
+        elif state == "timeout":
+            parts.append(f"[yellow]✗ {source} (timeout)[/yellow]")
+        else:
+            parts.append(f"[red]✗ {source} (error)[/red]")
+    return "  ".join(parts)
+
+
+def _provider_label(registry: ExtensionRegistry, provider: SearchProvider) -> str:
+    manifest = registry.manifests.get(provider.extension_id)
+    if manifest is not None and manifest.name:
+        return manifest.name
+    return provider.id
+
+
+def _unique_label(label: str, used: dict[str, int]) -> str:
+    count = used.get(label, 0)
+    used[label] = count + 1
+    return label if count == 0 else f"{label} ({count + 1})"
+
+
+async def _run_explore(config: Config, result, globals_, args: argparse.Namespace) -> int:
+    providers = [provider for provider in result.registry.search_providers.values()
+                 if not provider.aggregate]
+    if not providers:
+        if not result.extensions:
+            warn("No extensions are installed, so global search has no sources.")
+            info("Install extensions with: eiga extensions install <git-url> [--ref TAG]")
+        else:
+            warn("Installed extensions do not expose global search providers.")
+            info("Update them to a provider-capable version, or run a command explicitly.")
+        return 1
+
+    query = " ".join(args.search or []).strip()
+    if not query:
+        warn("Enter a search query, for example: eiga -s \"movie title\"")
+        return 2
+
+    download = not globals_.play
+    console_status = status if sys.stderr.isatty() else nullcontext
+
+    async with AsyncExitStack() as stack:
+        contexts: dict[str, ExtensionContext] = {}
+        headers_by_provider: dict[str, dict[str, str]] = {}
+        tasks: list[SearchTask] = []
+        providers_by_source: dict[str, SearchProvider] = {}
+        used_labels: dict[str, int] = {}
+
+        for provider in providers:
+            manifest, merged, ext_info, headers = _extension_context_inputs(
+                config, result.registry, provider.extension_id,
+                extra_defaults=dict(provider.defaults))
+            client = await stack.enter_async_context(
+                httpx.AsyncClient(follow_redirects=True, timeout=30, headers=headers))
+            contexts[provider.id] = _build_extension_context(
+                config, ext_info, merged, client, result.modules, download)
+            headers_by_provider[provider.id] = headers
+            source = _unique_label(_provider_label(result.registry, provider), used_labels)
+            providers_by_source[source] = provider
+
+            def make_run(provider=provider, context=contexts[provider.id]):
+                async def run() -> list[SearchResult]:
+                    year = args.year if "year" in provider.supports else None
+                    found = await provider.search(context, query, year)
+                    return [item for item in (found or []) if isinstance(item, SearchResult)]
+                return run
+
+            tasks.append(SearchTask(source=source, run=make_run()))
+
+        with console_status("Searching installed extensions..."):
+            outcomes = await fan_out(tasks)
+
+        console.print(_format_coverage(outcomes))
+        for outcome in outcomes:
+            if outcome.error:
+                detail(f"{outcome.source}: {outcome.error}")
+
+        merged_results = merge(outcomes, query=query, year=args.year)
+        if not merged_results:
+            warn("No results found across the installed extensions.")
+            return 1
+
+        provider_by_result: dict[int, SearchProvider] = {}
+        for outcome in outcomes:
+            provider = providers_by_source.get(outcome.source)
+            if provider is None:
+                continue
+            for item in outcome.results:
+                provider_by_result[id(item)] = provider
+
+        labels = [f"[{item.source}] {item.title}" for item in merged_results]
+        if sys.stdin.isatty() and not globals_.print_url:
+            chosen = await choose_search_result(
+                "Select a result (type to filter):", merged_results, labels=labels)
+        else:
+            chosen = merged_results[0]
+            detail(f"Selected: {labels[0]}")
+
+        provider = provider_by_result.get(id(chosen))
+        if provider is None:
+            error("Internal error: the selected result has no source provider.")
+            return 1
+        ctx = contexts[provider.id]
+        headers = headers_by_provider[provider.id]
+
+        request = None
+        if provider.resolve is not None:
+            request = await provider.resolve(ctx, chosen)
+            if request is not None and not isinstance(request, MediaRequest):
+                raise ExtensionError(
+                    f"Search provider {provider.id!r} returned an invalid resolve result")
+        if request is None:
+            link = Link(chosen.title, chosen.url, chosen.referer)
+            resolved = await resolve_chain(ctx.http, ctx.scraper, ctx.cache, link, ResolveSpec())
+            request = MediaRequest(
+                url=resolved.url,
+                title=chosen.title or resolved.title,
+                referer=resolved.referer,
+                kind=chosen.kind or "media",
+            )
+        return _finalize_media(config, request, ctx.http, headers, download,
+                              globals_.print_url)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -235,6 +413,9 @@ def main(argv: list[str] | None = None) -> int:
             cmd = tokens[0] if tokens else None
             if cmd in ("extensions", "self"):
                 pass  # handled above / by command itself
+            elif cmd == "explore":
+                _explore_parser().print_help()
+                return 0
             elif cmd is None or load_result.registry.resolve(cmd) is None:
                 from .cli import build_global_parser
                 commands = [(spec.name, spec.help, spec.aliases) for spec in load_result.registry.commands.values()]
@@ -244,6 +425,16 @@ def main(argv: list[str] | None = None) -> int:
                     resolved = ", ".join(str(p) for p in (load_result.roots or [])) or "(none)"
                     warn(f"No extensions loaded. Configure extensions_dirs/extensions_dir or use --extensions-dir. Resolved: {resolved}")
                 return 0
+
+        # Global search is the default when a search is present and no command was named.
+        if _is_explore_invocation(rest_preview, load_result.registry):
+            explore_argv = rest_preview[1:] if rest_preview and rest_preview[0] == "explore" else rest_preview
+            parser = _explore_parser()
+            try:
+                explore_args = parser.parse_args(explore_argv)
+            except SystemExit as exc:
+                return int(exc.code) if isinstance(exc.code, int) else 2
+            return asyncio.run(_run_explore(config, load_result, globals_preview, explore_args))
 
         ns, globals_, command, command_argv = parse_argv(argv, load_result.registry)
 

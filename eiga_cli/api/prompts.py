@@ -7,7 +7,7 @@ from InquirerPy import inquirer
 from InquirerPy.base import Choice
 
 from .errors import SelectionCancelled
-from .types import Link
+from .types import Link, SearchResult
 
 
 def add_search_args(parser: argparse.ArgumentParser) -> None:
@@ -29,6 +29,22 @@ async def choose_link(message: str, links: Sequence[Link],
     if not isinstance(selected, int) or not 0 <= selected < len(links):
         raise SelectionCancelled("No item selected.")
     return links[selected]
+
+
+async def choose_search_result(message: str, results: Sequence[SearchResult],
+                               labels: Sequence[str] | None = None) -> SearchResult:
+    """Fuzzy picker variant for explore results (keeps SearchResult objects)."""
+    names = list(labels) if labels is not None else [result.title for result in results]
+    try:
+        selected = await inquirer.fuzzy(
+            message=message,
+            choices=[Choice(value=index, name=name) for index, name in enumerate(names)],
+        ).execute_async()
+    except (KeyboardInterrupt, EOFError) as exc:
+        raise SelectionCancelled("Selection cancelled.") from exc
+    if not isinstance(selected, int) or not 0 <= selected < len(results):
+        raise SelectionCancelled("No item selected.")
+    return results[selected]
 
 
 async def select(message: str, choices: Sequence[Choice], default: Any = None) -> Any:
@@ -55,6 +71,7 @@ async def text(message: str, default: str = "") -> str:
 
 class Prompts:
     choose_link = staticmethod(choose_link)
+    choose_search_result = staticmethod(choose_search_result)
     select = staticmethod(select)
     confirm = staticmethod(confirm)
     text = staticmethod(text)

@@ -1,6 +1,6 @@
 # Extension starter / authoring guide
 
-This is the fastest path to a working `eiga-cli` extension. It matches the current runtime (API v1).
+This is the fastest path to a working `eiga-cli` extension. It matches the current runtime (API v1.1).
 
 **Read this first:** [extensions.md](extensions.md) (model) → this guide → [extension-api.md](extension-api.md) / [extension-manifest.md](extension-manifest.md).  
 **Real references:** [`extensions`](https://github.com/HaimiyaKurotsuki/extensions) — `redacted-source` is the simplest end-to-end catalogue extension; `redacted-source` is the most complex (API parsing, selection, stream/magnet handling).
@@ -30,8 +30,8 @@ hello/
   "schema_version": 1,
   "id": "hello",
   "name": "Hello",
-  "version": "0.1.0",
-  "api": ">=1.0,<2.0",
+  "version": "0.2.0",
+  "api": ">=1.1,<2.0",
   "description": "Minimal hello-world extension",
   "module": "eiga_ext_hello",
   "entrypoint": "register",
@@ -45,7 +45,7 @@ hello/
 Notes (see [extension-manifest.md](extension-manifest.md)):
 - `id` must match `[a-z0-9][a-z0-9_-]*` and be unique.
 - `module` is the importable Python module name; `entrypoint` is the callable (default `register`).
-- `api` is the core API range your extension expects (`>=1.0,<2.0` for v1).
+- `api` is the core API range your extension expects (`>=1.1,<2.0` for the current runtime).
 - `defaults` are merged into `ctx.settings` (config overrides win over defaults).
 
 ## 2) Register a command + args
@@ -116,7 +116,7 @@ Key points (match the real runtime):
 
 ## 3) Use `ctx` (http / scraper / prompts / cache / settings)
 
-The handler receives an `ExtensionContext` (`ctx`) and parsed `args`:
+The handler receives an `ExtensionContext` (`ctx`) and parsed `args` containing:
 
 - `ctx.http` — shared `httpx.AsyncClient` (follow redirects, default headers applied). Reuse it; don't create your own client.
 - `ctx.scraper` — `Scraper` helpers: `fetch_page`, `links`, `entries`, `pages`, `choices`, `latest`.
@@ -162,7 +162,50 @@ MediaRequest(
 - `stream` — a web stream/page URL the embedded player should open.
 - `magnet` — a `magnet:` link (download -> OS torrent handler; play -> embedded player).
 
-## 5) Load and run it
+## 5) Optional: join global search (API 1.1)
+
+Registering a search provider lets `eiga-cli -s "<query>"` (no command) include
+your source. The provider is separate from the command handler:
+
+```python
+from eiga_cli.api import SearchResult
+
+
+async def search(ctx, query, year):
+    # Must not prompt. Return [] for no matches; raise for a per-source error.
+    links = await find_links(ctx, query, year)
+    return [
+        SearchResult(title=link.title, url=link.url, source="Hello",
+                     referer=link.referer)
+        for link in links
+    ]
+
+
+def register(registry) -> None:
+    registry.add_command(name="hello", help="Minimal hello extension",
+                         configure=configure_parser, handler=run)
+    registry.add_search_provider(
+        "hello",                    # provider id (usually the extension id)
+        search,                     # async (ctx, query, year) -> list[SearchResult]
+        supports=("query", "year"), # only if you can use the year
+        year_mode="text",           # none | text | catalogue | filter
+    )
+```
+
+Key points:
+
+- **Do not prompt** inside `search`; it runs in parallel with other sources.
+  Release/quality prompts belong in an optional `resolve(ctx, result)` hook.
+- **Declare capabilities truthfully.** `supports=("query",)` is the default;
+  providers without `"year"` always receive `year=None`. Use `aggregate=True`
+  only for an extension that combines other sources (core then skips it during
+  global fan-out).
+- **Return `SearchResult`, not `Link`.** `source` is your display label; core
+  renders `[source] title`.
+- See [extension-api.md](extension-api.md#search-providers-api-11) for `year_mode`
+  semantics, `defaults`, `resolve`, and compatibility.
+
+## 6) Load and run it
 
 Point core at the directory that *contains* your extension folder (the extensions root):
 

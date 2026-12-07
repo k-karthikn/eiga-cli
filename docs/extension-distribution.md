@@ -80,7 +80,7 @@ Two different versions matter:
 - **Extension `version`** (semver in `eiga-extension.json`) — the extension's
   own release number.
 - **`api`** — the core SDK range the extension expects (for example
-  `>=1.0,<2.0`). Core exposes `API_VERSION` (`1.0` at the time of writing).
+  `>=1.1,<2.0`). Core exposes `API_VERSION` (`1.1` at the time of writing).
 
 Rules:
 

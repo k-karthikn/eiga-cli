@@ -32,3 +32,14 @@
 | TODO | 2026-12-06 | Loading Animations and Progress Feedback | [028-loading-animations-and-progress-feedback.md](tasks/028-loading-animations-and-progress-feedback.md) |
 | TODO | 2026-12-06 | Polish Output Surfaces and Media Action Flow | [029-polish-output-surfaces-and-media-flow.md](tasks/029-polish-output-surfaces-and-media-flow.md) |
 | TODO | 2026-12-06 | Fix v0.8.3 release workflow failure (linux webview build) | [030-fix-v0-8-3-release-workflow-linux-webview.md](tasks/030-fix-v0-8-3-release-workflow-linux-webview.md) |
+| IN_PROGRESS | 2026-12-07 | Built-in explore / global search (epic) | [031-add-builtin-extension.md](tasks/031-add-builtin-extension.md) |
+| DONE | 2026-12-07 | Core search-provider contract and result types | [032-core-search-provider-contract.md](tasks/032-core-search-provider-contract.md) |
+| IN_PROGRESS | 2026-12-07 | Core explore fan-out and merge engine | [033-core-explore-fanout-engine.md](tasks/033-core-explore-fanout-engine.md) |
+| DONE | 2026-12-07 | Extension search adapters for explore | [034-extension-search-adapters.md](tasks/034-extension-search-adapters.md) |
+| DONE | 2026-12-07 | Extension repo CI, tag, and pinning | [035-extension-ci-tag-and-pinning.md](tasks/035-extension-ci-tag-and-pinning.md) |
+| DONE | 2026-12-07 | Core explore command routing and picker | [036-core-explore-command-routing.md](tasks/036-core-explore-command-routing.md) |
+| DONE | 2026-12-07 | Docs for explore v1 and provider API | [037-explore-v1-docs.md](tasks/037-explore-v1-docs.md) |
+| IN_PROGRESS | 2026-12-07 | Verify, merge, and release explore v1 | [038-verify-merge-release-explore-v1.md](tasks/038-verify-merge-release-explore-v1.md) |
+| TODO | 2026-12-07 | Core metadata providers for explore v2 | [039-core-metadata-providers.md](tasks/039-core-metadata-providers.md) |
+| TODO | 2026-12-07 | Wire metadata disambiguation into explore | [040-wire-metadata-disambiguation.md](tasks/040-wire-metadata-disambiguation.md) |
+| TODO | 2026-12-07 | Verify, merge, and release explore v2 | [041-verify-merge-release-explore-v2.md](tasks/041-verify-merge-release-explore-v2.md) |

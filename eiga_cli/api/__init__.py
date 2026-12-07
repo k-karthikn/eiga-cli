@@ -3,8 +3,10 @@
 from ..version import API_VERSION
 from .errors import (ApiMismatchError, EigaError, ExtensionError, ManifestError,
                      NoResultsError, ScrapeError, SelectionCancelled)
-from .types import Link, MediaRequest, Page, RequestOptions
-from .prompts import Prompts, add_search_args, choose_link, confirm, select, text
+from .types import (Link, MediaRequest, Page, RequestOptions, SearchProvider,
+                    SearchResult, SEARCH_SUPPORTS, SEARCH_YEAR_MODES)
+from .prompts import (Prompts, add_search_args, choose_link,
+                      choose_search_result, confirm, select, text)
 from .cache import CatalogueCache
 from .fetch import Scraper
 from .crawl import CrawlSpec, ChoiceWalkSpec, collect_catalogue, walk_choices
@@ -17,7 +19,9 @@ __all__ = [
     "ApiMismatchError", "EigaError", "ExtensionError", "ManifestError",
     "NoResultsError", "ScrapeError", "SelectionCancelled",
     "Link", "MediaRequest", "Page", "RequestOptions",
-    "Prompts", "add_search_args", "choose_link", "confirm", "select", "text",
+    "SearchProvider", "SearchResult", "SEARCH_SUPPORTS", "SEARCH_YEAR_MODES",
+    "Prompts", "add_search_args", "choose_link", "choose_search_result",
+    "confirm", "select", "text",
     "CatalogueCache", "Scraper",
     "CrawlSpec", "ChoiceWalkSpec", "collect_catalogue", "walk_choices",
     "ResolveSpec", "resolve_all", "resolve_chain",

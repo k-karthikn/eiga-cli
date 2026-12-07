@@ -39,6 +39,36 @@ validates manifests and API ranges before copying, and records the source in
 `<extensions_dir>/.eiga-installed.json` for `update`. See
 [extension-distribution.md](extension-distribution.md).
 
+## Global search
+
+When `-s/--search` is present and no extension command is named, core runs a
+global search across every installed extension that registers a search
+provider:
+
+```bash
+eiga-cli -s "spider"
+eiga-cli -s "spider" -y 2002
+eiga-cli explore -s "spider"   # explicit form; same behavior
+```
+
+Behavior:
+
+- Providers run in parallel with a per-source timeout. One slow or failing
+  source never blocks the others.
+- Output is one flat list labelled `[source] title`, preceded by a coverage
+  summary such as `✓ redacted-source 8  ✓ redacted-source 5  ✗ redacted-source (timeout)`.
+- `-y/--year` is passed only to providers that declare year support.
+- Aggregators (`aggregate=True`) are skipped during the global fan-out to avoid
+  duplicate results; their own commands still work.
+- Duplicate URLs are removed and each source contributes at most 15 results.
+- With no providers installed, core prints an install hint and exits non-zero.
+- Non-interactive runs (no TTY) select the top ranked result; `--print-url`
+  resolves without prompting.
+
+See [extensions.md](extensions.md#global-search) for the user-facing overview and
+[extension-api.md](extension-api.md#search-providers-api-11) for the provider
+contract.
+
 ## Extension commands
 
 Commands are registered by extensions at startup. Example (from `extensions`):

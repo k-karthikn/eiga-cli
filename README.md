@@ -89,6 +89,33 @@ eiga-cli redacted-source -s "jjk" --play
 
 If no extensions are installed, core still starts and shows help / extension status.
 
+## Global search
+
+Search every installed extension at once by passing a query without a command:
+
+```bash
+eiga-cli -s "spider"
+eiga-cli -s "spider" -y 2002
+```
+
+Results appear as one flat list labelled `[source] title`, with a coverage
+summary showing which sources answered, timed out, or failed:
+
+```text
+✓ redacted-source 8  ✓ redacted-source 5  ✗ redacted-source (timeout)
+[redacted-source] Spider-Man: No Way Home (2021)
+[redacted-source] Spider-Man: No Way Home (2021)
+[redacted-source] Spider-Man 2 (2004)
+```
+
+`-y/--year` narrows results for providers that support it. Aggregator
+extensions are skipped during global search so their results do not duplicate
+the sources they combine. If no provider is installed, core prints an install
+hint.
+
+**Planned, not implemented in v1:** explore v2 adds an optional metadata stage
+that turns the free-text query into title/year/type before fan-out.
+
 ## Playback and downloads
 
 - Download is the default action.

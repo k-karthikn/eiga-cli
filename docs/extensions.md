@@ -34,6 +34,28 @@ eiga-cli extensions remove redacted-source
 See [extension-distribution.md](extension-distribution.md) for sources, pinning,
 version/API compatibility and security notes.
 
+## Global search
+
+When a search is present and no command is given, core searches every installed
+extension that registers a search provider:
+
+```bash
+eiga-cli -s "spider"
+eiga-cli -s "spider" -y 2002
+```
+
+Results are one flat list labelled `[source] title`, preceded by a coverage
+summary such as `✓ redacted-source 8  ✓ redacted-source 5  ✗ redacted-source (timeout)`. A failed or slow
+source never blocks the others. With no extensions installed, core prints an
+install hint and exits non-zero.
+
+Aggregator extensions (`aggregate=True`) are skipped during global fan-out to
+avoid duplicate results; their own command still works.
+
+**Planned, not implemented in v1:** explore v2 will add an optional metadata
+stage that resolves the free-text query to a title/year/type before fan-out.
+Until then, global search passes the raw query directly to providers.
+
 ## Commands
 
 ```bash
@@ -56,8 +78,8 @@ Minimal shape — a directory with `eiga-extension.json` and a Python module:
   "schema_version": 1,
   "id": "demo",
   "name": "Demo",
-  "version": "0.1.0",
-  "api": ">=1.0,<2.0",
+  "version": "0.2.0",
+  "api": ">=1.1,<2.0",
   "description": "Demo extension",
   "module": "eiga_ext_demo",
   "entrypoint": "register"
@@ -77,6 +99,24 @@ async def run(ctx, args):
 def register(registry):
     registry.add_command(name="demo", help="Demo", configure=configure_parser, handler=run)
 ```
+
+To participate in global search, register a provider too (API 1.1). It returns
+`SearchResult` objects, never prompts, and is independent of the command handler:
+
+```python
+from eiga_cli.api import SearchResult
+
+async def search(ctx, query, year):
+    return [SearchResult("Example", "https://example.invalid/movie", "Demo")]
+
+def register(registry):
+    registry.add_command(name="demo", help="Demo", configure=configure_parser, handler=run)
+    registry.add_search_provider("demo", search, supports=("query",), year_mode="none")
+```
+
+Declare capability flags truthfully (`supports`, `year_mode`, `aggregate`) and
+use `resolve=` only when the source needs a custom release/stream flow. See
+[extension-api.md](extension-api.md#search-providers-api-11) for the full contract.
 
 Then verify it loads:
 
