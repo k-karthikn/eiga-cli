@@ -31,11 +31,11 @@ def write_provider_extension(root: Path, ext_id: str = "demo", *, name: str = "D
         "module": module,
     }), encoding="utf-8")
     if title_template:
-        result_lines = "\n".join(
+        result_lines = ",\n".join(
             f"        SearchResult(title_query, {url!r}, {name!r})" for _title, url in results
         )
     else:
-        result_lines = "\n".join(
+        result_lines = ",\n".join(
             f"        SearchResult({title!r}, {url!r}, {name!r})" for title, url in results
         )
     title_expr = f'f"{title_template}"' if title_template else "query"
@@ -186,11 +186,56 @@ class ExploreMainTests(unittest.TestCase):
                  patch("eiga_cli.app.choose_search_result") as picker, \
                  redirect_stdout(io.StringIO()):
                 media_cls.return_value.process.return_value = True
-                from eiga_cli.api import SearchResult
                 picker.side_effect = lambda message, results, labels: results[0]
                 code = main(["-s", "spider"])
             self.assertEqual(0, code)
             self.assertEqual(picker.call_args.kwargs["labels"], ["[Demo] Spider Man"])
+
+    def test_picker_receives_result_beyond_old_15_item_cap(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            ext_root = root / "exts"
+            results = [(f"Spider-Man {i}", f"https://example.invalid/{i}") for i in range(19)]
+            results.append(("Spider-Man: Brand New Day (2026)", "https://example.invalid/2026"))
+            write_provider_extension(ext_root, name="redacted-source", results=results)
+            cfg = config_for(root, ext_root)
+            with patch("eiga_cli.config._default_config_path", return_value=cfg), \
+                 patch("eiga_cli.config._default_cache_dir", return_value=root / "cache"), \
+                 patch("eiga_cli.app.Media") as media_cls, \
+                 patch("sys.stdin.isatty", return_value=True), \
+                 patch("eiga_cli.app.choose_search_result") as picker, \
+                 redirect_stdout(io.StringIO()) as out:
+                media_cls.return_value.process.return_value = True
+                picker.side_effect = lambda message, results, labels: results[-1]
+                code = main(["-s", "spider"])
+            self.assertEqual(0, code)
+            labels = picker.call_args.kwargs["labels"]
+            self.assertIn("[redacted-source] Spider-Man: Brand New Day (2026)", labels)
+            self.assertEqual(len(labels), 20)
+            self.assertIn("redacted-source 20", out.getvalue())
+
+    def test_truncation_reports_shown_count_when_cap_applies(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            ext_root = root / "exts"
+            results = [(f"Spider-Man {i}", f"https://example.invalid/{i}") for i in range(20)]
+            write_provider_extension(ext_root, name="redacted-source", results=results)
+            cfg = root / "config.json"
+            cfg.write_text(json.dumps({
+                "schema_version": 2,
+                "extensions_dir": str(ext_root),
+                "search": {"per_source": 15, "max_results": 200},
+            }), encoding="utf-8")
+            with patch("eiga_cli.config._default_config_path", return_value=cfg), \
+                 patch("eiga_cli.config._default_cache_dir", return_value=root / "cache"), \
+                 patch("eiga_cli.app.Media") as media_cls, \
+                 redirect_stdout(io.StringIO()) as out:
+                media_cls.return_value.process.return_value = True
+                code = main(["-s", "spider"])
+            self.assertEqual(0, code)
+            rendered = out.getvalue()
+            self.assertIn("redacted-source 20 (15 shown)", rendered)
+            self.assertIn("search.per_source", rendered)
 
 
 if __name__ == "__main__":

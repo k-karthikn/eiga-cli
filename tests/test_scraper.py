@@ -1,4 +1,5 @@
 import unittest
+from unittest import mock
 
 import httpx
 
@@ -80,6 +81,10 @@ class ScraperTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_transient_timeout_is_retried_with_clear_error_if_exhausted(self):
         calls = []
+        delays = []
+
+        async def fake_sleep(value):
+            delays.append(value)
 
         def handler(request):
             calls.append(str(request.url))
@@ -87,10 +92,81 @@ class ScraperTests(unittest.IsolatedAsyncioTestCase):
                 raise httpx.ReadTimeout("temporary timeout", request=request)
             return httpx.Response(200, text="<div class=f><a href='/movie'>Movie</a></div>")
 
-        async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
-            page = await Scraper().fetch_page(client, "https://site.example/catalogue")
+        with mock.patch("eiga_cli.api.fetch.asyncio.sleep", side_effect=fake_sleep):
+            async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
+                page = await Scraper().fetch_page(client, "https://site.example/catalogue")
         self.assertEqual(2, len(calls))
         self.assertEqual("Movie", Scraper().entries(page)[0].title)
+        self.assertTrue(delays)
+
+    async def test_transient_503_then_200_recovers(self):
+        calls = []
+
+        async def fake_sleep(_):
+            return None
+
+        def handler(request):
+            calls.append(str(request.url))
+            if len(calls) < 3:
+                return httpx.Response(503)
+            return httpx.Response(200, text="<div class=f><a href='/movie'>Movie</a></div>")
+
+        with mock.patch("eiga_cli.api.fetch.asyncio.sleep", side_effect=fake_sleep):
+            async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
+                page = await Scraper().fetch_page(client, "https://site.example/catalogue")
+        self.assertEqual(3, len(calls))
+        self.assertEqual("Movie", Scraper().entries(page)[0].title)
+
+    async def test_repeated_503_exhausts_attempts(self):
+        calls = []
+
+        async def fake_sleep(_):
+            return None
+
+        def handler(request):
+            calls.append(str(request.url))
+            return httpx.Response(503)
+
+        with mock.patch("eiga_cli.api.fetch.asyncio.sleep", side_effect=fake_sleep):
+            async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
+                with self.assertRaises(ScrapeError):
+                    await Scraper().fetch_page(client, "https://site.example/catalogue")
+        self.assertEqual(3, len(calls))
+
+    async def test_429_honours_retry_after(self):
+        calls = []
+        delays = []
+
+        async def fake_sleep(value):
+            delays.append(value)
+
+        def handler(request):
+            calls.append(str(request.url))
+            if len(calls) == 1:
+                return httpx.Response(429, headers={"Retry-After": "2"})
+            return httpx.Response(200, text="<div class=f><a href='/movie'>Movie</a></div>")
+
+        with mock.patch("eiga_cli.api.fetch.asyncio.sleep", side_effect=fake_sleep):
+            async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
+                page = await Scraper().fetch_page(client, "https://site.example/catalogue")
+        self.assertEqual(2, len(calls))
+        self.assertTrue(any(d >= 2.0 for d in delays))
+
+    async def test_404_is_not_retried(self):
+        calls = []
+
+        async def fake_sleep(_):
+            return None
+
+        def handler(request):
+            calls.append(str(request.url))
+            return httpx.Response(404)
+
+        with mock.patch("eiga_cli.api.fetch.asyncio.sleep", side_effect=fake_sleep):
+            async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
+                with self.assertRaises(ScrapeError):
+                    await Scraper().fetch_page(client, "https://site.example/catalogue")
+        self.assertEqual(1, len(calls))
 
     async def test_rejects_unsafe_links_and_preserves_multiple_servers(self):
         async with httpx.AsyncClient(transport=httpx.MockTransport(lambda _: httpx.Response(200,

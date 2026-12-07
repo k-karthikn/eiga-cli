@@ -43,3 +43,10 @@
 | TODO | 2026-12-07 | Core metadata providers for explore v2 | [039-core-metadata-providers.md](tasks/039-core-metadata-providers.md) |
 | TODO | 2026-12-07 | Wire metadata disambiguation into explore | [040-wire-metadata-disambiguation.md](tasks/040-wire-metadata-disambiguation.md) |
 | TODO | 2026-12-07 | Verify, merge, and release explore v2 | [041-verify-merge-release-explore-v2.md](tasks/041-verify-merge-release-explore-v2.md) |
+| DONE | 2026-12-07 | Fix global search result truncation before the picker | [042-global-search-result-truncation.md](tasks/042-global-search-result-truncation.md) |
+| DONE | 2026-12-07 | Smart query matching for catalogue search | [043-smart-query-matching.md](tasks/043-smart-query-matching.md) |
+| DONE | 2026-12-07 | Bounded concurrent catalogue crawling | [044-concurrent-catalogue-crawl.md](tasks/044-concurrent-catalogue-crawl.md) |
+| DONE | 2026-12-07 | Harden transient HTTP fetching (503/429) | [045-transient-http-retry.md](tasks/045-transient-http-retry.md) |
+| DONE | 2026-12-07 | Interactive picker and stream-prompt UX | [046-interactive-picker-ux.md](tasks/046-interactive-picker-ux.md) |
+| IN_PROGRESS | 2026-12-07 | Verify, merge, and release search quality v1.1 | [047-verify-merge-release-search-quality.md](tasks/047-verify-merge-release-search-quality.md) |
+| DONE | 2026-12-07 | Optional native search endpoints for catalogue extensions | [048-extension-native-search-endpoints.md](tasks/048-extension-native-search-endpoints.md) |

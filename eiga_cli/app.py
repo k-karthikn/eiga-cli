@@ -19,7 +19,7 @@ from .api.resolve import ResolveSpec, resolve_chain
 from .api.types import Link, MediaRequest, SearchProvider, SearchResult
 from .cli import _extract_globals, parse_argv
 from .config import Config
-from .explore import SearchTask, coverage, fan_out, merge
+from .explore import SearchTask, coverage, fan_out, merge_with_stats
 from .extensions.loader import load_extensions
 from .extensions.context import ExtensionAccess, ExtensionContext, ExtensionInfo
 from .extensions.registry import ExtensionRegistry
@@ -245,11 +245,12 @@ def _is_explore_invocation(argv: list[str], registry: ExtensionRegistry) -> bool
     return _has_search_flag(argv)
 
 
-def _format_coverage(outcomes) -> str:
+def _format_coverage(outcomes, merge_stats=None) -> str:
     parts: list[str] = []
     for source, count, state in coverage(outcomes):
+        shown = merge_stats.shown_label(source, count) if merge_stats is not None else str(count)
         if state == "ok":
-            parts.append(f"[green]✓ {source} {count}[/green]")
+            parts.append(f"[green]✓ {source} {shown}[/green]")
         elif state == "timeout":
             parts.append(f"[yellow]✗ {source} (timeout)[/yellow]")
         else:
@@ -321,12 +322,24 @@ async def _run_explore(config: Config, result, globals_, args: argparse.Namespac
         with console_status("Searching installed extensions..."):
             outcomes = await fan_out(tasks)
 
-        console.print(_format_coverage(outcomes))
+        merged_results, merge_stats = merge_with_stats(
+            outcomes,
+            per_source=config.core.search_per_source,
+            max_results=config.core.search_max_results,
+            query=query,
+            year=args.year,
+        )
+        console.print(_format_coverage(outcomes, merge_stats))
         for outcome in outcomes:
             if outcome.error:
                 detail(f"{outcome.source}: {outcome.error}")
+        truncated = [(source, merge_stats.provider[source], merge_stats.shown.get(source, 0))
+                     for source in merge_stats.provider
+                     if merge_stats.truncated(source)]
+        if truncated:
+            summary = ", ".join(f"{source} {shown}/{total}" for source, total, shown in truncated)
+            info(f"Showing a capped list for: {summary}. Set search.per_source/search.max_results to 0 to disable limits.")
 
-        merged_results = merge(outcomes, query=query, year=args.year)
         if not merged_results:
             warn("No results found across the installed extensions.")
             return 1
@@ -480,8 +493,8 @@ def main(argv: list[str] | None = None) -> int:
     except KeyboardInterrupt:
         warn("Interrupted.")
         return 130
-    except SelectionCancelled:
-        warn("Selection cancelled.")
+    except SelectionCancelled as exc:
+        warn(str(exc) or "Selection cancelled.")
         return 130
     except (EigaError, ValueError) as exc:
         error(str(exc))

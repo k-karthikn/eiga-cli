@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import argparse
+import sys
 from typing import Any, Sequence
 
 from InquirerPy import inquirer
@@ -15,36 +16,44 @@ def add_search_args(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("-y", "--year", metavar="YEAR", help="Optional year filter")
 
 
+def _no_match_message() -> str:
+    return "No matches — clear the filter, or press Ctrl-C to cancel."
+
+
 async def choose_link(message: str, links: Sequence[Link],
                       labels: Sequence[str] | None = None) -> Link:
     """Keep Link objects out of InquirerPy's recursive Choice conversion."""
     names = list(labels) if labels is not None else [link.title for link in links]
-    try:
-        selected = await inquirer.fuzzy(
-            message=message,
-            choices=[Choice(value=index, name=name) for index, name in enumerate(names)],
-        ).execute_async()
-    except (KeyboardInterrupt, EOFError) as exc:
-        raise SelectionCancelled("Selection cancelled.") from exc
-    if not isinstance(selected, int) or not 0 <= selected < len(links):
-        raise SelectionCancelled("No item selected.")
-    return links[selected]
+    choices = [Choice(value=index, name=name) for index, name in enumerate(names)]
+    while True:
+        try:
+            selected = await inquirer.fuzzy(message=message, choices=choices).execute_async()
+        except (KeyboardInterrupt, EOFError) as exc:
+            raise SelectionCancelled("Selection cancelled.") from exc
+        if isinstance(selected, int) and 0 <= selected < len(links):
+            return links[selected]
+        if selected is None and links:
+            print(_no_match_message(), file=sys.stderr)
+            continue
+        raise SelectionCancelled("Selection cancelled.")
 
 
 async def choose_search_result(message: str, results: Sequence[SearchResult],
                                labels: Sequence[str] | None = None) -> SearchResult:
     """Fuzzy picker variant for explore results (keeps SearchResult objects)."""
     names = list(labels) if labels is not None else [result.title for result in results]
-    try:
-        selected = await inquirer.fuzzy(
-            message=message,
-            choices=[Choice(value=index, name=name) for index, name in enumerate(names)],
-        ).execute_async()
-    except (KeyboardInterrupt, EOFError) as exc:
-        raise SelectionCancelled("Selection cancelled.") from exc
-    if not isinstance(selected, int) or not 0 <= selected < len(results):
-        raise SelectionCancelled("No item selected.")
-    return results[selected]
+    choices = [Choice(value=index, name=name) for index, name in enumerate(names)]
+    while True:
+        try:
+            selected = await inquirer.fuzzy(message=message, choices=choices).execute_async()
+        except (KeyboardInterrupt, EOFError) as exc:
+            raise SelectionCancelled("Selection cancelled.") from exc
+        if isinstance(selected, int) and 0 <= selected < len(results):
+            return results[selected]
+        if selected is None and results:
+            print(_no_match_message(), file=sys.stderr)
+            continue
+        raise SelectionCancelled("Selection cancelled.")
 
 
 async def select(message: str, choices: Sequence[Choice], default: Any = None) -> Any:

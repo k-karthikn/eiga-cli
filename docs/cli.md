@@ -60,7 +60,12 @@ Behavior:
 - `-y/--year` is passed only to providers that declare year support.
 - Aggregators (`aggregate=True`) are skipped during the global fan-out to avoid
   duplicate results; their own commands still work.
-- Duplicate URLs are removed and each source contributes at most 15 results.
+- Duplicate URLs are removed. By default each source contributes at most 50
+  rows and the merged list is capped at 200 rows so the same result a named
+  extension command can return is still reachable in the picker.
+- Configure `search.per_source` / `search.max_results` in config (use `0` or
+  `null` for no cap). When a cap hides rows, the coverage line reports it as
+  `✓ redacted-source 26 (15 shown)`.
 - With no providers installed, core prints an install hint and exits non-zero.
 - Non-interactive runs (no TTY) select the top ranked result; `--print-url`
   resolves without prompting.

@@ -20,6 +20,10 @@ DEFAULT_CONFIG = {
     "download_path": "~/Downloads/",
     "headers": {"User-Agent": USER_AGENT},
     "cache_ttl_seconds": 900,
+    "search": {
+        "per_source": 50,
+        "max_results": 200,
+    },
     "extensions": {},
 }
 
@@ -60,6 +64,10 @@ class CoreConfig:
     download_path: str = "~/Downloads/"
     headers: dict[str, str] = field(default_factory=dict)
     cache_ttl_seconds: int = 900
+    search_per_source: int | None = 50
+    search_max_results: int | None = 200
+    search_match_mode: str = "smart"
+    search_crawl_concurrency: int = 4
     extensions: dict[str, dict[str, Any]] = field(default_factory=dict)
 
     @property
@@ -77,6 +85,20 @@ def _clean_headers(value: Any) -> dict[str, str]:
         return dict(DEFAULT_CONFIG["headers"])
     headers = dict(safe_header_items(value))
     return headers or dict(DEFAULT_CONFIG["headers"])
+
+
+def _search_limit(value: Any, default: int | None) -> int | None:
+    """Parse a search limit: ``0``/``null`` disables the cap, negatives fall back."""
+
+    if value is None:
+        return None
+    if isinstance(value, bool) or not isinstance(value, int):
+        return default
+    if value == 0:
+        return None
+    if value < 0:
+        return default
+    return value
 
 
 def _resolve_one_extensions_dir(raw: str, config_path: Path) -> Path:
@@ -144,7 +166,7 @@ class Config:
             if not isinstance(local, dict):
                 raise ConfigError("Local config must be an object")
             for key in ("schema_version", "extensions_dir", "extensions_dirs", "download_path", "headers",
-                        "cache_ttl_seconds", "extensions"):
+                        "cache_ttl_seconds", "search", "extensions"):
                 if key in local:
                     data[key] = local[key]
             legacy = [key for key in ("domains", "endpoints", "junk_titles") if key in local]
@@ -165,6 +187,21 @@ class Config:
         cache_ttl = data.get("cache_ttl_seconds")
         if not isinstance(cache_ttl, int) or cache_ttl <= 0:
             cache_ttl = DEFAULT_CONFIG["cache_ttl_seconds"]
+        search = data.get("search")
+        if not isinstance(search, dict):
+            search = {}
+        search_defaults = DEFAULT_CONFIG["search"]
+        search_per_source = _search_limit(search.get("per_source"),
+                                          search_defaults["per_source"])
+        search_max_results = _search_limit(search.get("max_results"),
+                                           search_defaults["max_results"])
+        match_mode = search.get("matching", "smart")
+        if match_mode not in {"smart", "strict"}:
+            match_mode = "smart"
+        crawl_concurrency = search.get("crawl_concurrency", 4)
+        if not isinstance(crawl_concurrency, int) or isinstance(crawl_concurrency, bool) or crawl_concurrency < 1:
+            crawl_concurrency = 4
+        crawl_concurrency = min(crawl_concurrency, 16)
         ext_settings = data.get("extensions")
         if not isinstance(ext_settings, dict):
             ext_settings = {}
@@ -177,6 +214,10 @@ class Config:
             download_path=download_path,
             headers=_clean_headers(data.get("headers")),
             cache_ttl_seconds=cache_ttl,
+            search_per_source=search_per_source,
+            search_max_results=search_max_results,
+            search_match_mode=match_mode,
+            search_crawl_concurrency=crawl_concurrency,
             extensions=clean_ext,
         )
         # compatibility aliases used by existing code/tests

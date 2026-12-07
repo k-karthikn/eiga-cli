@@ -1,4 +1,21 @@
-# Release notes draft (0.8.0, extension-runtime refactor)
+# Release notes
+
+## 0.10.0 (search quality v1.1)
+
+- Global search no longer drops provider results at 15 per source by default:
+  defaults are `search.per_source=50`, `search.max_results=200` (`0`/`null` disables).
+  Coverage reports truncation truthfully (e.g. `redacted-source 26 (15 shown)`).
+- Catalogue title matching is smarter by default (`search.matching=smart`):
+  handles `spiderman`/`spider-man`, token-order variants, and conservative typos;
+  `strict` restores legacy substring matching.
+- Catalogue crawling fetches pages concurrently with a bounded limit
+  (`search.crawl_concurrency`, default 4) while preserving deterministic order.
+- Transient HTTP 429/5xx/transport failures are retried with bounded backoff and
+  `Retry-After` support; 403/404 are not retried.
+- Picker no-match Enter re-prompts instead of cancelling; Ctrl-C cancels cleanly.
+  redacted-source play prompt clarifies web stream vs magnet/torrent and reports playback cancel.
+
+## 0.8.0 (extension-runtime refactor)
 
 > Draft for **0.8.0**. Validate live/manual behavior before publishing.
 

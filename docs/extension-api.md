@@ -29,6 +29,10 @@ Handlers receive `ctx` and `args`:
 
 - Scraping: `Scraper.fetch_page`, `links`, `entries`, `pages`, `choices`, `latest`
 - Crawling: `collect_catalogue(...)`, `walk_choices(...)`
+- Matching: `match_score(title, query, mode="smart")`, `matches(...)`,
+  `normalize_text(...)`, `compact_text(...)` (use for catalogue filtering;
+  `smart` tolerates spacing/punctuation/token-order/typo variation, `strict`
+  keeps legacy contiguous-substring matching)
 - Resolution: `resolve_chain(...)`, `resolve_all(...)` (non-interactive BFS)
 - Prompts: `choose_link`, `select`, `confirm`, `text`, `add_search_args`
 - Remote JSON (optional): `fetch_remote_json(ctx, url, validator=..., cache_key=...)`

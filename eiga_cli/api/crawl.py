@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import asyncio
 import re
 from collections import deque
 from dataclasses import dataclass, field
@@ -8,9 +9,9 @@ from urllib.parse import parse_qs, urlsplit
 
 import httpx
 from ..ui import status, warn, console
-from ..utils import normalized
 from .errors import ScrapeError
 from .fetch import Scraper
+from .matching import matches
 from .source import ChoiceSelectors
 from .types import Link, Page
 
@@ -23,6 +24,8 @@ class CrawlSpec:
     max_pages: int = 80
     same_host: bool = True
     cache_key: str | None = None
+    match_mode: str = "smart"
+    concurrency: int = 4
 
 
 @dataclass(frozen=True)
@@ -61,32 +64,54 @@ async def collect_catalogue(client: httpx.AsyncClient, scraper: Scraper, cache, 
                             referer: str = "") -> list[Link]:
     spec = spec or CrawlSpec()
     pending = deque([start])
-    visited = set()
+    visited: set[str] = set()
     cache_key = spec.cache_key or start
     cached = cache.load(cache_key) if cache is not None else None
-    needle = normalized(query) if query else None
     if cached is not None:
-        return [link for link in cached if needle is None or needle in normalized(link.title)]
-    movies = {}
+        return [link for link in cached if matches(link.title, query, mode=spec.match_mode)]
+
+    concurrency = max(1, int(spec.concurrency or 1))
+    semaphore = asyncio.Semaphore(concurrency)
+    movies: dict[str, Link] = {}
     failures = 0
+
+    async def fetch_one(index: int, total: int, url: str):
+        async with semaphore:
+            with status(f"Loading catalogue page {index}/{total}..."):
+                return await scraper.fetch_page(client, url, referer)
+
     while pending and len(visited) < spec.max_pages:
-        url = pending.popleft()
-        if url in visited:
-            continue
-        visited.add(url)
-        try:
-            with status(f"Loading catalogue page {len(visited)}/{spec.max_pages}..."):
-                page = await scraper.fetch_page(client, url, referer)
-        except ScrapeError:
-            if len(visited) == 1:
-                raise
-            failures += 1
-            continue
-        for link in scraper.entries(page, spec.entry_selector, spec.junk_titles):
-            movies.setdefault(link.url, link)
-        for page_url in scraper.pages(page, spec.pagination_selector, same_host=spec.same_host):
-            if page_url not in visited and page_url not in pending:
-                pending.append(page_url)
+        batch: list[str] = []
+        while pending and len(visited) + len(batch) < spec.max_pages:
+            url = pending.popleft()
+            if url in visited or url in batch:
+                continue
+            batch.append(url)
+        if not batch:
+            break
+        for url in batch:
+            visited.add(url)
+
+        total = min(spec.max_pages, max(len(visited), 1))
+        tasks = [asyncio.create_task(fetch_one(len(visited) - len(batch) + i + 1, spec.max_pages, url))
+                 for i, url in enumerate(batch)]
+        results = await asyncio.gather(*tasks, return_exceptions=True)
+
+        for url, item in zip(batch, results):
+            if isinstance(item, Exception):
+                if len(visited) == 1 and url == start:
+                    if isinstance(item, ScrapeError):
+                        raise item
+                    raise ScrapeError(url, str(item) or item.__class__.__name__) from item
+                failures += 1
+                continue
+            page = item
+            for link in scraper.entries(page, spec.entry_selector, spec.junk_titles):
+                movies.setdefault(link.url, link)
+            for page_url in scraper.pages(page, spec.pagination_selector, same_host=spec.same_host):
+                if page_url not in visited and page_url not in pending:
+                    pending.append(page_url)
+
     if pending:
         warn(f"Search reached {spec.max_pages} pages. Add a year to narrow it.")
     if failures:
@@ -94,7 +119,7 @@ async def collect_catalogue(client: httpx.AsyncClient, scraper: Scraper, cache, 
     result = list(movies.values())
     if cache is not None and not failures and not pending:
         cache.save(cache_key, result)
-    return [link for link in result if needle is None or needle in normalized(link.title)]
+    return [link for link in result if matches(link.title, query, mode=spec.match_mode)]
 
 
 async def walk_choices(client: httpx.AsyncClient, scraper: Scraper, cache, first_page: Page,
