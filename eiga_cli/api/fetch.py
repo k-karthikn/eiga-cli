@@ -1,8 +1,11 @@
 """Bounded HTTP fetching and HTML traversal."""
 
 import asyncio
+import email.utils
 import html
+import random
 import re
+from datetime import datetime, timezone
 from urllib.parse import parse_qs, urlencode, urlsplit
 
 import httpx
@@ -19,24 +22,78 @@ class Scraper:
     PAGE_LIMIT = 2_000_000
     REDIRECT_LIMIT = 10
     TRANSIENT_STATUS = {429, 500, 502, 503, 504, 520, 521, 522, 523, 524}
+    RETRY_ATTEMPTS = 3
+    RETRY_BASE_DELAY = 0.5
+    RETRY_MAX_DELAY = 8.0
 
     async def fetch_page(self, client: httpx.AsyncClient, url: str, referer: str = "") -> Page:
         if secure_url(url, url) is None:
             raise ScrapeError(url, "only HTTPS source links are supported")
-        for attempt in range(2):
+        last_exc: Exception | None = None
+        for attempt in range(self.RETRY_ATTEMPTS):
             try:
                 return await self._fetch_once(client, url, referer)
             except (httpx.HTTPError, UnicodeError) as exc:
-                retryable = isinstance(exc, httpx.TransportError) or (
-                    isinstance(exc, httpx.HTTPStatusError) and
-                    exc.response.status_code in self.TRANSIENT_STATUS)
-                if retryable and attempt == 0:
-                    await asyncio.sleep(0.4)
+                last_exc = exc
+                retryable = self._is_retryable(exc)
+                has_more = attempt < (self.RETRY_ATTEMPTS - 1)
+                if retryable and has_more:
+                    delay = self._retry_delay(exc, attempt)
+                    Logger.log(f"Retrying {url} after transient error ({self._error_reason(exc)}) in {delay:.2f}s")
+                    await asyncio.sleep(delay)
                     continue
-                reason = str(exc).strip() or type(exc).__name__
+                reason = self._error_reason(exc)
                 Logger.log(f"Fetch failed: {url}: {reason}")
                 raise ScrapeError(url, reason) from exc
+        if last_exc is not None:  # pragma: no cover - defensive
+            raise ScrapeError(url, self._error_reason(last_exc)) from last_exc
         raise AssertionError("unreachable")
+
+    def _is_retryable(self, exc: Exception) -> bool:
+        if isinstance(exc, httpx.TransportError):
+            return True
+        if isinstance(exc, httpx.HTTPStatusError):
+            return exc.response.status_code in self.TRANSIENT_STATUS
+        return False
+
+    def _error_reason(self, exc: Exception) -> str:
+        if isinstance(exc, httpx.HTTPStatusError):
+            status = exc.response.status_code
+            text = str(exc).strip() or f"HTTP {status}"
+            return text
+        return str(exc).strip() or type(exc).__name__
+
+    def _retry_delay(self, exc: Exception, attempt: int) -> float:
+        delay = min(self.RETRY_MAX_DELAY, self.RETRY_BASE_DELAY * (2 ** attempt))
+        if isinstance(exc, httpx.HTTPStatusError):
+            retry_after = self._retry_after_seconds(exc.response)
+            if retry_after is not None:
+                delay = max(delay, retry_after)
+        # small jitter to avoid thundering herd, but keep bounded
+        delay = min(self.RETRY_MAX_DELAY, delay + random.uniform(0, 0.25))
+        return max(0.1, delay)
+
+    @staticmethod
+    def _retry_after_seconds(response: httpx.Response) -> float | None:
+        value = response.headers.get("Retry-After")
+        if not value:
+            return None
+        value = value.strip()
+        if value.isdigit():
+            return min(float(value), Scraper.RETRY_MAX_DELAY)
+        try:
+            parsed = email.utils.parsedate_to_datetime(value)
+        except (TypeError, ValueError, IndexError):
+            return None
+        if parsed is None:
+            return None
+        if parsed.tzinfo is None:
+            parsed = parsed.replace(tzinfo=timezone.utc)
+        now = datetime.now(timezone.utc)
+        seconds = (parsed - now).total_seconds()
+        if seconds <= 0:
+            return None
+        return min(seconds, Scraper.RETRY_MAX_DELAY)
 
     async def _fetch_once(self, client: httpx.AsyncClient, url: str, referer: str) -> Page:
         headers = {"Referer": referer} if referer else None

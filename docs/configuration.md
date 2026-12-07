@@ -15,6 +15,11 @@ Source of truth: `eiga_cli/config.py`, `config/config.json`.
     "User-Agent": "eiga-cli/<version>"
   },
   "cache_ttl_seconds": 900,
+  "search": {
+    "per_source": 50,
+    "max_results": 200,
+    "matching": "smart"
+  },
   "extensions": {}
 }
 ```
@@ -26,6 +31,16 @@ Source of truth: `eiga_cli/config.py`, `config/config.json`.
 - `download_path` — default download directory.
 - `headers` — default HTTP headers used by core requests (extension settings may add/override safe string headers).
 - `cache_ttl_seconds` — catalogue cache TTL.
+- `search.per_source` — max results kept per provider during global search
+  (default `50`; `0` or `null` disables the cap).
+- `search.max_results` — max total rows after merge (default `200`; `0` or
+  `null` disables the cap). These are safety valves so the picker can still
+  find a row the named extension command can return.
+- `search.matching` — catalogue title matching mode: `smart` (default, tolerates
+  missing spaces/punctuation, token order, and small typos) or `strict`
+  (legacy contiguous normalized substring).
+- `search.crawl_concurrency` — max concurrent catalogue pages per provider
+  (default `4`, max `16`). Keep this conservative to avoid rate limits.
 - `extensions` — per-extension settings object, keyed by extension id.
 
 ## Locations
