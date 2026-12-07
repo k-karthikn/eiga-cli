@@ -1,6 +1,6 @@
 # Task: Verify, merge, and release search quality v1.1
 
-- **Status:** TODO
+- **Status:** IN_PROGRESS
 - **Created:** 2026-12-07
 - **Parent:** 031
 - **Repos:** `eiga-cli` + `extensions`
@@ -37,16 +37,16 @@ This is the gate between v1.1 and the metadata v2 work (039–041).
 
 ## Steps / checklist
 
-- [ ] Core + extensions tests green locally
+- [x] Core + extensions tests green locally
 - [ ] CI green on the PR(s)
 - [ ] Manual matrix above
-- [ ] Core neutrality + import boundary green
-- [ ] Decide and document the version bump
+- [x] Core neutrality + import boundary green
+- [x] Decide and document the version bump
 - [ ] Merge PR(s) to `main`
 - [ ] Run release workflow and verify artifacts/checksums
 - [ ] Install released artifact and smoke-test
 - [ ] Update task statuses and epic progress
-- [ ] Update docs/changelog if present
+- [x] Update docs/changelog if present
 
 ## Acceptance (DoD)
 
@@ -70,3 +70,12 @@ This is the gate between v1.1 and the metadata v2 work (039–041).
 - [ ] `uv run --no-sync python scripts/verify.py`
 - [ ] Extensions: `python -m unittest discover -s tests -v`
 - [ ] Manual matrix above against the released binary
+
+
+## Progress
+
+- Core: 189 tests pass, `verify.py --skip-bundle` checks pass, neutrality/import-boundary clean, version bumped to `0.10.0`.
+- Extensions: 68 tests pass (with local core). Bumped manifests to `0.3.0`.
+- PRs opened: core https://github.com/HaimiyaKurotsuki/eiga-cli/pull/8 , extensions https://github.com/HaimiyaKurotsuki/extensions/pull/2 .
+- Remaining (needs CI/maintainer action): merge PRs after CI green, run manual release workflow, verify artifacts+SHA256SUMS, install released binary and smoke-test global+named search, then bump extensions CI pin to core `v0.10.0` tag and re-run extensions CI.
+- Live redacted-source smoke not run in this environment (upstream intermittency noted in 045); automated truncation/matching/prompt regressions cover the reported cases.

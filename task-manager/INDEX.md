@@ -48,5 +48,5 @@
 | DONE | 2026-12-07 | Bounded concurrent catalogue crawling | [044-concurrent-catalogue-crawl.md](tasks/044-concurrent-catalogue-crawl.md) |
 | DONE | 2026-12-07 | Harden transient HTTP fetching (503/429) | [045-transient-http-retry.md](tasks/045-transient-http-retry.md) |
 | DONE | 2026-12-07 | Interactive picker and stream-prompt UX | [046-interactive-picker-ux.md](tasks/046-interactive-picker-ux.md) |
-| TODO | 2026-12-07 | Verify, merge, and release search quality v1.1 | [047-verify-merge-release-search-quality.md](tasks/047-verify-merge-release-search-quality.md) |
+| IN_PROGRESS | 2026-12-07 | Verify, merge, and release search quality v1.1 | [047-verify-merge-release-search-quality.md](tasks/047-verify-merge-release-search-quality.md) |
 | DONE | 2026-12-07 | Optional native search endpoints for catalogue extensions | [048-extension-native-search-endpoints.md](tasks/048-extension-native-search-endpoints.md) |
