@@ -27,17 +27,17 @@ the provider adapters are verified in CI. The repo currently has no CI, tags, or
 
 ## Steps / checklist
 
-- [ ] Add CI workflow (test both Pythons; install core dependency)
-- [ ] Confirm CI green on `main`
-- [ ] Tag `v0.2.0` and push
-- [ ] Update README install/pinning + provider notes
-- [ ] Verify `eiga-cli extensions install <git-url> --ref v0.2.0`
+- [x] Add CI workflow (test both Pythons; install core dependency)
+- [x] Confirm CI green on `main`
+- [x] Tag `v0.2.0` and push
+- [x] Update README install/pinning + provider notes
+- [x] Verify `eiga-cli extensions install <git-url> --ref v0.2.0`
 
 ## Acceptance (DoD)
 
-- [ ] CI runs the extension tests on push/PR.
-- [ ] `v0.2.0` tag exists and installs cleanly.
-- [ ] README shows a working pinned install command.
+- [x] CI runs the extension tests on push/PR.
+- [x] `v0.2.0` tag exists and installs cleanly.
+- [x] README shows a working pinned install command.
 
 ## Notes / constraints
 
@@ -46,5 +46,5 @@ the provider adapters are verified in CI. The repo currently has no CI, tags, or
 
 ## Verification
 
-- [ ] CI log green
-- [ ] `eiga-cli extensions list` shows the pinned version after install
+- [x] CI log green
+- [x] `eiga-cli extensions list` shows the pinned version after install

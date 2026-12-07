@@ -27,17 +27,17 @@ users can adopt it without reading core code.
 
 ## Steps / checklist
 
-- [ ] Provider API reference with copy-paste example
-- [ ] Capability flags + compatibility section
-- [ ] CLI/README global-search section
-- [ ] Extensions README install/pin update
-- [ ] Cross-link docs so v1 vs v2 is explicit
+- [x] Provider API reference with copy-paste example
+- [x] Capability flags + compatibility section
+- [x] CLI/README global-search section
+- [x] Extensions README install/pin update
+- [x] Cross-link docs so v1 vs v2 is explicit
 
 ## Acceptance (DoD)
 
-- [ ] A reader can add a provider from the starter doc alone.
-- [ ] Docs match the shipped behavior and API version.
-- [ ] Examples are valid against the implementation.
+- [x] A reader can add a provider from the starter doc alone.
+- [x] Docs match the shipped behavior and API version.
+- [x] Examples are valid against the implementation.
 
 ## Notes / constraints
 

@@ -36,19 +36,19 @@ results. This is the seam the explore engine uses; it changes no existing behavi
 
 ## Steps / checklist
 
-- [ ] Define `SearchResult` + provider spec (dataclasses) in `eiga_cli/api/`
-- [ ] Implement `registry.add_search_provider(...)` + provider store
-- [ ] Add optional `resolve` hook contract (core provides generic fallback in 036)
-- [ ] Bump `API_VERSION` to `1.1`; keep ranges compatible
-- [ ] Export public names from `eiga_cli/api/__init__.py`
-- [ ] Tests for registration/conflicts/defaults/version compatibility
-- [ ] Confirm core neutrality check still passes (no source names)
+- [x] Define `SearchResult` + provider spec (dataclasses) in `eiga_cli/api/`
+- [x] Implement `registry.add_search_provider(...)` + provider store
+- [x] Add optional `resolve` hook contract (core provides generic fallback in 036)
+- [x] Bump `API_VERSION` to `1.1`; keep ranges compatible
+- [x] Export public names from `eiga_cli/api/__init__.py`
+- [x] Tests for registration/conflicts/defaults/version compatibility
+- [x] Confirm core neutrality check still passes (no source names)
 
 ## Acceptance (DoD)
 
-- [ ] Contract importable from `eiga_cli.api`; no existing extension breaks.
-- [ ] No behavior change when no provider is registered.
-- [ ] `python -m unittest` green; core neutrality check green.
+- [x] Contract importable from `eiga_cli.api`; no existing extension breaks.
+- [x] No behavior change when no provider is registered.
+- [x] `python -m unittest` green; core neutrality check green.
 
 ## Notes / constraints
 
@@ -60,5 +60,5 @@ results. This is the seam the explore engine uses; it changes no existing behavi
 
 ## Verification
 
-- [ ] `uv run --no-sync python -m unittest discover -s tests -v`
-- [ ] `rg -n -i "redacted-source|redacted-source|redacted-source|localized|localized|english" eiga_cli config/config.json` → no matches
+- [x] `uv run --no-sync python -m unittest discover -s tests -v`
+- [x] `rg -n -i "redacted-source|redacted-source|redacted-source|localized|localized|english" eiga_cli config/config.json` → no matches

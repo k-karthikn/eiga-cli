@@ -1,6 +1,6 @@
 # Task: Core explore fan-out and merge engine
 
-- **Status:** IN_PROGRESS
+- **Status:** DONE
 - **Created:** 2026-12-07
 - **Parent:** 031
 - **Repo:** `eiga-cli`
@@ -33,18 +33,18 @@ summary. No metadata, no prompts, no routing.
 
 ## Steps / checklist
 
-- [ ] Add `SearchTask`, `TaskOutcome`, `fan_out`, `merge`, `coverage`
-- [ ] Enforce per-task timeout and partial-result behavior
-- [ ] Implement dedupe/rank/cap deterministically
-- [ ] Tests with fake tasks: all-ok, partial error, timeout, empty, duplicate URLs,
+- [x] Add `SearchTask`, `TaskOutcome`, `fan_out`, `merge`, `coverage`
+- [x] Enforce per-task timeout and partial-result behavior
+- [x] Implement dedupe/rank/cap deterministically
+- [x] Tests with fake tasks: all-ok, partial error, timeout, empty, duplicate URLs,
       per-source cap, ranking order
-- [ ] Confirm module import has no side effects
+- [x] Confirm module import has no side effects
 
 ## Acceptance (DoD)
 
-- [ ] A hanging task yields a `timed_out` outcome without delaying others beyond timeout.
-- [ ] Merged output is stable/deterministic for the same inputs.
-- [ ] No UI/core-module imports; unit tests green.
+- [x] A hanging task yields a `timed_out` outcome without delaying others beyond timeout.
+- [x] Merged output is stable/deterministic for the same inputs.
+- [x] No UI/core-module imports; unit tests green.
 
 ## Notes / constraints
 
@@ -54,4 +54,4 @@ summary. No metadata, no prompts, no routing.
 
 ## Verification
 
-- [ ] `uv run --no-sync python -m unittest discover -s tests -v`
+- [x] `uv run --no-sync python -m unittest discover -s tests -v`

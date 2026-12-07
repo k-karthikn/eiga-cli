@@ -34,7 +34,7 @@
 | TODO | 2026-12-06 | Fix v0.8.3 release workflow failure (linux webview build) | [030-fix-v0-8-3-release-workflow-linux-webview.md](tasks/030-fix-v0-8-3-release-workflow-linux-webview.md) |
 | IN_PROGRESS | 2026-12-07 | Built-in explore / global search (epic) | [031-add-builtin-extension.md](tasks/031-add-builtin-extension.md) |
 | DONE | 2026-12-07 | Core search-provider contract and result types | [032-core-search-provider-contract.md](tasks/032-core-search-provider-contract.md) |
-| IN_PROGRESS | 2026-12-07 | Core explore fan-out and merge engine | [033-core-explore-fanout-engine.md](tasks/033-core-explore-fanout-engine.md) |
+| DONE | 2026-12-07 | Core explore fan-out and merge engine | [033-core-explore-fanout-engine.md](tasks/033-core-explore-fanout-engine.md) |
 | DONE | 2026-12-07 | Extension search adapters for explore | [034-extension-search-adapters.md](tasks/034-extension-search-adapters.md) |
 | DONE | 2026-12-07 | Extension repo CI, tag, and pinning | [035-extension-ci-tag-and-pinning.md](tasks/035-extension-ci-tag-and-pinning.md) |
 | DONE | 2026-12-07 | Core explore command routing and picker | [036-core-explore-command-routing.md](tasks/036-core-explore-command-routing.md) |

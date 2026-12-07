@@ -36,23 +36,23 @@ summary, show one flat `[source]` picker, and hand the chosen result to resoluti
 
 ## Steps / checklist
 
-- [ ] Extract reusable context-building helper from `_run_command`
-- [ ] Route no-command + search → explore
-- [ ] Register reserved `explore` built-in command
-- [ ] Build tasks from `registry.search_providers` (skip aggregates)
-- [ ] Coverage summary + flat `[source]` picker
-- [ ] Resolve via provider hook or generic `resolve_chain`; hand off to media path
-- [ ] Zero-extension message and install hint
-- [ ] `-y` passthrough + per-source error notes
-- [ ] Tests: routing decision, aggregate exclusion, label formatting, zero-ext path,
+- [x] Extract reusable context-building helper from `_run_command`
+- [x] Route no-command + search → explore
+- [x] Register reserved `explore` built-in command
+- [x] Build tasks from `registry.search_providers` (skip aggregates)
+- [x] Coverage summary + flat `[source]` picker
+- [x] Resolve via provider hook or generic `resolve_chain`; hand off to media path
+- [x] Zero-extension message and install hint
+- [x] `-y` passthrough + per-source error notes
+- [x] Tests: routing decision, aggregate exclusion, label formatting, zero-ext path,
       resolution hand-off (mocked)
 
 ## Acceptance (DoD)
 
-- [ ] `eiga -s "<q>"` with installed adapters works end-to-end.
-- [ ] A timeout/failure shows in the summary without aborting.
-- [ ] `eiga <existing-command> ...` behaves exactly as before.
-- [ ] No source names or per-extension branches in core.
+- [x] `eiga -s "<q>"` with installed adapters works end-to-end.
+- [x] A timeout/failure shows in the summary without aborting.
+- [x] `eiga <existing-command> ...` behaves exactly as before.
+- [x] No source names or per-extension branches in core.
 
 ## Notes / constraints
 
@@ -62,5 +62,5 @@ summary, show one flat `[source]` picker, and hand the chosen result to resoluti
 
 ## Verification
 
-- [ ] `uv run --no-sync python -m unittest discover -s tests -v`
-- [ ] Manual: `eiga -s "spider"`, `eiga -s "spider" -y 2002`, `eiga --no-extensions -s "x"`
+- [x] `uv run --no-sync python -m unittest discover -s tests -v`
+- [x] Manual: `eiga -s "spider"`, `eiga -s "spider" -y 2002`, `eiga --no-extensions -s "x"`

@@ -38,22 +38,22 @@ Provider-only `resolve` (when supplied) may return `MediaRequest` and reuse exis
 
 ## Steps / checklist
 
-- [ ] Add `provider.py` (or equivalent) in each extension; register in `register()`
-- [ ] redacted-source: search + `resolve` hook (release/stream flow)
-- [ ] redacted-source: search; handle year-required validation gracefully
-- [ ] redacted-source: search (localized default; English via `defaults`)
-- [ ] localized: register `aggregate=True`, no fan-out duplicate
-- [ ] Bump each `eiga-extension.json` `api` to `">=1.1,<2.0"` and `version` to `0.2.0`
-- [ ] Tests: each provider returns non-interactive results with mocked scraper/pages;
+- [x] Add `provider.py` (or equivalent) in each extension; register in `register()`
+- [x] redacted-source: search + `resolve` hook (release/stream flow)
+- [x] redacted-source: search; handle year-required validation gracefully
+- [x] redacted-source: search (localized default; English via `defaults`)
+- [x] localized: register `aggregate=True`, no fan-out duplicate
+- [x] Bump each `eiga-extension.json` `api` to `">=1.1,<2.0"` and `version` to `0.2.0`
+- [x] Tests: each provider returns non-interactive results with mocked scraper/pages;
       localized is aggregate; no prompt code reached
-- [ ] Update extension README provider note
+- [x] Update extension README provider note
 
 ## Acceptance (DoD)
 
-- [ ] Every provider can be called headlessly and returns `SearchResult`s.
-- [ ] Existing commands still work unchanged.
-- [ ] `localized` is excluded from global fan-out.
-- [ ] Tests green against the 1.1 API.
+- [x] Every provider can be called headlessly and returns `SearchResult`s.
+- [x] Existing commands still work unchanged.
+- [x] `localized` is excluded from global fan-out.
+- [x] Tests green against the 1.1 API.
 
 ## Notes / constraints
 
@@ -63,5 +63,5 @@ Provider-only `resolve` (when supplied) may return `MediaRequest` and reuse exis
 
 ## Verification
 
-- [ ] `python -m unittest discover -s tests -v` in `extensions`
-- [ ] Install locally (`eiga-cli extensions install ...`) and confirm providers load
+- [x] `python -m unittest discover -s tests -v` in `extensions`
+- [x] Install locally (`eiga-cli extensions install ...`) and confirm providers load
