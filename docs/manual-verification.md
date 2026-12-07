@@ -44,7 +44,7 @@ Run on the machine that will execute the binary. Replace `<target>` with one of
 - [ ] `dist/` contains one executable (`eiga-cli` or `eiga-cli.exe`) and no
       companion `eiga-player` binary.
 - [ ] `<binary> --help` exits 0 and lists `--player-version` but no `--mode`.
-- [ ] `<binary> --player-version` prints the installed player version (pinned: `eiga-player 0.2.4`).
+- [ ] `<binary> --player-version` prints the installed player version (pinned: `eiga-player 0.2.17`).
 - [ ] `<binary> --list-extensions` works with the configured extensions dir.
 - [ ] `<binary> --_yt-dlp --version` prints the bundled yt-dlp version and does
       **not** show an eiga-cli argparse error.

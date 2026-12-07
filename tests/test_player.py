@@ -142,15 +142,26 @@ class PlayerBridgeTests(unittest.TestCase):
             return None
 
         gi = SimpleNamespace(require_version=MagicMock(side_effect=require_version))
+        # eiga-player 0.2.17 also requires a graphical session before it will
+        # use the native backend, so pin one for the typelib assertions.
         with patch.object(webview_player.sys, "platform", "linux"), \
              patch.object(webview_player.importlib.util, "find_spec", return_value=object()), \
-             patch.dict(sys.modules, {"gi": gi, "webview": SimpleNamespace()}):
+             patch.dict(sys.modules, {"gi": gi, "webview": SimpleNamespace()}), \
+             patch.dict(os.environ, {"DISPLAY": ":0"}, clear=True):
             self.assertTrue(webview_player._native_backend_available())
         calls = gi.require_version.call_args_list
         self.assertIn(call("Gtk", "3.0"), calls)
         self.assertIn(call("Gdk", "3.0"), calls)
         self.assertIn(call("WebKit2", "4.1"), calls)
         self.assertIn(call("Soup", "3.0"), calls)
+
+    def test_backend_check_skips_native_backend_without_a_display(self):
+        from eiga_player import webview_player
+
+        with patch.object(webview_player.sys, "platform", "linux"), \
+             patch.object(webview_player.importlib.util, "find_spec", return_value=object()), \
+             patch.dict(os.environ, {}, clear=True):
+            self.assertFalse(webview_player._native_backend_available())
 
     def test_player_version_comes_from_installed_package(self):
         self.assertEqual(eiga_player.__version__, EMBEDDED_PLAYER_VERSION)

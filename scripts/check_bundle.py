@@ -90,7 +90,7 @@ def main(argv: list[str]) -> int:
     if missing_modules:
         raise SystemExit(f"Missing installed player modules: {', '.join(missing_modules)}")
 
-    # eiga-player 0.2.4 streams magnets locally with libtorrent.
+    # eiga-player 0.2.17 streams magnets locally with libtorrent.
     require_prefix(names, "libtorrent/", "libtorrent engine")
 
     if target == "windows-x86_64":

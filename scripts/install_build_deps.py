@@ -46,7 +46,7 @@ def main(root: Path | None = None) -> int:
         player_install.append("--ignore-requires-python")
     subprocess.run(player_install + player, check=True)
 
-    # eiga-player 0.2.4 streams magnets through libtorrent. Install it on every
+    # eiga-player 0.2.17 streams magnets through libtorrent. Install it on every
     # target with a compatible wheel; Termux has none and keeps the OS fallback.
     if not termux:
         torrent = [req for req in (requires("eiga-player") or [])

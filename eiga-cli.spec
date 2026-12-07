@@ -117,7 +117,7 @@ player_modules = [
 ]
 player_asset = files("eiga_player").joinpath("assets/hls.min.js")
 
-# eiga-player 0.2.4 streams magnets locally through libtorrent. It is a binary
+# eiga-player 0.2.17 streams magnets locally through libtorrent. It is a binary
 # extension imported lazily inside the player, so collect it explicitly. The
 # try/except keeps builds working when no compatible wheel is installed.
 try:

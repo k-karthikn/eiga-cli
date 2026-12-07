@@ -9,7 +9,7 @@ name = "eiga-cli"
 version = "0.8.6"
 description = "browse and play localized movies with in ur terminal"
 readme = "README.md"
-# eiga-player 0.2.4 depends on libtorrent==2.0.14, which has no CPython 3.14
+# eiga-player 0.2.17 depends on libtorrent==2.0.14, which has no CPython 3.14
 # wheels yet, so the supported range stops at 3.13.
 requires-python = ">=3.10,<3.14"
 dependencies = [
