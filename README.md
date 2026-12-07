@@ -4,6 +4,13 @@ Source-neutral terminal runtime for discovering and resolving media via extensio
 
 `eiga-cli` itself no longer contains site-specific source logic. Extensions register commands (for example `redacted-source`, `redacted-source`, `localized`, `redacted-source`) and return a resolved media request; the core handles config, scraping helpers, selection/play/download handoff, and the embedded `eiga-player`.
 
+## Demo
+
+| Search and play a localized title | Pick episode, server, and quality |
+|:---:|:---:|
+| [![localized search and play](demo/thumbs/localized-search-and-play.jpg)](demo/localized-search-and-play.mp4) | [![Episode picker and play](demo/thumbs/episode-picker-and-play.jpg)](demo/episode-picker-and-play.mp4) |
+| [`localized -s "spider man" --play`](demo/localized-search-and-play.mp4) → VLC playback | [`jjk -s "jjk" --play`](demo/episode-picker-and-play.mp4) → episode/server/quality selection |
+
 ## Install
 
 Python 3.10 to 3.13 is required (the pinned player's libtorrent engine has no Python 3.14 wheel yet).
