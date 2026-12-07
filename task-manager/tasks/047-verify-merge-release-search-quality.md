@@ -74,7 +74,7 @@ This is the gate between v1.1 and the metadata v2 work (039–041).
 
 ## Progress
 
-- Core: 189 tests pass, `verify.py --skip-bundle` checks pass, neutrality/import-boundary clean, version bumped to `0.10.0`.
+- Core: 189 tests pass, `verify.py --skip-bundle` checks pass, neutrality/import-boundary clean. Version files stay at `0.9.0` on the branch so the manual release workflow performs the `[minor]` bump to `0.10.0` after merge (avoids a double bump to 0.11.0).
 - Extensions: 68 tests pass (with local core). Bumped manifests to `0.3.0`.
 - PRs opened: core https://github.com/HaimiyaKurotsuki/eiga-cli/pull/8 , extensions https://github.com/HaimiyaKurotsuki/extensions/pull/2 .
 - Remaining (needs CI/maintainer action): merge PRs after CI green, run manual release workflow, verify artifacts+SHA256SUMS, install released binary and smoke-test global+named search, then bump extensions CI pin to core `v0.10.0` tag and re-run extensions CI.

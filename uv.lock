@@ -99,7 +99,7 @@ wheels = [
 
 [[package]]
 name = "eiga-cli"
-version = "0.10.0"
+version = "0.9.0"
 source = { editable = "." }
 dependencies = [
     { name = "beautifulsoup4" },
