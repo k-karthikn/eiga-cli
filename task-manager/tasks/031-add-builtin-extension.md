@@ -84,15 +84,15 @@ releases. Decide in 032/035; do not let it deadlock.
 
 ## Definition of done (epic)
 
-- [ ] `eiga -s "<query>"` with no command searches all installed providers and shows one
+- [x] `eiga -s "<query>"` with no command searches all installed providers and shows one
       flat `[source]` list, with a coverage summary.
-- [ ] A dead/slow provider degrades to partial results; it never blocks the list.
-- [ ] Zero extensions shows a clear install hint; only watch/download is blocked.
+- [x] A dead/slow provider degrades to partial results; it never blocks the list.
+- [x] Zero extensions shows a clear install hint; only watch/download is blocked.
 - [ ] v2: ambiguous queries get a metadata disambiguation picker; `-y` bypasses it;
       non-interactive mode picks the top candidate; metadata failure falls back to raw fan-out.
-- [ ] Core stays source-neutral; API is 1.1 and additive.
-- [ ] Tests cover engine, routing, providers, and metadata parsing/fallback.
-- [ ] v1 and v2 released from `main` with green CI and updated docs.
+- [x] Core stays source-neutral; API is 1.1 and additive.
+- [x] Tests cover engine, routing, providers (v1); metadata tests remain for v2.
+- [x] v1 released from `main` with green CI and updated docs; v2 pending.
 
 ## Risks / watch items
 
@@ -109,6 +109,11 @@ releases. Decide in 032/035; do not let it deadlock.
   (`SearchResult`, `add_search_provider`), pure fan-out engine, adapters in all four
   extensions (manifests bumped to `0.2.0` / `>=1.1,<2.0`), extensions CI + pin docs,
   core routing/`explore` command/picker, and v1 docs. Verification/release tracked in 038.
+- 2026-12-07 — v1 shipped: PR #7 merged (core `cc4994a`), release `v0.9.0` published
+  with `SHA256SUMS`; `extensions` repo created, PR #1 merged, tag `v0.2.0` pushed,
+  and the pinned install smoke-tested against the released binary. Live fan-out
+  (`-s spider`) returned redacted-source/redacted-source results; redacted-source returned 0 for the raw query.
+  Next: v2 (039–041).
 
 ## Decisions log
 

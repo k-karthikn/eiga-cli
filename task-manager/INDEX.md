@@ -39,7 +39,7 @@
 | DONE | 2026-12-07 | Extension repo CI, tag, and pinning | [035-extension-ci-tag-and-pinning.md](tasks/035-extension-ci-tag-and-pinning.md) |
 | DONE | 2026-12-07 | Core explore command routing and picker | [036-core-explore-command-routing.md](tasks/036-core-explore-command-routing.md) |
 | DONE | 2026-12-07 | Docs for explore v1 and provider API | [037-explore-v1-docs.md](tasks/037-explore-v1-docs.md) |
-| IN_PROGRESS | 2026-12-07 | Verify, merge, and release explore v1 | [038-verify-merge-release-explore-v1.md](tasks/038-verify-merge-release-explore-v1.md) |
+| DONE | 2026-12-07 | Verify, merge, and release explore v1 | [038-verify-merge-release-explore-v1.md](tasks/038-verify-merge-release-explore-v1.md) |
 | TODO | 2026-12-07 | Core metadata providers for explore v2 | [039-core-metadata-providers.md](tasks/039-core-metadata-providers.md) |
 | TODO | 2026-12-07 | Wire metadata disambiguation into explore | [040-wire-metadata-disambiguation.md](tasks/040-wire-metadata-disambiguation.md) |
 | TODO | 2026-12-07 | Verify, merge, and release explore v2 | [041-verify-merge-release-explore-v2.md](tasks/041-verify-merge-release-explore-v2.md) |

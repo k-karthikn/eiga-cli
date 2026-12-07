@@ -1,6 +1,6 @@
 # Task: Verify, merge, and release explore v1
 
-- **Status:** IN_PROGRESS
+- **Status:** DONE
 - **Created:** 2026-12-07
 - **Parent:** 031
 - **Repos:** `eiga-cli` + `extensions`
@@ -31,20 +31,20 @@ gate between v1 and v2 work.
 
 ## Steps / checklist
 
-- [ ] Core tests + CI green
-- [ ] Manual verification matrix above
-- [ ] Core neutrality check green
-- [ ] PR review + merge to `main`
-- [ ] Run release workflow (minor bump)
-- [ ] Verify published artifacts/checksums
-- [ ] Install released artifact and smoke-test global search
-- [ ] Update task statuses (032–038 DONE; epic progress)
+- [x] Core tests + CI green (161 tests; PR #7 checks passed)
+- [x] Manual verification matrix above (live `spider` fan-out: redacted-source 16, redacted-source 56, redacted-source 0; fixture timeout/error and zero-extension cases)
+- [x] Core neutrality check green
+- [x] PR review + merge to `main` (PR #7 squash-merged as `cc4994a`)
+- [x] Run release workflow (minor bump) → `v0.9.0` (run 47864717038)
+- [x] Verify published artifacts/checksums (`SHA256SUMS` OK for linux-x86_64)
+- [x] Install released artifact and smoke-test global search (`extensions install --ref v0.2.0`, providers load, fan-out works)
+- [x] Update task statuses (032–038 DONE; epic progress)
 
 ## Acceptance (DoD)
 
-- [ ] `main` contains v1 with green CI.
-- [ ] A published release installs and `eiga -s` works.
-- [ ] No regression in existing commands.
+- [x] `main` contains v1 with green CI.
+- [x] A published release installs and `eiga -s` works.
+- [x] No regression in existing commands.
 
 ## Notes / constraints
 
@@ -53,5 +53,5 @@ gate between v1 and v2 work.
 
 ## Verification
 
-- [ ] `eiga --version` shows the new minor
-- [ ] Fresh install + `eiga -s "spider"` works
+- [x] `eiga --version` shows the new minor (`eiga-cli 0.9.0`)
+- [x] Fresh install + `eiga -s "spider"` works (released binary + tag install)
