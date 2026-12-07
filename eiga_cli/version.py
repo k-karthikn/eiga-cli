@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from importlib.metadata import PackageNotFoundError, version
 
-__version__ = "0.8.6"
+__version__ = "0.8.7"
 API_VERSION = "1.0"
 
 try:
