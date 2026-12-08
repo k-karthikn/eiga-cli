@@ -32,7 +32,7 @@ class CrawlConcurrencyTests(unittest.IsolatedAsyncioTestCase):
             started = time.monotonic()
             rows = await collect_catalogue(
                 client, Scraper(), None, "https://example.invalid/list?page=1", "item",
-                CrawlSpec(concurrency=4, max_pages=20),
+                CrawlSpec(entry_selector='.f a[href]', pagination_selector='a[href]', concurrency=4, max_pages=20),
             )
             elapsed = time.monotonic() - started
 
@@ -72,7 +72,7 @@ class CrawlConcurrencyTests(unittest.IsolatedAsyncioTestCase):
         with mock.patch("eiga_cli.api.fetch.asyncio.sleep", side_effect=no_sleep):
             async with httpx.AsyncClient(transport=transport) as client:
                 rows = await collect_catalogue(client, Scraper(), cache, "https://example.invalid/list?page=1", None,
-                                               CrawlSpec(concurrency=2, max_pages=10))
+                                               CrawlSpec(entry_selector='.f a[href]', pagination_selector='a[href]', concurrency=2, max_pages=10))
         self.assertEqual({r.title for r in rows}, {"Alpha", "Gamma"})
         self.assertIsNone(cache.saved)
 

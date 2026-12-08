@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "extensions_dir": "../extensions",
+  "extensions_dir": null,
   "download_path": "~/Downloads/",
   "headers": {
     "User-Agent": "Mozilla/5.0 (X11; Linux x86_64)"

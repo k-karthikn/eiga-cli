@@ -3,7 +3,7 @@
 - **Status:** TODO
 - **Created:** 2026-12-07
 - **Parent:** 031
-- **Repos:** `eiga-cli` + `extensions`
+- **Repos:** `eiga-cli` + `extensions-repo`
 - **Depends on:** 039, 040 (docs from 037)
 - **Milestone:** v2 (release milestone)
 - **Branch:** `feat/explore-v2` → `main`

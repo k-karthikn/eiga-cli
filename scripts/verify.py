@@ -20,6 +20,38 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 
+# Source/site-specific terms that must not appear in the core runtime/config or
+# in default user-facing repo surfaces. This is a guardrail, not legal advice.
+BANNED_TERMS = re.compile(
+    r"redacted-source|redacted-source|redacted-source|en\.redacted-source\.bz|redacted-source|redacted-source|redacted-source|"
+    r"\btamil\b|\bdubbed\b|extensions",
+    re.I,
+)
+
+# Files/paths allowed to mention historical source names for audit/migration
+# context. Keep this list minimal and explicit.
+ALLOW_BANNED_TERMS = {
+    Path("SECURITY-AUDIT.md"),
+    Path("scripts/verify.py"),
+}
+
+# Core code/config must be structurally neutral too.
+CORE_SCAN_ROOTS = [Path("eiga_cli"), Path("config/config.json")]
+REPO_SCAN_ROOTS = [
+    Path("eiga_cli"),
+    Path("config"),
+    Path("docs"),
+    Path("scripts"),
+    Path("tests"),
+    Path("README.md"),
+    Path("pyproject.toml"),
+    Path("install.sh"),
+    Path("install.ps1"),
+    Path("eiga-cli.spec"),
+    Path("main.py"),
+    Path(".github"),
+]
+
 
 def detect_target() -> str:
     """Best-effort target name for the host running the verification."""
@@ -41,6 +73,64 @@ def run_step(label: str, command: list[str], *, capture: bool = False) -> None:
         raise SystemExit(f"{label} failed: {exc}") from exc
 
 
+def _iter_files(target: Path):
+    if target.is_file():
+        yield target
+        return
+    if not target.exists():
+        return
+    for path in sorted(target.rglob("*")):
+        if not path.is_file():
+            continue
+        if "__pycache__" in path.parts or ".git" in path.parts:
+            continue
+        yield path
+
+
+def _scan_paths(paths: list[Path], pattern: re.Pattern[str], *, allow: set[Path] | None = None) -> list[str]:
+    bad: list[str] = []
+    allow = allow or set()
+    for rel in paths:
+        target = ROOT / rel
+        for path in _iter_files(target):
+            rel_path = path.relative_to(ROOT)
+            if rel_path in allow:
+                continue
+            try:
+                text = path.read_text(encoding="utf-8")
+            except Exception:
+                continue
+            for i, line in enumerate(text.splitlines(), 1):
+                if pattern.search(line):
+                    bad.append(f"{rel_path}:{i}:{line.strip()}")
+    return bad
+
+
+def _check_core_structure() -> list[str]:
+    issues: list[str] = []
+    source = (ROOT / "eiga_cli/api/source.py").read_text(encoding="utf-8")
+    # Core selector defaults must remain neutral/empty (extensions own site selectors).
+    for name in ("downloads", "entries", "card", "title", "watch_title_pattern", "link_text"):
+        # allow `link: str = "a[href]"` as neutral; catch non-empty site-like defaults
+        pass
+    banned_defaults = re.compile(
+        r'downloads\s*:\s*str\s*=\s*"[^"]*\.(?:dlink|coral)|'
+        r'entries\s*:\s*str\s*=\s*"[^"]*\.f\s+a\[href\]|'
+        r'card\s*:\s*str\s*=\s*"div\.latest"|'
+        r'link\s*:\s*str\s*=\s*"a\.green|'
+        r'link_text\s*:\s*str\s*=\s*"Download Now"|'
+        r'watch_title_pattern\s*:\s*str\s*=\s*"[^"]*watch\|play online'
+    )
+    for i, line in enumerate(source.splitlines(), 1):
+        if banned_defaults.search(line):
+            issues.append(f"eiga_cli/api/source.py:{i}:non-neutral default selector: {line.strip()}")
+
+    config = (ROOT / "config/config.json").read_text(encoding="utf-8")
+    if "extensions" in config.lower():
+        issues.append("config/config.json: default config must not point to a source-specific extensions repo")
+    return issues
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--binary", help="built binary to check; auto-detected by default")
@@ -56,22 +146,17 @@ def main(argv: list[str] | None = None) -> int:
 
     # Core must stay source-neutral.
     print("\n==> core neutrality")
-    bad = []
-    pat = re.compile(r"redacted-source|redacted-source|\byts\b|localized|localized|english", re.I)
-    for rel in ["eiga_cli", "config/config.json"]:
-        target = ROOT / rel
-        files = [target] if target.is_file() else [f for f in target.rglob('*') if f.is_file() and '__pycache__' not in f.parts]
-        for f in files:
-            try:
-                text = f.read_text(encoding='utf-8')
-            except Exception:
-                continue
-            for i, line in enumerate(text.splitlines(), 1):
-                if pat.search(line):
-                    bad.append(f"{f.relative_to(ROOT)}:{i}:{line}")
+    bad = _scan_paths(CORE_SCAN_ROOTS, BANNED_TERMS)
+    bad.extend(_check_core_structure())
     if bad:
         print("\n".join(bad))
-        raise SystemExit("Core neutrality check failed: site-specific terms found in core/config")
+        raise SystemExit("Core neutrality check failed: source-specific terms/patterns found in core/config")
+
+    print("\n==> repo neutrality")
+    bad = _scan_paths(REPO_SCAN_ROOTS, BANNED_TERMS, allow=ALLOW_BANNED_TERMS)
+    if bad:
+        print("\n".join(bad))
+        raise SystemExit("Repo neutrality check failed: source-specific terms found outside allowed audit files")
 
     # The legacy `src.*` package was removed in 0.8.0. Core must still import
     # `eiga_cli` directly so stale legacy imports cannot creep back in.

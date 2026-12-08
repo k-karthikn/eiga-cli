@@ -61,4 +61,4 @@ results. This is the seam the explore engine uses; it changes no existing behavi
 ## Verification
 
 - [x] `uv run --no-sync python -m unittest discover -s tests -v`
-- [x] `rg -n -i "redacted-source|redacted-source|redacted-source|localized|localized|english" eiga_cli config/config.json` → no matches
+- [x] `rg -n -i "source-a|source-b|source-y|regional|localized|alternate-language" eiga_cli config/config.json` → no matches

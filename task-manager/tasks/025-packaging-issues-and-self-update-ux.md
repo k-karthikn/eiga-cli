@@ -10,8 +10,8 @@ cannot be shipped or locally rebuilt silently, and make `eiga-cli self update`
 a single command that checks and skips when already up to date.
 
 ## Context (fresh-session)
-- Reported runtime bug: installed `eiga-cli redacted-source -s "jjk" --play` fell back to
-  browser streaming, while `uv run main.py redacted-source -s "jjk" --play` opened the
+- Reported runtime bug: installed `eiga-cli source-y -s "jjk" --play` fell back to
+  browser streaming, while `uv run main.py source-y -s "jjk" --play` opened the
   built-in webview window.
 - Confirmed root cause: the installed v0.8.2 Linux x86_64 binary release was
   bundled without webview/gi/WebKit payload (`webview_available()` false inside

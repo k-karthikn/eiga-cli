@@ -77,14 +77,16 @@ class CatalogueMatchingTests(unittest.IsolatedAsyncioTestCase):
         async with httpx.AsyncClient(transport=transport) as client:
             scraper = Scraper()
             rows = await collect_catalogue(client, scraper, cache, "https://example.invalid/list",
-                                           query="spider brand new day")
+                                           query="spider brand new day",
+                                           spec=CrawlSpec(entry_selector="a[href]"))
             self.assertEqual([row.title for row in rows], ["Spider Man Brand New Day (2026)"])
             self.assertEqual(calls, 1)
 
             # Cache hit path should use the same matcher.
             cache.load = lambda key: cache.saved
             rows_cached = await collect_catalogue(client, scraper, cache, "https://example.invalid/list",
-                                                  query="spiderman")
+                                                  query="spiderman",
+                                                  spec=CrawlSpec(entry_selector="a[href]"))
         self.assertEqual([row.title for row in rows_cached], ["Spider Man Brand New Day (2026)"])
         self.assertEqual(calls, 1)
 

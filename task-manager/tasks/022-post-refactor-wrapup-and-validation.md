@@ -10,7 +10,7 @@ Finish the post-refactor wrap-up: run offline verification, do a final consisten
 ## Context (fresh-session)
 - Extension-runtime refactor is implemented.
 - Core repo: `/home/karthi/Projects/eiga-cli` (source-neutral runtime/SDK, extension loader, core config v2).
-- Extensions repo: `/home/karthi/Projects/extensions` (`redacted-source`, `redacted-source`, `localized`, `redacted-source`).
+- Extensions repo: `/home/karthi/Projects/extensions-repo` (`source-a`, `source-b`, `localized`, `source-y`).
 - Expected completed tasks before this: 017-021.
 - Do **not** run live-site/manual playback/download tests in automation.
 
@@ -21,8 +21,8 @@ Finish the post-refactor wrap-up: run offline verification, do a final consisten
      - `PYTHONPATH=. .venv/bin/python -m unittest discover -s tests -v`
      - `PYTHONPATH=. .venv/bin/python scripts/verify.py --skip-bundle`
      - `PYTHONPATH=. .venv/bin/python scripts/bump_version.py --check`
-     - smoke: `--help`, `--list-extensions`, `--extension-info redacted-source`, `redacted-source --help`, `redacted-source --help`, `localized --help`, `redacted-source --help`
-   - `extensions`:
+     - smoke: `--help`, `--list-extensions`, `--extension-info source-a`, `source-a --help`, `source-b --help`, `localized --help`, `source-y --help`
+   - `extensions-repo`:
      - `PYTHONPATH=/home/karthi/Projects/eiga-cli /home/karthi/Projects/eiga-cli/.venv/bin/python -m unittest discover -s tests -v`
 
 2. **Final audit**
@@ -45,21 +45,21 @@ Prepare a checklist with commands/cases; maintainer executes:
 - [ ] Missing/invalid extensions dir shows clear guidance (no crash).
 - [ ] `--play` and download default both work for at least one extension result.
 
-### redacted-source
-- [ ] `eiga-cli redacted-source -s <known title> -y <year>` search/select/resolve works.
-- [ ] `eiga-cli redacted-source --latest` works.
+### source-a
+- [ ] `eiga-cli source-a -s <known title> -y <year>` search/select/resolve works.
+- [ ] `eiga-cli source-a --latest` works.
 - [ ] Download works (yt-dlp/ffmpeg/browser path as applicable).
 
-### redacted-source
-- [ ] `eiga-cli redacted-source -s <title> -y <year>` (localized default) works.
-- [ ] `eiga-cli redacted-source --english -s <title> -y <year>` works.
+### source-b
+- [ ] `eiga-cli source-b -s <title> -y <year>` (localized default) works.
+- [ ] `eiga-cli source-b --alternate-language -s <title> -y <year>` works.
 
 ### localized
 - [ ] `eiga-cli localized -s <title>` merges sources and selected source resolves.
 - [ ] Partial source failure still shows other source results.
 
-### redacted-source
-- [ ] `eiga-cli redacted-source -s "<movie>" -y <year>` movie flow works.
+### source-y
+- [ ] `eiga-cli source-y -s "<movie>" -y <year>` movie flow works.
 - [ ] Series flow: packs vs episodes selection works.
 - [ ] Magnet download handoff works (no player started).
 - [ ] `--play` magnet stream/web stream choices work as expected.
@@ -75,14 +75,14 @@ Prepare a checklist with commands/cases; maintainer executes:
 - [x] Final status report lists risks/deferred items (live checks deferred to maintainer).
 
 ## Implementation / report
-- Offline verification (eiga-cli): `compileall`, `unittest -v` (87 passed), `scripts/verify.py --skip-bundle` (passed: unittest/compileall/version/neutrality/import-boundary), `scripts/bump_version.py --check` (0.6.9 consistent). Smoke: `--help`, `--list-extensions`, `--extension-info redacted-source`, and `redacted-source/redacted-source/localized/redacted-source --help` all behaved as expected.
-- Offline verification (extensions): `PYTHONPATH=/home/karthi/Projects/eiga-cli /home/karthi/Projects/eiga-cli/.venv/bin/python -m unittest discover -s tests -v` (55 passed).
+- Offline verification (eiga-cli): `compileall`, `unittest -v` (87 passed), `scripts/verify.py --skip-bundle` (passed: unittest/compileall/version/neutrality/import-boundary), `scripts/bump_version.py --check` (0.6.9 consistent). Smoke: `--help`, `--list-extensions`, `--extension-info source-a`, and `source-a/source-b/localized/source-y --help` all behaved as expected.
+- Offline verification (extensions-repo): `PYTHONPATH=/home/karthi/Projects/eiga-cli /home/karthi/Projects/eiga-cli/.venv/bin/python -m unittest discover -s tests -v` (55 passed).
 - Audit: core remains source-neutral (`eiga_cli/` + `config/config.json` contain no site/provider terms; verify neutrality check passes). No `from src`/`import src` in `eiga_cli/` or `main.py`. No stale `eiga-search-py`/`#eiga` references found.
 - Docs/UX fixes: added `docs/release-notes.md` (breaking changes draft). Updated `docs/open-questions.md` to mark release/migration notes done and point to the docs. Labeled `manual_checks.md` as historical pre-extension transcript (already present) and kept command-mapping docs (`docs/migration.md`, `docs/extension-runtime-refactor-plan.md`) clearly labeled as migration/historical.
 - Task-manager: marked 019 and 022 DONE; INDEX updated (017-022 now DONE).
 
 ## Risks / deferred (maintainer-run)
-- No live site/manual playback/download/packaging smoke was run (explicitly deferred). Real site behavior (redacted-source/redacted-source/redacted-source layout changes, selectors, stream availability) may drift.
+- No live site/manual playback/download/packaging smoke was run (explicitly deferred). Real site behavior (source-a/source-b/source-y layout changes, selectors, stream availability) may drift.
 - Bundled binary/build smoke (`dist/eiga-cli --help/--player-version/--list-extensions`) and install-script end-to-end were not executed here; checklist below covers them.
 - Windows/Termux install paths and WebView2/WebKit/browser fallback are environment-specific and need manual confirmation.
 
@@ -94,11 +94,11 @@ Post-refactor wrap-up for eiga-cli extension runtime (tasks 017-021 are done). D
 
 Repos:
 - /home/karthi/Projects/eiga-cli
-- /home/karthi/Projects/extensions
+- /home/karthi/Projects/extensions-repo
 
 1) Offline verification
-- In eiga-cli: run compileall, unittest, scripts/verify.py --skip-bundle, scripts/bump_version.py --check, and smoke CLI commands (--help, --list-extensions, --extension-info redacted-source, redacted-source/redacted-source/localized/redacted-source --help).
-- In extensions: run unittest suite with PYTHONPATH=/home/karthi/Projects/eiga-cli.
+- In eiga-cli: run compileall, unittest, scripts/verify.py --skip-bundle, scripts/bump_version.py --check, and smoke CLI commands (--help, --list-extensions, --extension-info source-a, source-a/source-b/localized/source-y --help).
+- In extensions-repo: run unittest suite with PYTHONPATH=/home/karthi/Projects/eiga-cli.
 
 2) Final audit
 - Confirm core is source-neutral (no site/provider-specific logic in eiga_cli/ or config/config.json).
@@ -109,7 +109,7 @@ Repos:
 3) Deliverables
 - Add/update release notes draft (breaking changes).
 - Add/update migration notes (old flags/config -> extension commands + extensions_dir).
-- Add a maintainer manual/live test checklist (core, redacted-source, redacted-source, localized, redacted-source, packaging smoke).
+- Add a maintainer manual/live test checklist (core, source-a, source-b, localized, source-y, packaging smoke).
 - Report: what passed, what changed, risks, deferred items.
 
 Keep changes minimal; don’t touch unrelated files.

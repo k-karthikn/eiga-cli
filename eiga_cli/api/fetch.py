@@ -142,14 +142,16 @@ class Scraper:
                 found.setdefault(url, Link(title, url, page.url))
         return list(found.values())
 
-    def entries(self, page: Page, selector: str = ".f a[href], .folder a[href]",
+    def entries(self, page: Page, selector: str = "a[href]",
                 junk_titles=()) -> list[Link]:
+        if not selector:
+            return []
         return [link for link in self.links(page, selector, junk_titles)
                 if link.title.casefold() not in {"sms", "facebook", "twitter", "whatsapp", "share"}]
 
-    def pages(self, page: Page, selector: str = ".pagination a[href], .pagecontent a[href], a[rel=next]",
+    def pages(self, page: Page, selector: str = "a[href]",
               same_host: bool = True) -> list[str]:
-        if page.soup is None:
+        if page.soup is None or not selector:
             return []
         host = urlsplit(page.url).hostname
         found = {}
@@ -170,15 +172,20 @@ class Scraper:
                 junk_titles=()) -> list[Link]:
         spec = spec or ChoiceSelectors()
         junk = tuple(junk_titles) or tuple(spec.junk_titles)
-        downloads = [link for link in self.links(page, spec.downloads, junk)
-                     if not re.search(spec.watch_title_pattern, link.title, re.I)]
-        if downloads:
-            return downloads
-        folders = self.entries(page, spec.entries, junk)
-        if folders:
-            return folders
         if page.soup is None:
             return []
+        if spec.downloads:
+            downloads = []
+            for link in self.links(page, spec.downloads, junk):
+                if spec.watch_title_pattern and re.search(spec.watch_title_pattern, link.title, re.I):
+                    continue
+                downloads.append(link)
+            if downloads:
+                return downloads
+        if spec.entries:
+            folders = self.entries(page, spec.entries, junk)
+            if folders:
+                return folders
 
         found: dict[str, Link] = {}
 
@@ -236,15 +243,20 @@ class Scraper:
 
     def latest(self, page: Page, spec: LatestSelectors | None = None) -> list[Link]:
         spec = spec or LatestSelectors()
-        if page.soup is None:
+        if page.soup is None or not spec.card:
             return []
         found = {}
         for card in page.soup.select(spec.card):
-            title_node = card.select_one(spec.title)
-            anchors = card.select(spec.link)
+            title_node = card.select_one(spec.title) if spec.title else None
+            anchors = card.select(spec.link) if spec.link else []
             anchor = None
+            wanted = (spec.link_text or "").casefold()
             for item in anchors:
-                if item.get_text(" ", strip=True).casefold() == spec.link_text.casefold() or spec.link != "a":
+                text = item.get_text(" ", strip=True).casefold()
+                if wanted and text == wanted:
+                    anchor = item
+                    break
+                if not wanted:
                     anchor = item
                     break
             if anchor is None and anchors:

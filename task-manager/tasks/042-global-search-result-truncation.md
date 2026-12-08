@@ -18,15 +18,15 @@ Reproduced with the released v1:
 
 ```text
 eiga-cli -s "spiderman"
-✓ redacted-source 0  ✓ redacted-source 3  ✓ redacted-source 26
+✓ source-a 0  ✓ source-b 3  ✓ source-y 26
 ? Select a result (type to filter): 18/18
 ```
 
-Typing `2026` gives `0/18`, even though `eiga-cli redacted-source -s "spiderman"` can find
-`[redacted-source] Spider-Man: Brand New Day (2026) · Movie`.
+Typing `2026` gives `0/18`, even though `eiga-cli source-y -s "spiderman"` can find
+`[source-y] Spider-Man: Brand New Day (2026) · Movie`.
 
-Cause: redacted-source returns 26 results, `Spider-Man: Brand New Day (2026)` is result **#19**, and
-`merge()` keeps only the first 15 per source. The global list becomes `3 redacted-source + 15 redacted-source`,
+Cause: source-y returns 26 results, `Spider-Man: Brand New Day (2026)` is result **#19**, and
+`merge()` keeps only the first 15 per source. The global list becomes `3 source-b + 15 source-y`,
 so the 2026 row never reaches the picker.
 
 ## Scope
@@ -41,7 +41,7 @@ so the 2026 row never reaches the picker.
 - `eiga_cli/app.py`:
   - Pass configured limits into `merge()`.
   - If a limit actually truncates, report it truthfully, e.g.
-    `✓ redacted-source 26 (15 shown)` instead of showing 26 coverage with 15 rows.
+    `✓ source-y 26 (15 shown)` instead of showing 26 coverage with 15 rows.
 - `eiga_cli/config.py`:
   - Add optional search limits (`search.per_source`, `search.max_results`) with safe
     defaults; document them.
@@ -58,13 +58,13 @@ so the 2026 row never reaches the picker.
 - [x] Pass limits through `_run_explore`
 - [x] Report truncated counts without hiding the raw provider count
 - [x] Regression test: index-19 result survives merge
-- [x] Routing/picker test: `2026` filter finds the redacted-source result
+- [x] Routing/picker test: `2026` filter finds the source-y result
 - [x] Update docs/config examples
 - [x] Run core tests, neutrality, and the manual repro
 
 ## Acceptance (DoD)
 
-- [x] `eiga -s "spiderman"` includes `[redacted-source] Spider-Man: Brand New Day (2026)` in the picker.
+- [x] `eiga -s "spiderman"` includes `[source-y] Spider-Man: Brand New Day (2026)` in the picker.
 - [x] Typing `2026` at the picker returns that result instead of `0/18`.
 - [x] `eiga -s "spiderman" -y 2026` still works and selects it.
 - [x] No duplicate URLs and deterministic ordering remain.
@@ -73,7 +73,7 @@ so the 2026 row never reaches the picker.
 
 ## Notes / constraints
 
-- This is a v1 correctness bug, not a redacted-source-specific issue; do not add source branches.
+- This is a v1 correctness bug, not a source-y-specific issue; do not add source branches.
 - Do not fix it by ranking 2026 titles first and still dropping the rest; the picker must be
   able to search the provider's result set.
 - The named extension commands already use the full result list and must remain unchanged.
@@ -83,8 +83,8 @@ so the 2026 row never reaches the picker.
 ## Verification
 
 - [x] `uv run --no-sync python -m unittest discover -s tests -v`
-- [ ] Manual: `eiga -s "spiderman"`, filter `2026`, confirm the redacted-source 2026 row (live redacted-source may be unavailable; automated repro covers the exact case)
-- [ ] Manual: `eiga redacted-source -s "spiderman"`, filter `2026`, confirm the same row (live/manual; named command unchanged)
+- [ ] Manual: `eiga -s "spiderman"`, filter `2026`, confirm the source-y 2026 row (live source-y may be unavailable; automated repro covers the exact case)
+- [ ] Manual: `eiga source-y -s "spiderman"`, filter `2026`, confirm the same row (live/manual; named command unchanged)
 
 ## Result
 

@@ -1,15 +1,15 @@
-# Task: Prebuilt catalogue index for fast redacted-source/redacted-source search
+# Task: Prebuilt catalogue index for fast source-a/source-b search
 - **Status:** TODO
 - **Created:** 2026-11-30
 
 ## Objective
-Build a static, self-contained search index in GitHub Actions for **redacted-source**
-and **redacted-source** only, then let the CLI answer `--localized -s ...` /
-`--localized --localized -s ...` / `--english -s ...` from that local index instead of
+Build a static, self-contained search index in GitHub Actions for **source-a**
+and **source-b** only, then let the CLI answer `--regional -s ...` /
+`--regional --localized -s ...` / `--alternate-language -s ...` from that local index instead of
 crawling catalogue and release pages per user. Store title, year, detail URL and
 **all** resolved final download URLs (every quality/server, unfiltered). The
 owner tested that these final URLs stay valid for months. Goal: near-instant
-search; existing live scraping remains the fallback, and redacted-source is out of scope.
+search; existing live scraping remains the fallback, and source-y is out of scope.
 
 ## Context for a fresh session (read this instead of the whole repo)
 - Entry: `main.py` → `ArgParse` → `Config` → `get_provider()` →
@@ -18,8 +18,8 @@ search; existing live scraping remains the fallback, and redacted-source is out 
   referer)`; shared `resolve_link()` walks release/quality/server pages and
   **prompts interactively** via `choose_link()` when there is more than one
   choice. `collect()` walks catalogue pages (max 80) and title-filters.
-- `redacted-sourceProvider` (`--localized`, `--latest`, `dubbed_movies()`) and
-  `redacted-sourceProvider` (`--english`, localized catalogue) get every catalogue path
+- `source-aProvider` (`--regional`, `--latest`, `dubbed_movies()`) and
+  `source-bProvider` (`--alternate-language`, localized catalogue) get every catalogue path
   from `Config.endpoint(name, first=..., year=...)`; defaults are in
   `src/config.py::DEFAULT_CONFIG`. No path may be hardcoded.
 - `src/scraper.py` is HTTPS-only, validates redirects, caps pages at 2 MB, and
@@ -45,15 +45,15 @@ search; existing live scraping remains the fallback, and redacted-source is out 
 2. **Non-interactive resolver**: add a `resolve_all()`/collect-leaves mode that
    reuses `Scraper` but walks *all* choices (BFS, visited set, hop cap, no
    prompts) and emits `{quality/server label, final URL, referer}` for
-   redacted-source/redacted-source. Keep `resolve_link()` untouched for interactive fallback.
+   source-a/source-b. Keep `resolve_link()` untouched for interactive fallback.
 3. **Index record schema** (JSONL, gzipped): one row per title with
-   `source` (`redacted-source`/`redacted-source`), `category` (localized/localized/english),
+   `source` (`source-a`/`source-b`), `category` (regional/localized/alternate-language),
    `title`, `year`, `detail_url`, `finals: [{label, url, referer}]`,
    `updated_at`. Keep raw site labels; no ad/server filtering, no magnets.
    Include `normalized_title` for exact lookup (same `normalized()` from
    `src/utils.py`) plus a prefix/fuzzy fallback for short queries.
 4. **Manifest** (small JSON, stable URL): `{schema_version, generated_at,
-   domains: {redacted-source, redacted-source}, counts, index_file, sha256, size}`. The CLI
+   domains: {source-a, source-b}, counts, index_file, sha256, size}`. The CLI
    rejects a manifest whose domains differ from the current `Config`, so a
    remote domain change invalidates the index automatically.
 5. **Publisher**: `scripts/build_index.py` (uses existing `httpx`/`Scraper`,
@@ -65,7 +65,7 @@ search; existing live scraping remains the fallback, and redacted-source is out 
 6. **CLI read path**: new `src/catalogue_index.py` downloads manifest + index
    with HTTPS/size/checksum validation, stores them under the cache dir,
    refreshes on TTL/ETag (start with 24 h), and answers lookups in memory.
-   `redacted-sourceProvider.list_movies()` and `redacted-sourceProvider.list_movies()` try the
+   `source-aProvider.list_movies()` and `source-bProvider.list_movies()` try the
    index first for their category; on a hit they return `Link`s without any
    catalogue request, and a fast `resolve()` path uses stored `finals` to show
    the existing quality/server picker offline. On miss/stale/checksum failure,
@@ -87,9 +87,9 @@ search; existing live scraping remains the fallback, and redacted-source is out 
 - [ ] Add `scripts/build_index.py` and `.github/workflows/index.yml` (dry-run mode first).
 - [ ] Publish a first real index; verify download URL, checksum and size.
 - [ ] Add `src/catalogue_index.py` (manifest, cache, TTL, lookup, validation).
-- [ ] Wire redacted-source + redacted-source providers to the index with live fallback.
+- [ ] Wire source-a + source-b providers to the index with live fallback.
 - [ ] Add staleness re-resolve and quality/server picker from stored finals.
-- [ ] Docs + full verification; confirm redacted-source is unchanged.
+- [ ] Docs + full verification; confirm source-y is unchanged.
 
 ## Open decisions to settle in the implementing session
 1. Cadence: on every push (as proposed) vs daily schedule + manual dispatch.
@@ -102,16 +102,16 @@ search; existing live scraping remains the fallback, and redacted-source is out 
 5. Index size/TTL: check compressed size from the first build before fixing TTL.
 
 ## Acceptance criteria
-- `--localized -s "<known title>" -y <year>` opens the release picker from the local
+- `--regional -s "<known title>" -y <year>` opens the release picker from the local
   index with **no catalogue HTTP requests**; timing is sub-second.
-- `--localized --localized -s ...` and `--english -s ...` use the index for both
-  redacted-source and redacted-source categories.
+- `--regional --localized -s ...` and `--alternate-language -s ...` use the index for both
+  source-a and source-b categories.
 - Missing/stale index, mismatched domains, bad checksum or failed final URL
   degrade to the current live scraping path with no new user-facing error.
-- `--redacted-source` behavior is untouched; offline suite + `bump_version.py --check` pass.
+- `--source-y` behavior is untouched; offline suite + `bump_version.py --check` pass.
 - Generated data is never committed to `main`; the index workflow cannot
   trigger the release workflow.
 
 ## Out of scope
-- redacted-source/magnet indexing (raw magnets must never enter `CatalogueCache`/index).
+- source-y/magnet indexing (raw magnets must never enter `CatalogueCache`/index).
 - Replacing `eiga-player`, changing the CLI flags, or removing live scraping.

@@ -11,7 +11,7 @@ player repository without the owner's explicit approval.
 
 ## Context
 
-`eiga-cli` task `008-fix-redacted-source-stream-player-failures.md` covers the provider-side
+`eiga-cli` task `008-fix-source-y-stream-player-failures.md` covers the provider-side
 fixes. Two items cross into the player repo:
 
 1. `eiga-player==0.1.9` accepts one URL plus `--kind stream`; it has no
@@ -20,7 +20,7 @@ fixes. Two items cross into the player repo:
    detect the failure after handoff.
 2. `manual_checks.md` records a Spider-Man watch-in-browser case ending in a
    WebKit internal error. That looks like a player/webview/network problem, not
-   a redacted-source scraping problem.
+   a source-y scraping problem.
 
 ## Scope / investigation plan
 
@@ -60,7 +60,7 @@ fixes. Two items cross into the player repo:
 3. If it is a player bug, plan a graceful fallback to the system browser or a
    retry with a different backend. If it is external, document the limitation
    and the user-facing fallback instruction.
-4. Do not change redacted-source provider parsing for this item unless the resolved URL is
+4. Do not change source-y provider parsing for this item unless the resolved URL is
    proven wrong.
 
 ### D. Coordination with `eiga-cli`
@@ -113,7 +113,7 @@ Owner approved player-repo edits and publishing. Implemented in
   `False` so the router can retry. A normal close still returns `True`.
 - `eiga-cli` bridge: `ResolvedLink`/`Media` carry ordered fallbacks,
   `build_player_argv()` emits `--fallback` per alternate, and `main.run()` passes
-  them through. redacted-source sends remaining ad-free embeds (and opt-in ad servers) as
+  them through. source-y sends remaining ad-free embeds (and opt-in ad servers) as
   fallbacks without adding picker rows. Scraping/selector logic is unchanged.
 - Dependency: `pyproject.toml` and `uv.lock` now pin `eiga-player==0.2.1`.
   The owner pushed `main` afterwards, so CI auto-bumped the patch to `0.2.1` and
@@ -129,7 +129,7 @@ Owner approved player-repo edits and publishing. Implemented in
   fallback propagation, canonicalization/dedup and `run()` wiring.
 - WebKit triage: Spider-Man's upstream `tmdb=888` metadata is valid (HTTP 200),
   so the repeated WebKit internal error is a webview/upstream-network issue, not
-  a redacted-source URL bug. Documented fallback: `EIGA_NO_WEBVIEW=1` opens the embed in the
+  a source-y URL bug. Documented fallback: `EIGA_NO_WEBVIEW=1` opens the embed in the
   system browser; player-side failure detection now retries before that handoff.
 
 ## Approval gate (closed)

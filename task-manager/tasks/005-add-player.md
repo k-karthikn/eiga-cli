@@ -8,12 +8,12 @@ Add a new didicated player for eiga-cli called eiga-player by combining vlc, mpv
 ## Why:
 VLC provides the fast buffering than mpv, but sometimes fails
 MPV works well,even works with youtube videos with the help of yt-dlp
-redacted-source streaming require dedicated browser.
+source-y streaming require dedicated browser.
 
-to solve this all problem: eiga player support all, if link fails in vlc fallback to mpv, if yt link then directly use mpv, if both cant do then that means redacted-source streaming.
+to solve this all problem: eiga player support all, if link fails in vlc fallback to mpv, if yt link then directly use mpv, if both cant do then that means source-y streaming.
 
 ## The problem
-vlc and mpv can pack together, but the main problem is browser streaming, we cant pack entire browsers for just redacted-source
+vlc and mpv can pack together, but the main problem is browser streaming, we cant pack entire browsers for just source-y
 also we cant build from the scratch. so need proper and best plan
 
 ## Task:

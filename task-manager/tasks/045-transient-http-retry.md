@@ -10,12 +10,12 @@
 
 ## Objective
 
-Reduce spurious per-source errors when a source briefly returns `429`/`5xx`. redacted-source was
+Reduce spurious per-source errors when a source briefly returns `429`/`5xx`. source-y was
 verified to return a real upstream `503 Service Unavailable`; core already retries
 transient statuses once after 0.4s, but one retry is not enough for the observed
 intermittent/Cloudflare behaviour.
 
-This task is source-neutral: improve the shared fetcher, not the redacted-source provider.
+This task is source-neutral: improve the shared fetcher, not the source-y provider.
 
 ## Scope
 
@@ -46,7 +46,7 @@ This task is source-neutral: improve the shared fetcher, not the redacted-source
 - [x] Keep `ScrapeError` messages and logging useful
 - [x] Add mock-transport tests for 503/429/404/timeout
 - [x] Document retry/caching behaviour
-- [x] Confirm redacted-source 503 is surfaced as an upstream error, not a parse error
+- [x] Confirm source-y 503 is surfaced as an upstream error, not a parse error
 
 ## Acceptance (DoD)
 
@@ -55,14 +55,14 @@ This task is source-neutral: improve the shared fetcher, not the redacted-source
 - [x] 404/403 fail immediately (no retry storm).
 - [x] `Retry-After` is respected but never exceeds the source timeout.
 - [x] Core tests green; core neutrality check green.
-- [ ] Manual: a redacted-source 503 either recovers or reports a clear upstream error.
+- [ ] Manual: a source-y 503 either recovers or reports a clear upstream error.
 
 ## Notes / constraints
 
-- Verified evidence: redacted-source `503` responses from `redacted-source`; direct probes later returned
+- Verified evidence: source-y `503` responses from `example.invalid`; direct probes later returned
   `200` for the same queries, and plain `curl` gets `403` while a browser-like UA gets
   `200`. Treat it as upstream availability/rate limiting, not a parsing bug.
-- Do not add redacted-source-specific URLs or domains to core.
+- Do not add source-y-specific URLs or domains to core.
 - Do not cache failures.
 - Keep the total search latency bounded; retries must fit inside the existing timeout.
 

@@ -197,7 +197,7 @@ class ExploreMainTests(unittest.TestCase):
             ext_root = root / "exts"
             results = [(f"Spider-Man {i}", f"https://example.invalid/{i}") for i in range(19)]
             results.append(("Spider-Man: Brand New Day (2026)", "https://example.invalid/2026"))
-            write_provider_extension(ext_root, name="redacted-source", results=results)
+            write_provider_extension(ext_root, name="SourceC", results=results)
             cfg = config_for(root, ext_root)
             with patch("eiga_cli.config._default_config_path", return_value=cfg), \
                  patch("eiga_cli.config._default_cache_dir", return_value=root / "cache"), \
@@ -210,16 +210,16 @@ class ExploreMainTests(unittest.TestCase):
                 code = main(["-s", "spider"])
             self.assertEqual(0, code)
             labels = picker.call_args.kwargs["labels"]
-            self.assertIn("[redacted-source] Spider-Man: Brand New Day (2026)", labels)
+            self.assertIn("[SourceC] Spider-Man: Brand New Day (2026)", labels)
             self.assertEqual(len(labels), 20)
-            self.assertIn("redacted-source 20", out.getvalue())
+            self.assertIn("SourceC 20", out.getvalue())
 
     def test_truncation_reports_shown_count_when_cap_applies(self):
         with tempfile.TemporaryDirectory() as d:
             root = Path(d)
             ext_root = root / "exts"
             results = [(f"Spider-Man {i}", f"https://example.invalid/{i}") for i in range(20)]
-            write_provider_extension(ext_root, name="redacted-source", results=results)
+            write_provider_extension(ext_root, name="SourceC", results=results)
             cfg = root / "config.json"
             cfg.write_text(json.dumps({
                 "schema_version": 2,
@@ -234,7 +234,7 @@ class ExploreMainTests(unittest.TestCase):
                 code = main(["-s", "spider"])
             self.assertEqual(0, code)
             rendered = out.getvalue()
-            self.assertIn("redacted-source 20 (15 shown)", rendered)
+            self.assertIn("SourceC 20 (15 shown)", rendered)
             self.assertIn("search.per_source", rendered)
 
 

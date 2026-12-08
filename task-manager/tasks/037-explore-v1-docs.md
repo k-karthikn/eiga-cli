@@ -3,7 +3,7 @@
 - **Status:** DONE
 - **Created:** 2026-12-07
 - **Parent:** 031
-- **Repos:** `eiga-cli` + `extensions`
+- **Repos:** `eiga-cli` + `extensions-repo`
 - **Depends on:** 032, 034, 036
 - **Milestone:** v1
 
@@ -22,7 +22,7 @@ users can adopt it without reading core code.
 - `docs/extension-manifest.md`: note the api range bump (`>=1.1,<2.0`) for providers.
 - `docs/cli.md` + `README.md`: global search (`eiga -s` with no command), coverage summary,
   `-y`, zero-extension behavior, and what v2 will add.
-- `extensions/README.md`: pinned install (`--ref v0.2.0`) + provider mention.
+- `extensions-repo/README.md`: pinned install (`--ref v0.2.0`) + provider mention.
 - Update epic 031 progress/status as milestones land.
 
 ## Steps / checklist

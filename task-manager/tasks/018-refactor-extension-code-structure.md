@@ -9,19 +9,19 @@ Split the currently compact single-file extension implementations into small, re
 
 ## Context (fresh-session)
 - Extensions were ported quickly during the runtime refactor and currently live mostly in one file each:
-  - `/home/karthi/Projects/extensions/redacted-source/eiga_ext_redacted-source/__init__.py` (107 lines)
-  - `/home/karthi/Projects/extensions/redacted-source/eiga_ext_redacted-source/__init__.py` (110 lines)
-  - `/home/karthi/Projects/extensions/localized/eiga_ext_dubbed/__init__.py` (61 lines)
-  - `/home/karthi/Projects/extensions/redacted-source/eiga_ext_yts/__init__.py` (436 lines, densest)
+  - `/home/karthi/Projects/extensions-repo/source-a/eiga_ext_example_a/__init__.py` (107 lines)
+  - `/home/karthi/Projects/extensions-repo/source-b/eiga_ext_example_b/__init__.py` (110 lines)
+  - `/home/karthi/Projects/extensions-repo/localized/eiga_ext_dubbed/__init__.py` (61 lines)
+  - `/home/karthi/Projects/extensions-repo/source-y/eiga_ext_yts/__init__.py` (436 lines, densest)
 - Manifests point to module + `register` entrypoint (`eiga-extension.json`).
 - Task 017 should land first so behavior is locked by tests.
 
 ## Scope
 - Refactor internal layout per extension (keep public entrypoint working):
-  - `redacted-source`: split into e.g. `provider.py`/`search.py`/`resolve.py` (names flexible) + thin `__init__.py` exporting `register`.
-  - `redacted-source`: similar split.
+  - `source-a`: split into e.g. `provider.py`/`search.py`/`resolve.py` (names flexible) + thin `__init__.py` exporting `register`.
+  - `source-b`: similar split.
   - `localized`: small split only if it improves clarity (may stay mostly small).
-  - `redacted-source`: split by responsibility (search, parsing, series/episode flow, stream selection, torrent links, entrypoint).
+  - `source-y`: split by responsibility (search, parsing, series/episode flow, stream selection, torrent links, entrypoint).
 - Preserve command names/aliases/flags and returned `MediaRequest` behavior.
 - Keep manifests valid (or update module/entrypoint only if needed).
 
@@ -30,23 +30,23 @@ Split the currently compact single-file extension implementations into small, re
 - Live/manual playback verification (maintainer-handled).
 
 ## Acceptance criteria
-- [x] Each extension has readable module structure; no 400-line monolith for redacted-source.
+- [x] Each extension has readable module structure; no 400-line monolith for source-y.
 - [x] `register()` entrypoints still load via manifests.
-- [x] `cd /home/karthi/Projects/extensions && PYTHONPATH=/home/karthi/Projects/eiga-cli /home/karthi/Projects/eiga-cli/.venv/bin/python -m unittest discover -s tests -v` passes.
+- [x] `cd /home/karthi/Projects/extensions-repo && PYTHONPATH=/home/karthi/Projects/eiga-cli /home/karthi/Projects/eiga-cli/.venv/bin/python -m unittest discover -s tests -v` passes.
 - [x] `cd /home/karthi/Projects/eiga-cli && PYTHONPATH=. .venv/bin/python main.py --list-extensions` shows all 4 commands.
 
 ## Notes
 - Favor small pure helpers for parsing/selection decisions to make tests easy.
 
 ## Implementation
-- `redacted-source`: split into `settings.py` (domain/endpoint/catalogue root) and
+- `source-a`: split into `settings.py` (domain/endpoint/catalogue root) and
   `search.py` (validation + catalogue listing); `__init__.py` keeps `run`,
   parser configuration and `register`.
-- `redacted-source`: same split with `settings.py` and `search.py`; entrypoint keeps
+- `source-b`: same split with `settings.py` and `search.py`; entrypoint keeps
   `run`, `list_dubbed_for_dependency`, parser configuration and `register`.
 - `localized`: small split into `models.py` (`TaggedLink`) and `search.py`
   (validation + combined source gathering); entrypoint keeps `run`/`register`.
-- `redacted-source`: split into `models.py`, `settings.py`, `search.py`, `parsing.py`,
+- `source-y`: split into `models.py`, `settings.py`, `search.py`, `parsing.py`,
   `selection.py`, `streams.py`, `series.py`, and a thin `__init__.py` that
   orchestrates the flow. The largest module is 123 lines; the entrypoint is
   108 lines.

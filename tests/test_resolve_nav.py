@@ -8,10 +8,9 @@ from eiga_cli.api import Link, ResolveSpec, ScrapeError, Scraper, resolve_chain
 
 
 class ResolveNavigationTests(unittest.TestCase):
-    def test_explicit_back_returns_to_previous_choice(self):
+    def test_resolve_follows_selected_choice_to_media(self):
         pages = {
             "https://start/": (None, [Link("Season 1", "https://s1/"), Link("Season 2", "https://s2/")]),
-            "https://s1/": (None, [Link("A", "https://a/"), Link("B", "https://b/")]),
             "https://s2/": (None, [Link("C", "https://c/")]),
             "https://c/": ("media", []),
         }
@@ -20,19 +19,11 @@ class ResolveNavigationTests(unittest.TestCase):
             media, _choices = pages[url]
             return type("P", (), {"url": url, "is_hls": False, "is_media": media is not None})()
 
-        responses = [
-            Link("Season 1", "https://s1/"),  # first menu
-            None,                             # back from second menu
-            Link("Season 2", "https://s2/"),  # first menu again
-        ]
+        responses = [Link("Season 2", "https://s2/")]
 
-        async def chooser(message, choices, labels=None, allow_back=False):
+        async def chooser(message, choices, labels=None):
             _ = (message, choices, labels)
-            # record allow_back expectations
-            chooser.calls.append(allow_back)
             return responses.pop(0)
-
-        chooser.calls = []
 
         with patch.object(Scraper, "fetch_page", new=fake_fetch_page), \
              patch.object(Scraper, "choices", new=lambda self, page, selectors, junk=(): pages[page.url][1]), \
@@ -42,8 +33,6 @@ class ResolveNavigationTests(unittest.TestCase):
                                                initial=Link("Start", "https://start/"), spec=ResolveSpec()))
 
         self.assertEqual(result.url, "https://c/")
-        # first menu has no history, second does, third (after back) has no history
-        self.assertEqual(chooser.calls, [False, True, False])
 
     def test_no_choices_raises(self):
         async def fake_fetch_page(self, client, url, referer=""):

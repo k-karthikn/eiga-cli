@@ -3,7 +3,7 @@
 - **Status:** DONE
 - **Created:** 2026-12-07
 - **Parent:** 031
-- **Repos:** `eiga-cli` + `extensions`
+- **Repos:** `eiga-cli` + `extensions-repo`
 - **Depends on:** 033, 034, 035, 036, 037
 - **Milestone:** v1 (release milestone)
 - **Branch:** `feat/explore-v1` → `main`
@@ -23,7 +23,7 @@ gate between v1 and v2 work.
   - one extension disabled/uninstalled → others still return
   - simulated timeout → partial results + `✗` summary
   - `eiga --no-extensions -s "spider"` → clear install hint
-  - existing commands unchanged (`eiga redacted-source -s ...`)
+  - existing commands unchanged (`eiga source-y -s ...`)
 - Confirm core neutrality check passes.
 - Merge `feat/explore-v1` into `main` via PR.
 - Trigger `release.yml` (`workflow_dispatch`) for a **minor** bump (e.g. `0.9.0`).
@@ -32,7 +32,7 @@ gate between v1 and v2 work.
 ## Steps / checklist
 
 - [x] Core tests + CI green (161 tests; PR #7 checks passed)
-- [x] Manual verification matrix above (live `spider` fan-out: redacted-source 16, redacted-source 56, redacted-source 0; fixture timeout/error and zero-extension cases)
+- [x] Manual verification matrix above (live `spider` fan-out: source-b 16, source-y 56, source-a 0; fixture timeout/error and zero-extension cases)
 - [x] Core neutrality check green
 - [x] PR review + merge to `main` (PR #7 squash-merged as `cc4994a`)
 - [x] Run release workflow (minor bump) → `v0.9.0` (run 47864717038)

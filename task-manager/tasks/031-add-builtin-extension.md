@@ -5,7 +5,7 @@
 - **Updated:** 2026-12-07
 - **Priority:** P1 (new capability)
 - **Type:** Epic / super task
-- **Repos:** `eiga-cli` (core) + `extensions`
+- **Repos:** `eiga-cli` (core) + `extensions-repo`
 - **Branches:** `feat/explore-v1`, `feat/search-quality`, then `feat/explore-v2`
 - **Milestones:** v1 = global search without metadata; v1.1 = search quality/performance;
   v2 = metadata disambiguation
@@ -39,7 +39,7 @@ query ─► [ metadata resolve (v2, optional) ] ─► fan-out to providers ─
 
 ## Global constraints (apply to every subtask)
 
-1. **Core neutrality:** CI runs `rg -i "redacted-source|redacted-source|redacted-source|localized|localized|english" eiga_cli config/config.json`
+1. **Core neutrality:** CI runs `rg -i "source-a|source-b|source-y|regional|localized|alternate-language" eiga_cli config/config.json`
    and fails on a match. Core must contain **no source names and no per-extension branches**;
    behavior differences are declared by extensions via capability flags.
 2. **Additive API:** the provider capability is optional. Bump `API_VERSION` `1.0 → 1.1`.
@@ -62,8 +62,8 @@ query ─► [ metadata resolve (v2, optional) ] ─► fan-out to providers ─
 | :--- | :--- | :--- | :--- | :--- |
 | [032](032-core-search-provider-contract.md) | Core search-provider contract and result types | eiga-cli | — | v1 |
 | [033](033-core-explore-fanout-engine.md) | Core explore fan-out and merge engine | eiga-cli | 032 | v1 |
-| [034](034-extension-search-adapters.md) | Extension search adapters for explore | extensions | 032 | v1 |
-| [035](035-extension-ci-tag-and-pinning.md) | Extension repo CI, tag, and pinning | extensions | 034 | v1 |
+| [034](034-extension-search-adapters.md) | Extension search adapters for explore | extensions-repo | 032 | v1 |
+| [035](035-extension-ci-tag-and-pinning.md) | Extension repo CI, tag, and pinning | extensions-repo | 034 | v1 |
 | [036](036-core-explore-command-routing.md) | Core explore command routing and picker | eiga-cli | 032, 033, 034 | v1 |
 | [037](037-explore-v1-docs.md) | Docs for explore v1 and provider API | both | 032, 034, 036 | v1 |
 | [038](038-verify-merge-release-explore-v1.md) | Verify, merge, and release explore v1 | both | 033–037 | v1 |
@@ -73,7 +73,7 @@ query ─► [ metadata resolve (v2, optional) ] ─► fan-out to providers ─
 | [045](045-transient-http-retry.md) | Harden transient HTTP fetching (503/429) | eiga-cli | 038 | v1.1 |
 | [046](046-interactive-picker-ux.md) | Interactive picker and stream-prompt UX | both | 036, 042 | v1.1 |
 | [047](047-verify-merge-release-search-quality.md) | Verify, merge, and release search quality v1.1 | both | 042–046 | v1.1 |
-| [048](048-extension-native-search-endpoints.md) | Optional native search endpoints for catalogue extensions | extensions | 034, 038 | v1.1 (stretch) |
+| [048](048-extension-native-search-endpoints.md) | Optional native search endpoints for catalogue extensions | extensions-repo | 034, 038 | v1.1 (stretch) |
 | [039](039-core-metadata-providers.md) | Core metadata providers for explore v2 | eiga-cli | 032, 038 | v2 |
 | [040](040-wire-metadata-disambiguation.md) | Wire metadata disambiguation into explore | eiga-cli | 036, 039 | v2 |
 | [041](041-verify-merge-release-explore-v2.md) | Verify, merge, and release explore v2 | both | 039, 040 | v2 |
@@ -123,13 +123,13 @@ tag together with the core release.
 
 - **Query-shape differences** (query-only vs query+year; year as text vs catalogue path vs
   filter) — owned by capability flags, not core logic.
-- **Crawl latency** in redacted-source/redacted-source — timeout + coverage summary are the mitigation;
+- **Crawl latency** in source-a/source-b — timeout + coverage summary are the mitigation;
   v1.1 parallelizes pagination and adds a configurable retry policy.
 - **Per-source truncation** — the v1 `merge()` cap of 15 can hide a result the named command
   can reach; tracked as 042.
 - **Strict title matching** — contiguous normalized substring misses `spiderman` vs
   `spider man`; tracked as 043.
-- **Upstream 503/429** — redacted-source can return real 503s behind Cloudflare; core retries are
+- **Upstream 503/429** — source-y can return real 503s behind Cloudflare; core retries are
   bounded and must never block other sources; tracked as 045.
 - **Picker zero-match** — InquirerPy returns `None` when Enter is pressed with no matches;
   v1 treats it as cancellation; tracked as 046.
@@ -145,18 +145,18 @@ tag together with the core release.
   extensions (manifests bumped to `0.2.0` / `>=1.1,<2.0`), extensions CI + pin docs,
   core routing/`explore` command/picker, and v1 docs. Verification/release tracked in 038.
 - 2026-12-07 — v1 shipped: PR #7 merged (core `cc4994a`), release `v0.9.0` published
-  with `SHA256SUMS`; `extensions` repo created, PR #1 merged, tag `v0.2.0` pushed,
+  with `SHA256SUMS`; `extensions-repo` repo created, PR #1 merged, tag `v0.2.0` pushed,
   and the pinned install smoke-tested against the released binary. Live fan-out
-  (`-s spider`) returned redacted-source/redacted-source results; redacted-source returned 0 for the raw query.
+  (`-s spider`) returned source-b/source-y results; source-a returned 0 for the raw query.
   Next was planned as v2 (039–041); field reports then inserted v1.1 (042–048).
 - 2026-12-07 — post-v1 field reports verified:
-  - global `spiderman` coverage says `redacted-source 26`, but the picker has 18 rows because
-    `merge()` caps each source at 15; `Spider-Man: Brand New Day (2026)` is redacted-source result #19,
+  - global `spiderman` coverage says `source-y 26`, but the picker has 18 rows because
+    `merge()` caps each source at 15; `Spider-Man: Brand New Day (2026)` is source-y result #19,
     so filtering `2026` gives `0/18` (tracked as 042);
   - catalogue matching is a contiguous substring (`spiderman` misses `Spider Man`), tracked
     as 043;
   - catalogue crawling is sequential per provider, tracked as 044;
-  - redacted-source `503` is an upstream/Cloudflare response (fresh probes later returned 200), tracked
+  - source-y `503` is an upstream/Cloudflare response (fresh probes later returned 200), tracked
     as 045 for bounded retry;
   - zero-match Enter in the fuzzy picker returns `None` and cancels, tracked as 046.
   v1.1 tasks 042–048 added; v2 remains 039–041.
@@ -176,7 +176,7 @@ tag together with the core release.
   global merge limits and truthful truncation reporting; 043 added smart/strict title matching
   in crawl+explore ranking; 044 added bounded concurrent catalogue crawling; 045 hardened
   transient HTTP retries (429/5xx/Retry-After, no 403/404 retry); 046 fixed picker zero-match
-  re-prompt and clarified redacted-source stream prompt/cancel. 048 stretch probe found no confirmed native
+  re-prompt and clarified source-y stream prompt/cancel. 048 stretch probe found no confirmed native
   search endpoint; no endpoint invented. Core tests/verify/neutrality green; extensions tests green.
 
-- 2026-12-07 — v1.1 released: core v0.10.0 (PR #8, release workflow green, SHA256SUMS verified) and extensions v0.3.0 (PR #2 merged, CI pin PR #3 merged, tag v0.3.0). Live smoke showed global spiderman fan-out returning redacted-source 26 results.
+- 2026-12-07 — v1.1 released: core v0.10.0 (PR #8, release workflow green, SHA256SUMS verified) and extensions v0.3.0 (PR #2 merged, CI pin PR #3 merged, tag v0.3.0). Live smoke showed global spiderman fan-out returning source-y 26 results.

@@ -9,8 +9,8 @@ Define and implement a simple way for users to install/update/manage extensions 
 
 ## Context (fresh-session)
 - Current model works locally: `eiga-cli` loads extensions from `extensions_dir` (config), `--extensions-dir`, or `EIGA_EXTENSIONS_DIR`.
-- Default dev config points to `../extensions`; install scripts create a default extensions dir but do not install extensions.
-- Reference extensions live in `/home/karthi/Projects/extensions`.
+- Default dev config points to `../extensions-repo`; install scripts create a default extensions dir but do not install extensions.
+- Reference extensions live in `/home/karthi/Projects/extensions-repo`.
 
 ## Scope
 - Decide MVP distribution model (document tradeoffs):

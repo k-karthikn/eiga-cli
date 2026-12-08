@@ -16,7 +16,7 @@ USER_AGENT = "eiga-cli/0.10.0"
 
 DEFAULT_CONFIG = {
     "schema_version": 2,
-    "extensions_dir": "../extensions",
+    "extensions_dir": None,
     "download_path": "~/Downloads/",
     "headers": {"User-Agent": USER_AGENT},
     "cache_ttl_seconds": 900,

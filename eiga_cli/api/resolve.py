@@ -17,46 +17,31 @@ from .types import Link
 
 @dataclass(frozen=True)
 class ResolveSpec:
+    """Settings for interactive link-chain resolution.
+
+    Selectors default to neutral/generic behavior. Extensions should pass
+    source-specific selectors when needed.
+    """
+
     choice_selectors: ChoiceSelectors = field(default_factory=ChoiceSelectors)
-    pagination_selector: str = ".pagination a[href], .pagecontent a[href], a[rel=next]"
+    pagination_selector: str = "a[rel=next]"
     server_label_pattern: str = r"\b(?:server|mirror)\b"
     max_hops: int = 25
     hls_policy: str = "error"
 
 
-@dataclass(frozen=True)
-class _ChoiceState:
-    current: Link
-    choices: list[Link]
-    visited: set[str]
-    server_backups: list[Link]
-
-
 async def resolve_chain(client: httpx.AsyncClient, scraper: Scraper, cache, initial: Link,
                         spec: ResolveSpec | None = None) -> Link:
-    """Resolve a link chain interactively.
-
-    Supports going back to the previous interactive choice. Automatic single-choice
-    steps and server-backup fallbacks are not exposed as prompts.
-    """
+    """Resolve a link chain interactively."""
     spec = spec or ResolveSpec()
     current = initial
     visited: set[str] = set()
     server_backups: list[Link] = []
-    history: list[_ChoiceState] = []
     steps = 0
 
     while steps < spec.max_hops:
         steps += 1
         if current.url in visited:
-            # If we looped after a bad branch, let the user go back when possible.
-            if history:
-                state = history.pop()
-                current = state.current
-                visited = set(state.visited)
-                visited.discard(current.url)
-                server_backups = list(state.server_backups)
-                continue
             raise ScrapeError(current.url, "download links form a loop")
         visited.add(current.url)
 
@@ -98,41 +83,13 @@ async def resolve_chain(client: httpx.AsyncClient, scraper: Scraper, cache, init
             if server_backups:
                 current = server_backups.pop()
                 continue
-            if history:
-                state = history.pop()
-                current = state.current
-                visited = set(state.visited)
-                visited.discard(current.url)
-                server_backups = list(state.server_backups)
-                continue
             raise ScrapeError(page.url, "no release, quality, or server links found")
 
         if len(choices) == 1:
             current = choices[0]
             continue
 
-        selected = await choose_link(
-            "Choose release, quality or server:",
-            choices,
-            allow_back=bool(history),
-        )
-        if selected is None:
-            if history:
-                state = history.pop()
-                current = state.current
-                visited = set(state.visited)
-                visited.discard(current.url)
-                server_backups = list(state.server_backups)
-                continue
-            continue
-
-        # Save state so the user can return to this choice.
-        history.append(_ChoiceState(
-            current=current,
-            choices=list(choices),
-            visited=set(visited),
-            server_backups=list(server_backups),
-        ))
+        selected = await choose_link("Choose release, quality or server:", choices)
 
         if spec.server_label_pattern and all(re.search(spec.server_label_pattern, link.title, re.I)
                                              for link in choices):

@@ -28,19 +28,19 @@ class MediaTests(unittest.TestCase):
         self.assertEqual("Nanban (2012).mp4", media.filename)
 
     def test_play_options_are_canonical_and_carry_headers_referer_and_cookies(self):
-        raw = ("https://open.redacted-source.xyz/files/localized 2026 Movies/Sshhh (2026)/"
-               "Sshhh 2026 Epi 04).mp4?htag=a95b81e&etag=1796050186")
+        raw = ("https://media.example.com/files/Example 2026/Item (2026)/"
+               "Item 2026 Ep 04).mp4?htag=a95b81e&etag=1796050186")
         headers = {"User-Agent": "Mozilla/5.0", "Referer": "https://site.example/page",
                    "Cookie": "a=1, b=2"}
         with patch("eiga_cli.player.player_main", return_value=0) as player:
-            media = Media(raw, "Sshhh", headers=headers)
+            media = Media(raw, "Item", headers=headers)
             self.assertTrue(media.stream())
         argv = player.call_args.args[0]
         self.assertEqual(
-            "https://open.redacted-source.xyz/files/localized%202026%20Movies/Sshhh%20(2026)/"
-            "Sshhh%202026%20Epi%2004).mp4?htag=a95b81e&etag=1796050186", argv[0])
+            "https://media.example.com/files/Example%202026/Item%20(2026)/"
+            "Item%202026%20Ep%2004).mp4?htag=a95b81e&etag=1796050186", argv[0])
         self.assertEqual({
-            "--title": "Sshhh",
+            "--title": "Item",
             "--header": "User-Agent: Mozilla/5.0",
             "--referer": "https://site.example/page",
             "--cookies": "a=1, b=2",

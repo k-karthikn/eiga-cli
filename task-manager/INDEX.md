@@ -4,21 +4,21 @@
 | :--- | :--- | :--- | :--- |
 | DONE | 2026-11-27 | Change to Provider-Based Architecture | [001-change-arci.md](tasks/001-change-arci.md) |
 | TODO | 2026-11-27 | Support localized Latest Releases | [002-localized-latest.md](tasks/002-localized-latest.md) |
-| DONE | 2026-11-27 | Add English Movie Support | [003-add-english-movies.md](tasks/003-add-english-movies.md) |
-| DONE | 2026-11-28 | Add redacted-source (`--redacted-source`) Provider | [004-add-redacted-source-provider.md](tasks/004-add-redacted-source-provider.md) |
+| DONE | 2026-11-27 | Add Alternate-language Movie Support | [003-add-alternate-language-movies.md](tasks/003-add-alternate-language-movies.md) |
+| DONE | 2026-11-28 | Add source-y (`--source-y`) Provider | [004-add-source-y-provider.md](tasks/004-add-source-y-provider.md) |
 | DONE | 2026-11-28 | Add dedicated player | [005-add-player.md](tasks/005-add-player.md) |
 | DONE | 2026-11-29 | Merge eiga-player into eiga-cli as one binary | [006-merge-player-single-binary.md](tasks/006-merge-player-single-binary.md) |
 | DONE | 2026-11-29 | Refactoring the eiga-player access | [007-refactoring-eiga-player.md](tasks/007-refactoring-eiga-player.md) |
-| DONE | 2026-11-29 | Fix redacted-source Stream/Player Failures | [008-fix-redacted-source-stream-player-failures.md](tasks/008-fix-redacted-source-stream-player-failures.md) |
+| DONE | 2026-11-29 | Fix source-y Stream/Player Failures | [008-fix-source-y-stream-player-failures.md](tasks/008-fix-source-y-stream-player-failures.md) |
 | DONE | 2026-11-29 | Add Player Stream Fallback and WebKit Triage | [009-player-stream-fallback-and-webkit.md](tasks/009-player-stream-fallback-and-webkit.md) |
-| DONE | 2026-11-29 | Offer Watch option for redacted-source movies | [010-movie-watch-option.md](tasks/010-movie-watch-option.md) |
-| DONE | 2026-11-29 | Honor download intent and label watch-only redacted-source titles | [011-download-intent-and-watch-only.md](tasks/011-download-intent-and-watch-only.md) |
+| DONE | 2026-11-29 | Offer Watch option for source-y movies | [010-movie-watch-option.md](tasks/010-movie-watch-option.md) |
+| DONE | 2026-11-29 | Honor download intent and label watch-only source-y titles | [011-download-intent-and-watch-only.md](tasks/011-download-intent-and-watch-only.md) |
 | DONE | 2026-11-29 | Stream magnets in eiga-player and keep downloads out of it | [012-player-magnet-streaming.md](tasks/012-player-magnet-streaming.md) |
 | DONE | 2026-11-29 | Support eiga-player 0.2.4 detached playback | [013-player-detached-playback.md](tasks/013-player-detached-playback.md) |
 | DONE | 2026-11-30 | Drop the Termux release build | [014-drop-termux-release-build.md](tasks/014-drop-termux-release-build.md) |
 | DONE | 2026-11-30 | Automation preflight and release consistency | [015-automation-preflight.md](tasks/015-automation-preflight.md) |
-| TODO | 2026-11-30 | Prebuilt catalogue index for fast redacted-source/redacted-source search | [016-prebuilt-catalogue-index.md](tasks/016-prebuilt-catalogue-index.md) |
-| DONE | 2026-12-04 | Port provider regression tests to extensions | [017-port-extension-regression-tests.md](tasks/017-port-extension-regression-tests.md) |
+| TODO | 2026-11-30 | Prebuilt catalogue index for fast source-a/source-b search | [016-prebuilt-catalogue-index.md](tasks/016-prebuilt-catalogue-index.md) |
+| DONE | 2026-12-04 | Port provider regression tests to extensions-repo | [017-port-extension-regression-tests.md](tasks/017-port-extension-regression-tests.md) |
 | DONE | 2026-12-04 | Refactor extension code structure for readability | [018-refactor-extension-code-structure.md](tasks/018-refactor-extension-code-structure.md) |
 | DONE | 2026-12-04 | Add extension starter template and authoring guide | [019-extension-starter-and-authoring-docs.md](tasks/019-extension-starter-and-authoring-docs.md) |
 | DONE | 2026-12-04 | Core cleanup and deprecation pass | [020-core-cleanup-and-deprecation.md](tasks/020-core-cleanup-and-deprecation.md) |

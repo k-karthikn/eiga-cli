@@ -3,13 +3,13 @@
 - **Status:** DONE
 - **Created:** 2026-12-07
 - **Parent:** 031
-- **Repo:** `extensions`
+- **Repo:** `extensions-repo`
 - **Depends on:** 034
 - **Milestone:** v1
 
 ## Objective
 
-Give `extensions` repeatable checks and a pinned ref, so installs are reproducible and
+Give `extensions-repo` repeatable checks and a pinned ref, so installs are reproducible and
 the provider adapters are verified in CI. The repo currently has no CI, tags, or packaging.
 
 ## Scope

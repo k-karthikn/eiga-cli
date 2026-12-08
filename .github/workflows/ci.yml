@@ -54,12 +54,8 @@ jobs:
       - name: Compile source and scripts
         run: uv run --no-sync python -m compileall -q main.py eiga_cli scripts
 
-      - name: Core neutrality check
-        run: |
-          if rg -n -i "redacted-source|redacted-source|redacted-source|localized|localized|english" eiga_cli config/config.json; then
-            echo "Core must remain source-neutral" >&2
-            exit 1
-          fi
+      - name: Core/repo neutrality check
+        run: uv run --no-sync python scripts/verify.py --skip-bundle
 
       - name: Core import boundary check
         run: |

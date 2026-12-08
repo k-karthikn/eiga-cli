@@ -1,16 +1,16 @@
-# Task: Offer Watch option for redacted-source movies
+# Task: Offer Watch option for source-c movies
 - **Status:** DONE
 - **Created:** 2026-11-29
 - **Completed:** 2026-11-29
 
 ## Objective
-redacted-source movie pages with torrent magnets and a playable `srvMixin` embed only
+source-c movie pages with torrent magnets and a playable `srvMixin` embed only
 showed the magnet/release picker, while a series episode with a standalone file
 offered a stream choice. Offer the same **Magnet stream** / **Web stream**
 choice for movies wherever a playable embed is available.
 
 ## Implementation
-- `src/providers/redacted-source/provider.py`: extracted the prompt into `_choose_stream()`
+- `src/providers/source-c/provider.py`: extracted the prompt into `_choose_stream()`
   and reused it for movie pages. When a movie has both `#torrents` magnets and
   standalone embed candidates, the user picks Magnet stream or Web stream;
   Magnet stream keeps the existing quality/release flow with no stream
@@ -20,7 +20,7 @@ choice for movies wherever a playable embed is available.
   magnet-only movies keep their direct paths. The picker labels were renamed
   from "Download (magnet)" / "Watch in browser" to "Magnet stream" / "Web stream"
   for both movies and episodes.
-- `tests/test_providers_yts.py`: added four offline tests for the movie choice,
+- `tests/test_providers_source-c.py`: added four offline tests for the movie choice,
   the download path with quality grouping and no preflight request, skipping a
   dead preferred embed on the watch path, and keeping the magnet when no stream
   works.

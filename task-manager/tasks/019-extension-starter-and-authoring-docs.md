@@ -9,7 +9,7 @@ Make it easy for a new contributor (or AI agent) to create a working extension w
 
 ## Context (fresh-session)
 - Core docs exist (`docs/extensions.md`, `docs/extension-api.md`, `docs/extension-manifest.md`) but are brief.
-- Working reference extensions exist in `/home/karthi/Projects/extensions` (`redacted-source` simplest, `redacted-source` most complex).
+- Working reference extensions exist in `/home/karthi/Projects/extensions-repo` (`source-a` simplest, `source-y` most complex).
 - Current runtime contract:
   - manifest: `eiga-extension.json`
   - entrypoint: `register(registry)`
@@ -44,5 +44,5 @@ Make it easy for a new contributor (or AI agent) to create a working extension w
 
 ## Implementation
 - Added a copy-paste starter template at `docs/examples/hello/` (`eiga-extension.json` + `eiga_ext_hello/__init__.py`).
-- Added `docs/extension-starter.md` with the step-by-step "hello extension" flow, `ctx` usage, common patterns/pitfalls, and pointers to real reference extensions (`redacted-source` simplest, `redacted-source` most complex).
+- Added `docs/extension-starter.md` with the step-by-step "hello extension" flow, `ctx` usage, common patterns/pitfalls, and pointers to real reference extensions (`source-a` simplest, `source-y` most complex).
 - Linked the starter guide prominently from `docs/README.md` and `docs/extensions.md` as the "read this first" path for extension authors.

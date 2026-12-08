@@ -6,7 +6,6 @@ from typing import Any, Sequence
 
 from InquirerPy import inquirer
 from InquirerPy.base import Choice
-from InquirerPy.separator import Separator
 
 from .errors import SelectionCancelled
 from .types import Link, SearchResult
@@ -22,7 +21,6 @@ except Exception:  # pragma: no cover - prompt styling is best-effort
         return None
 
 
-BACK_SENTINEL = "__eiga_back__"
 CANCEL_SENTINEL = "__eiga_cancel__"
 
 
@@ -36,17 +34,10 @@ def _no_match_message() -> str:
 
 
 async def choose_link(message: str, links: Sequence[Link],
-                      labels: Sequence[str] | None = None,
-                      *, allow_back: bool = False) -> Link | None:
-    """Keep Link objects out of InquirerPy's recursive Choice conversion.
-
-    When ``allow_back`` is True, shows a Back option and returns ``None`` for it.
-    Default False preserves existing extension/core behavior.
-    """
+                      labels: Sequence[str] | None = None) -> Link:
+    """Keep Link objects out of InquirerPy's recursive Choice conversion."""
     names = list(labels) if labels is not None else [link.title for link in links]
     choices: list[Any] = [Choice(value=index, name=name) for index, name in enumerate(names)]
-    if allow_back:
-        choices = [Choice(value=BACK_SENTINEL, name="← Back"), Separator(), *choices]
     while True:
         try:
             selected = await inquirer.fuzzy(
@@ -56,8 +47,6 @@ async def choose_link(message: str, links: Sequence[Link],
             ).execute_async()
         except (KeyboardInterrupt, EOFError) as exc:
             raise SelectionCancelled("Selection cancelled.") from exc
-        if allow_back and selected == BACK_SENTINEL:
-            return None
         if isinstance(selected, int) and 0 <= selected < len(links):
             return links[selected]
         if selected is None and links:

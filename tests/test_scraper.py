@@ -59,7 +59,7 @@ class ScraperTests(unittest.IsolatedAsyncioTestCase):
             calls.append(str(request.url))
             if request.url.path == "/gateway":
                 return httpx.Response(302, headers={"Location":
-                    "https://cdn.example/localized 2026 Movies/Sshhh Epi 04).mp4?htag=a&etag=b"})
+                    "https://cdn.example/Example 2026/Item Epi 04).mp4?htag=a&etag=b"})
             raise AssertionError("The media response must not be opened while resolving")
 
         async with httpx.AsyncClient(transport=httpx.MockTransport(handler),
@@ -67,7 +67,7 @@ class ScraperTests(unittest.IsolatedAsyncioTestCase):
             page = await Scraper().fetch_page(client, "https://site.example/gateway")
         self.assertTrue(page.is_media)
         self.assertEqual(
-            "https://cdn.example/localized%202026%20Movies/Sshhh%20Epi%2004).mp4?htag=a&etag=b",
+            "https://cdn.example/Example%202026/Item%20Epi%2004).mp4?htag=a&etag=b",
             page.url,
         )
         self.assertEqual(["https://site.example/gateway"], calls)

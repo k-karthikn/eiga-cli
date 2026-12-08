@@ -3,7 +3,7 @@
 - **Status:** DONE
 - **Created:** 2026-12-07
 - **Parent:** 031
-- **Repos:** `eiga-cli` + `extensions`
+- **Repos:** `eiga-cli` + `extensions-repo`
 - **Depends on:** 036, 042
 - **Milestone:** v1.1 (UX)
 - **Branch:** `feat/search-quality`
@@ -11,7 +11,7 @@
 ## Objective
 
 Make interactive selection predictable and honest when a filter matches nothing, and make
-the redacted-source `--play` stream choice understandable.
+the source-y `--play` stream choice understandable.
 
 Observed:
 
@@ -23,7 +23,7 @@ Selection cancelled.
 
 The `None` is not an empty search result; it is InquirerPy returning no selection when Enter
 is pressed with a zero-match filter. Core currently treats that as cancellation. Separately,
-`eiga-cli redacted-source -s "spiderman" --play` asks `Which stream do you want?` with minimal context;
+`eiga-cli source-y -s "spiderman" --play` asks `Which stream do you want?` with minimal context;
 Ctrl-C produces the generic `Interrupted.`
 
 ## Scope
@@ -38,7 +38,7 @@ Ctrl-C produces the generic `Interrupted.`
 - Core `eiga_cli/app.py`:
   - Print the cancellation reason where useful, without a traceback.
   - Keep `--print-url`/non-TTY auto-selection unchanged.
-- Extensions `redacted-source/eiga_ext_yts/streams.py`:
+- Extensions `source-y/eiga_ext_yts/streams.py`:
   - Reword choices, e.g. `Play via web stream` / `Play via magnet/torrent`.
   - Provide a sensible default and skip the prompt when only one viable path exists.
   - Treat Ctrl-C as `Playback cancelled.` rather than the generic `Interrupted.`
@@ -46,7 +46,7 @@ Ctrl-C produces the generic `Interrupted.`
   - Fake prompt returning `None` once, then a selection: picker recovers.
   - Zero matches followed by Ctrl-C: cancellation with the right message.
   - Non-TTY path still picks the top result.
-  - redacted-source stream prompt labels/defaults (mock prompt).
+  - source-y stream prompt labels/defaults (mock prompt).
 - Docs: note that `--print-url` is the non-interactive path; describe the stream choice.
 
 ## Steps / checklist
@@ -55,7 +55,7 @@ Ctrl-C produces the generic `Interrupted.`
 - [x] Add explicit no-match message
 - [x] Preserve Ctrl-C/EOF cancellation semantics
 - [x] Improve `SelectionCancelled` messaging
-- [x] Reword/default the redacted-source stream prompt
+- [x] Reword/default the source-y stream prompt
 - [x] Add prompt and routing tests
 - [x] Update CLI/docs notes
 
@@ -64,7 +64,7 @@ Ctrl-C produces the generic `Interrupted.`
 - [x] Enter with a zero-match filter does not cancel the command; it prompts again.
 - [x] Ctrl-C still cancels cleanly with a clear message.
 - [x] `eiga -s "spiderman" --print-url` and other non-TTY paths are unchanged.
-- [x] The redacted-source stream prompt clearly explains web vs magnet, and one option is default.
+- [x] The source-y stream prompt clearly explains web vs magnet, and one option is default.
 - [x] Ctrl-C at the stream prompt says playback was cancelled.
 - [x] Tests green in both repos.
 
@@ -81,11 +81,11 @@ Ctrl-C produces the generic `Interrupted.`
 - [ ] `uv run --no-sync python -m unittest discover -s tests -v`
 - [ ] Extensions: `python -m unittest discover -s tests -v`
 - [ ] Manual: type a non-matching filter, press Enter, then clear and select
-- [ ] Manual: `eiga redacted-source -s "spiderman" --play`, inspect the stream prompt, Ctrl-C
+- [ ] Manual: `eiga source-y -s "spiderman" --play`, inspect the stream prompt, Ctrl-C
 
 ## Result
 
 - `choose_link`/`choose_search_result` now re-prompt on zero-match Enter (`None`) with a clear message; only Ctrl-C/EOF cancels.
 - `SelectionCancelled` reason is surfaced by the CLI (`Playback cancelled.` etc.).
-- redacted-source stream prompt reworded with default web option and Ctrl-C handling.
-- Added core prompt tests and redacted-source prompt-label/cancel test; extension tests pass.
+- source-y stream prompt reworded with default web option and Ctrl-C handling.
+- Added core prompt tests and source-y prompt-label/cancel test; extension tests pass.

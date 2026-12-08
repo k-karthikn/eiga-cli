@@ -44,7 +44,7 @@ runtime.
      `--player-version` or a constant.
 
 5. **Preserve current uncommitted work**
-   - The working tree has uncommitted redacted-source/provider/docs changes.
+   - The working tree has uncommitted source-y/provider/docs changes.
    - Do not reset, stash, or overwrite them.
    - Implement in a separate branch/worktree or commit only explicit merge
      files.
@@ -189,7 +189,7 @@ If eiga-cli’s own parser sees that flag first, it will reject it.
 ### 1. Prepare the workspace
 
 - Create a separate branch or worktree.
-- Leave current redacted-source/provider/docs changes untouched.
+- Leave current source-y/provider/docs changes untouched.
 - Commit only explicit merge files when implementation starts.
 
 ### 2. Vendor the player source
@@ -405,7 +405,7 @@ Add archive guards:
 Add smoke test with the exact user URL:
 
 ```text
-https://redacted-source.video/stream/mal/64340/1/sub?autostart=true&asi=0&autonext=0
+https://media-host.video/stream/mal/64340/1/sub?autostart=true&asi=0&autonext=0
 ```
 
 Expected on Linux x86_64 / Windows x86_64:
@@ -540,7 +540,7 @@ Still far below the old ~60 MB problem.
 | WebKitGTK unavailable on Termux/aarch64 | Browser-only mode with `EIGA_NO_WEBVIEW=1` |
 | Missing TLS in bundle | Archive guards for OpenSSL + GNUTLS chain |
 | Windows Wine DLL failure | `upx=not is_windows` and UPX guard |
-| Dirty redacted-source work overwritten | Separate branch/worktree and explicit file commits |
+| Dirty source-y work overwritten | Separate branch/worktree and explicit file commits |
 | Two version schemes | eiga-cli product version; embedded player version reported separately |
 
 ## Acceptance criteria
@@ -556,19 +556,19 @@ Still far below the old ~60 MB problem.
 - Windows `python314.dll` is not UPX-compressed.
 - Exact Zoko URL opens without TLS error.
 - No `mode` flag anywhere.
-- Current uncommitted redacted-source work remains intact.
+- Current uncommitted source-y work remains intact.
 
 ## Out of scope
 
 - No changes to the standalone eiga-player repo for this merge.
 - No separate eiga-player binary in eiga-cli releases.
 - No rewrite of provider logic.
-- No commit of the existing dirty redacted-source work.
+- No commit of the existing dirty source-y work.
 - No claim that native webview works on Termux/aarch64.
 
 ## Implementation record (2026-11-29)
 
-Implemented without touching the uncommitted redacted-source/provider/docs work: only the
+Implemented without touching the uncommitted source-y/provider/docs work: only the
 merge files listed below were changed, and no commit was created.
 
 | Area | Files |
@@ -605,7 +605,7 @@ webview on Termux/aarch64 is still not claimed.
 
 ## Follow-up: native webview detection (2026-11-29)
 
-A real `--redacted-source ... --play` run on a Linux desktop without PyGObject showed that
+A real `--source-y ... --play` run on a Linux desktop without PyGObject showed that
 `import webview` succeeds even though the GTK and Qt backends do not. The player
 therefore tried to create a window, pywebview printed two import tracebacks, and
 the browser fallback only happened afterwards.

@@ -65,7 +65,7 @@ Use bounded async concurrency, not multiprocessing and not threads-first:
 
 - Keep `max_pages` behaviour and the existing warning when the limit is reached.
 - Be cautious with sites that rate-limit; default concurrency should be conservative (4).
-- redacted-source uses a single search page and does not need this path.
+- source-y uses a single search page and does not need this path.
 - If profiling shows HTML parsing is CPU-bound, consider `asyncio.to_thread` only after
   measurement; do not start with a process pool.
 

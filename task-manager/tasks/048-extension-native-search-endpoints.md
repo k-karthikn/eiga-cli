@@ -3,14 +3,14 @@
 - **Status:** DONE
 - **Created:** 2026-12-07
 - **Parent:** 031
-- **Repo:** `extensions`
+- **Repo:** `extensions-repo`
 - **Depends on:** 034, 038
 - **Milestone:** v1.1 (stretch / performance)
 - **Branch:** `feat/search-quality`
 
 ## Objective
 
-Determine whether redacted-source and redacted-source expose a native site-search URL. If they do, use it
+Determine whether source-a and source-b expose a native site-search URL. If they do, use it
 for query searches instead of crawling up to 80 catalogue pages, then fall back to the
 existing catalogue crawl when it fails or returns nothing.
 
@@ -35,7 +35,7 @@ sites actually support.
 
 ## Steps / checklist
 
-- [ ] Inspect redacted-source/redacted-source search endpoints and terms
+- [ ] Inspect source-a/source-b search endpoints and terms
 - [ ] Add `endpoints.search` when supported
 - [ ] Implement search-page discovery with crawl fallback
 - [ ] Preserve year/filter/matcher behaviour
@@ -67,6 +67,6 @@ sites actually support.
 
 ## Result
 
-- Quick probe (2026-12-07) of obvious query endpoints (`/?s=...`, `/search.php?q=...` on redacted-source/redacted-source) returned no usable evidence of a supported native search endpoint in this environment (empty/blocked responses).
+- Quick probe (2026-12-07) of obvious query endpoints (`/?s=...`, `/search.php?q=...` on source-a/source-b) returned no usable evidence of a supported native search endpoint in this environment (empty/blocked responses).
 - No provider changes made. Catalogue crawl + new smart matching/concurrency/retry improvements remain the supported path.
 - Closed as a stretch spike with no invented endpoint.

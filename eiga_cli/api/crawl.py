@@ -18,8 +18,14 @@ from .types import Link, Page
 
 @dataclass(frozen=True)
 class CrawlSpec:
-    entry_selector: str = ".f a[href], .folder a[href]"
-    pagination_selector: str = ".pagination a[href], .pagecontent a[href], a[rel=next]"
+    """Generic catalogue crawl settings.
+
+    ``entry_selector`` and ``pagination_selector`` default to empty so core does
+    not assume a specific site structure. Extensions should provide selectors.
+    """
+
+    entry_selector: str = ""
+    pagination_selector: str = "a[rel=next]"
     junk_titles: Sequence[str] = ()
     max_pages: int = 80
     same_host: bool = True
@@ -31,7 +37,7 @@ class CrawlSpec:
 @dataclass(frozen=True)
 class ChoiceWalkSpec:
     choice_selectors: ChoiceSelectors = field(default_factory=ChoiceSelectors)
-    pagination_selector: str = ".pagination a[href], .pagecontent a[href], a[rel=next]"
+    pagination_selector: str = "a[rel=next]"
     max_pages: int = 50
     same_listing: bool = True
     unavailable_label: str = "Open episode page {page}"

@@ -26,7 +26,7 @@ This produces confusing misses:
 | `spider brand new day` | `Spider Man Brand New Day` | **miss** |
 | `spidrman` | `Spider-Man` | **miss** |
 
-redacted-source uses the site's own search and is not affected; redacted-source and redacted-source catalogue
+source-y uses the site's own search and is not affected; source-a and source-b catalogue
 providers are.
 
 ## Scope
@@ -52,7 +52,7 @@ providers are.
 - Config: `search.matching = "smart"` (default) / `"strict"` (old behaviour) for escape and
   debugging.
 - Docs: extension API note and CLI search behaviour.
-- Tests: exact/compact/token/fuzzy cases, negative cases, year tokens, Unicode/localized,
+- Tests: exact/compact/token/fuzzy cases, negative cases, year tokens, Unicode/Regional,
   cache-path filtering, strict mode, and no source names in core.
 
 ## Steps / checklist
@@ -82,7 +82,7 @@ providers are.
 - Fuzzy matching is a last resort; prefer compact and all-token matching for predictable
   results.
 - Keep results deterministic and stable across cache/no-cache runs.
-- Do not change redacted-source's site-search path; only adapters that filter catalogue titles benefit.
+- Do not change source-y's site-search path; only adapters that filter catalogue titles benefit.
 - Ensure Python 3.10 compatibility.
 
 ## Verification
@@ -97,5 +97,5 @@ providers are.
 - `collect_catalogue` now filters live and cached rows with the same matcher (`CrawlSpec.match_mode`, default smart).
 - Explore ranking uses `match_score` for smarter title ordering without dropping results.
 - Exported matching helpers from `eiga_cli.api`; added `search.matching` config (default `smart`).
-- Updated redacted-source/redacted-source to pass configured match mode.
+- Updated source-a/source-b to pass configured match mode.
 - Tests: `tests/test_matching.py` + full core suite and extension suite pass; neutrality clean.

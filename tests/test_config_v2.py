@@ -14,7 +14,7 @@ class CoreConfigTests(unittest.TestCase):
             cfg.parent.mkdir(parents=True)
             cfg.write_text(json.dumps({
                 "schema_version": 2,
-                "extensions_dir": "../extensions",
+                "extensions_dir": "../sample-extensions",
                 "download_path": "~/Videos",
                 "headers": {"User-Agent": "x"},
                 "cache_ttl_seconds": 60,
@@ -25,14 +25,14 @@ class CoreConfigTests(unittest.TestCase):
             self.assertEqual(config.headers["User-Agent"], "x")
             self.assertEqual(config.core.cache_ttl_seconds, 60)
             self.assertEqual(config.extension_settings("demo"), {"enabled": True})
-            self.assertTrue(str(config.core.extensions_dir).endswith("extensions"))
+            self.assertTrue(str(config.core.extensions_dir).endswith("sample-extensions"))
 
     def test_legacy_keys_are_ignored(self):
         with tempfile.TemporaryDirectory() as d:
             root = Path(d)
             cfg = root / "config.json"
             cfg.write_text(json.dumps({
-                "domains": {"redacted-source": "https://x.example"},
+                "domains": {"example": "https://x.example"},
                 "endpoints": {"home": "/"},
                 "download_path": "~/D"
             }), encoding="utf-8")

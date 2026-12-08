@@ -91,14 +91,14 @@ class MergeTests(unittest.TestCase):
         self.assertEqual([r.source for r in merged], ["A", "A", "B", "B"])
 
     def test_default_cap_keeps_index_19_result(self):
-        results = [result(f"Spider-Man {i}", f"https://y.example/{i}", "redacted-source") for i in range(19)]
+        results = [result(f"Spider-Man {i}", f"https://y.example/{i}", "SourceC") for i in range(19)]
         results.append(result("Spider-Man: Brand New Day (2026)", "https://y.example/2026",
-                              "redacted-source", year="2026"))
+                              "SourceC", year="2026"))
         outcomes = [
-            TaskOutcome("redacted-source", [result("Spider-Man (2002)", "https://i.example/1", "redacted-source"),
-                                    result("Spider-Man 2 (2004)", "https://i.example/2", "redacted-source"),
-                                    result("Spider-Man 3 (2007)", "https://i.example/3", "redacted-source")]),
-            TaskOutcome("redacted-source", results),
+            TaskOutcome("SourceB", [result("Spider-Man (2002)", "https://i.example/1", "SourceB"),
+                                    result("Spider-Man 2 (2004)", "https://i.example/2", "SourceB"),
+                                    result("Spider-Man 3 (2007)", "https://i.example/3", "SourceB")]),
+            TaskOutcome("SourceC", results),
         ]
 
         merged = merge(outcomes)
@@ -108,7 +108,7 @@ class MergeTests(unittest.TestCase):
 
     def test_zero_per_source_means_unlimited(self):
         outcomes = [
-            TaskOutcome("redacted-source", [result(f"Movie {i}", f"https://y.example/{i}", "redacted-source")
+            TaskOutcome("SourceC", [result(f"Movie {i}", f"https://y.example/{i}", "SourceC")
                                 for i in range(30)]),
         ]
         merged = merge(outcomes, per_source=0)
@@ -116,7 +116,7 @@ class MergeTests(unittest.TestCase):
 
     def test_none_per_source_means_unlimited(self):
         outcomes = [
-            TaskOutcome("redacted-source", [result(f"Movie {i}", f"https://y.example/{i}", "redacted-source")
+            TaskOutcome("SourceC", [result(f"Movie {i}", f"https://y.example/{i}", "SourceC")
                                 for i in range(30)]),
         ]
         merged = merge(outcomes, per_source=None, max_results=None)
@@ -136,14 +136,14 @@ class MergeTests(unittest.TestCase):
         self.assertTrue(any(stats.truncated(source) for source in ("A", "B")))
 
     def test_merge_stats_reports_per_source_truncation_without_hiding_count(self):
-        outcomes = [TaskOutcome("redacted-source", [result(f"Movie {i}", f"https://y.example/{i}", "redacted-source")
+        outcomes = [TaskOutcome("SourceC", [result(f"Movie {i}", f"https://y.example/{i}", "SourceC")
                                         for i in range(26)])]
         merged, stats = merge_with_stats(outcomes, per_source=15, max_results=None)
         self.assertEqual(len(merged), 15)
-        self.assertEqual(stats.provider["redacted-source"], 26)
-        self.assertEqual(stats.shown["redacted-source"], 15)
-        self.assertEqual(stats.dropped["redacted-source"], 11)
-        self.assertEqual(stats.shown_label("redacted-source", 26), "26 (15 shown)")
+        self.assertEqual(stats.provider["SourceC"], 26)
+        self.assertEqual(stats.shown["SourceC"], 15)
+        self.assertEqual(stats.dropped["SourceC"], 11)
+        self.assertEqual(stats.shown_label("SourceC", 26), "26 (15 shown)")
 
     def test_drops_failed_sources(self):
         outcomes = [

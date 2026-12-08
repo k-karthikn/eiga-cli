@@ -18,13 +18,13 @@ cleanup commits.
 - Deprecated compatibility package: `src/` (~109 lines) — documented for removal
   in **0.8.0**, current package version is **0.6.9**.
 - Tests: `tests/` (~1,292 lines, 87 tests, `unittest`, offline only).
-- Source extensions live in the separate repo `../extensions`; current
+- Source extensions live in the separate repo `../extensions-repo`; current
   in-repo extensions import only `eiga_cli.api` names:
   `Link`, `MediaRequest`, `Scraper`, `CatalogueCache`, `CrawlSpec`,
   `collect_catalogue`, `ResolveSpec`, `resolve_chain`, `resolve_all`,
   `add_search_args`, `choose_link`, `ChoiceSelectors`.
-- `lab/` is tracked research (22 files, ~2.9 MB, 1,159 lines) for the old redacted-source
-  scraper. The implementation now lives in `extensions/redacted-source`.
+- `lab/` is tracked research (22 files, ~2.9 MB, 1,159 lines) for the old source-y
+  scraper. The implementation now lives in `extensions-repo/source-y`.
 - Historical docs currently shipped: `docs/extension-runtime-refactor-plan.md`
   (1,228 lines), `docs/providers.md`, root `manual_checks.md`.
 - Generated untracked artifacts in the working tree: `build/` (~65 MB),
@@ -137,15 +137,15 @@ path still behaves identically for `--play`/`--download` combinations.
 ## Phase 3 — Repo and documentation cleanup
 
 ### 3A. Remove obsolete research directory
-`lab/` is not imported by the package, tests, scripts, spec, or CI. The redacted-source work
-it documents is implemented in `../extensions/redacted-source`.
+`lab/` is not imported by the package, tests, scripts, spec, or CI. The source-y work
+it documents is implemented in `../extensions-repo/source-y`.
 
 Recommended:
 ```bash
 git rm -r lab
 ```
 If the analysis note must be kept, move only `lab/yts_analysis.md` to
-`docs/archive/redacted-source-analysis.md` first, then delete the rest. Do not keep the
+`docs/archive/source-y-analysis.md` first, then delete the rest. Do not keep the
 captured `lab/output/*.html`/`*.js` files — they are large, stale, and
 reproducible from the source site.
 
@@ -180,7 +180,7 @@ Delete `maintainer-live-test-checklist.md` and update every link.
 
 ## Phase 4 — Public API decisions (do not remove without approval)
 
-These names are unused by this repo and by the current `extensions`
+These names are unused by this repo and by the current `extensions-repo`
 checkout, but they are exported from `eiga_cli.api` and may be used by
 third-party extensions. Keeping them is safer than breaking SDK v1.
 
@@ -210,7 +210,7 @@ version **0.6.9**, **87 tests OK**, last cleanup commit `4e51f0f`.
       may be present; they are never staged into the Phase 5 commit.
 - [x] Baseline gate green before starting: unittest (87 OK),
       `scripts/verify.py --skip-bundle`, `scripts/bump_version.py --check`.
-- [x] Downstream check: the reference `extensions` repo has **0** `src.*`
+- [x] Downstream check: the reference `extensions-repo` repo has **0** `src.*`
       imports (21 files use `eiga_cli.api`), so no reference extension breaks.
 - [x] Rollback: Phase 5 is one commit, so `git revert <sha>` restores 0.7-era
       behavior. The untracked/modified `task-manager/` files are untouched by
@@ -289,7 +289,7 @@ version **0.6.9**, **87 tests OK**, last cleanup commit `4e51f0f`.
 - `scripts/bump_version.py --check` → **0.8.0** across 4 files.
 - Smoke: `--help`, `--list-extensions`, `extensions --help`,
   `--no-extensions --help` all exit 0.
-- Cross-repo `extensions`: **55 tests OK**.
+- Cross-repo `extensions-repo`: **55 tests OK**.
 - `git diff --stat` limited to the Phase 5 scope; `task-manager/` not staged.
 
 ### 5.8 Commit and close
@@ -326,7 +326,7 @@ Smoke checks:
 Cross-repo check (do not change extension code unless required by the SDK):
 
 ```bash
-cd /home/karthi/Projects/extensions
+cd /home/karthi/Projects/extensions-repo
 PYTHONPATH=/home/karthi/Projects/eiga-cli \
   /home/karthi/Projects/eiga-cli/.venv/bin/python -m unittest discover -s tests -v
 ```
@@ -359,7 +359,7 @@ python3 task-manager/scripts/sync.py
 ## Out of scope
 - New features, behavior changes, selector changes, or live-site testing.
 - Version bump or `src/` removal unless Phase 5 is explicitly approved.
-- Refactoring the separate `extensions` repository beyond compatibility fixes.
+- Refactoring the separate `extensions-repo` repository beyond compatibility fixes.
 - Deleting historical `task-manager/tasks/*` files.
 - Replacing `unittest` with pytest or adding mandatory new dev tooling.
 
