@@ -32,6 +32,9 @@ PLAYER_MODULES = (
     "eiga_player.preflight",
     "eiga_player.router",
     "eiga_player.webview_player",
+)
+
+TORRENT_MODULES = (
     "eiga_player.torrent",
     "eiga_player.torrent.config",
     "eiga_player.torrent.errors",
@@ -70,9 +73,12 @@ def require_prefix(names: set[str], prefix: str, label: str) -> None:
 def main(argv: list[str]) -> int:
     args = list(argv[1:])
     allow_browser_only = "--allow-browser-only" in args
-    args = [arg for arg in args if arg != "--allow-browser-only"]
+    require_torrent = "--require-torrent" in args
+    args = [arg for arg in args if arg not in {"--allow-browser-only", "--require-torrent"}]
     if len(args) != 2:
-        raise SystemExit("Usage: check_bundle.py ARCHIVE TARGET [--allow-browser-only]")
+        raise SystemExit(
+            "Usage: check_bundle.py ARCHIVE TARGET [--allow-browser-only] [--require-torrent]"
+        )
     path, target = args
     if target not in TARGETS:
         raise SystemExit(f"Unknown target {target!r}; expected one of {sorted(TARGETS)}")
@@ -90,8 +96,16 @@ def main(argv: list[str]) -> int:
     if missing_modules:
         raise SystemExit(f"Missing installed player modules: {', '.join(missing_modules)}")
 
-    # eiga-player 0.2.17 streams magnets locally with libtorrent.
-    require_prefix(names, "libtorrent/", "libtorrent engine")
+    # Torrent/magnet support is optional. When requested, require the bundled engine.
+    missing_torrent = [name for name in TORRENT_MODULES if name not in pyz.toc]
+    has_libtorrent = any(name.startswith("libtorrent/") for name in names)
+    if require_torrent:
+        if missing_torrent:
+            raise SystemExit(f"Missing bundled torrent modules: {', '.join(missing_torrent)}")
+        require_prefix(names, "libtorrent/", "libtorrent engine")
+    else:
+        if missing_torrent or not has_libtorrent:
+            print("note: torrent/libtorrent support not bundled (optional)")
 
     if target == "windows-x86_64":
         require_prefix(names, "libssl-3", "OpenSSL library")
@@ -122,8 +136,9 @@ def main(argv: list[str]) -> int:
                 require_prefix(names, "gi_typelibs/WebKit2-", "WebKit2 typelib")
                 require_prefix(names, "gi_typelibs/Soup-", "Soup typelib")
 
-    print(f"{path}: player asset, modules and {target} TLS checks OK "
-          f"({len(names)} archive entries)")
+    torrent_status = "with torrent support" if (not missing_torrent and has_libtorrent) else "without torrent support"
+    print(f"{path}: player asset, modules and {target} TLS checks OK ({torrent_status}, "
+          f"{len(names)} archive entries)")
     return 0
 
 

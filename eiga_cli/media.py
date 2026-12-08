@@ -1,8 +1,9 @@
 """Safe filenames, downloads and embedded eiga-player handoff for playback.
 
 Playback always goes through the embedded player. Downloads stay outside it:
-media files use yt-dlp/ffmpeg/browser, and magnets are handed straight to the
-OS torrent handler instead of starting the player.
+media files use yt-dlp/ffmpeg/browser. Magnet links are handed to the OS
+torrent handler when downloading; magnet playback depends on the installed
+player/runtime capabilities.
 """
 
 from __future__ import annotations
@@ -98,18 +99,18 @@ class Media:
                                   self.fallbacks)
 
     def _open_torrent(self) -> bool:
-        """Hand a magnet to the OS torrent handler; the player is not involved."""
+        """Hand a magnet link to the OS handler; the embedded player is not involved."""
         if urlsplit(self.url).scheme.lower() != "magnet":
-            console.print("[red]Refusing to open a non-magnet torrent link.[/red]")
+            console.print("[red]Refusing to open a non-magnet link.[/red]")
             return False
         try:
             opened = webbrowser.open(self.url)
         except (OSError, webbrowser.Error):
             opened = False
         if opened:
-            success("Opened the magnet in your default torrent app.")
+            success("Opened the magnet link in your default handler.")
             return True
-        error("No torrent handler opened. Copy this magnet link:")
+        error("No handler opened this magnet link. Copy it manually:")
         console.print(self.url, markup=False, soft_wrap=True)
         return False
 

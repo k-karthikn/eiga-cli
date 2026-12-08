@@ -2,18 +2,11 @@
 
 Source-neutral terminal runtime for discovering and resolving media via extensions.
 
-`eiga-cli` itself no longer contains site-specific source logic. Extensions register commands (for example `redacted-source`, `redacted-source`, `localized`, `redacted-source`) and return a resolved media request; the core handles config, scraping helpers, selection/play/download handoff, and the embedded `eiga-player`.
-
-## Demo
-
-| Search and play a localized title | Pick episode, server, and quality |
-|:---:|:---:|
-| [![localized search and play](demo/thumbs/localized-search-and-play.jpg)](demo/localized-search-and-play.mp4) | [![Episode picker and play](demo/thumbs/episode-picker-and-play.jpg)](demo/episode-picker-and-play.mp4) |
-| [`localized -s "spider man" --play`](demo/localized-search-and-play.mp4) → VLC playback | [`jjk -s "jjk" --play`](demo/episode-picker-and-play.mp4) → episode/server/quality selection |
+`eiga-cli` is a generic core: it handles CLI/config/prompts/scraping helpers, extension loading, and media handoff. Source/catalogue logic lives in external extensions that you install or point to explicitly.
 
 ## Install
 
-Python 3.10 to 3.13 is required (the pinned player's libtorrent engine has no Python 3.14 wheel yet).
+Python 3.10+ is supported for the base runtime. The optional embedded player/torrent stack may have narrower platform/wheel support depending on the build/profile.
 
 Linux/macOS:
 
@@ -40,11 +33,11 @@ python -m pip install .
 eiga-cli --help
 ```
 
-With [uv](https://docs.astral.sh/uv/): `uv sync` then `uv run eiga-cli --help`. For the native player window on Linux desktops, use `uv sync --extra player-webview`; plain `uv sync` may fall back to the browser player.
+With [uv](https://docs.astral.sh/uv/): `uv sync --extra player` then `uv run eiga-cli --help` for a source checkout with embedded playback. Add `--extra player-webview` on Linux desktops for the native player window; base `uv sync` installs the runtime without the optional embedded player.
 
-To build and install the managed binary from a checkout, use `./install.sh --build-from-source`. On Linux x86_64 this requires the native webview backend and fails the bundle guard if it is missing; `--allow-browser-only` is the explicit override for an intentional browser-only local build. Windows uses `install.ps1 -BuildFromSource` (with `-AllowBrowserOnly` as the override).
+To build and install the managed binary from a checkout, use `./install.sh --build-from-source`. On Linux x86_64 this requires the native webview backend and fails the bundle guard if it is missing; `--allow-browser-only` is the explicit override for an intentional browser-only local build. Release binaries can be built with optional torrent support (`--require-torrent` in bundle checks for torrent-capable targets). Windows uses `install.ps1 -BuildFromSource` (with `-AllowBrowserOnly` as the override).
 
-Termux has no published binary and no libtorrent wheel; see [docs/installation.md](docs/installation.md#development-from-a-checkout) for the source install steps.
+Termux has no published binary; see [docs/installation.md](docs/installation.md#development-from-a-checkout) for the source install steps.
 
 ## Extensions
 
@@ -52,10 +45,10 @@ Core commands are generic; source commands come from extensions.
 
 ```bash
 eiga-cli --list-extensions
-eiga-cli --extension-info redacted-source
+eiga-cli --extension-info <id>
 ```
 
-This repo's `config/config.json` defaults to `../extensions` for local development. You can also use:
+Point core at an extensions directory explicitly (local checkout, installed dir, or custom path):
 
 ```bash
 eiga-cli --extensions-dir /path/to/extensions --list-extensions
@@ -63,28 +56,26 @@ eiga-cli --extensions-dir /path/to/extensions --list-extensions
 
 Or set `extensions_dir` in config / `EIGA_EXTENSIONS_DIR`.
 
-To install extensions into the default extensions directory instead of pointing
-at a checkout:
+To install extensions into the default extensions directory:
 
 ```bash
 eiga-cli extensions install /path/to/extensions
-eiga-cli extensions install https://github.com/HaimiyaKurotsuki/extensions.git
+eiga-cli extensions install https://github.com/<owner>/<extensions-repo>.git
 eiga-cli extensions list
 eiga-cli extensions update --all
-eiga-cli extensions remove redacted-source
+eiga-cli extensions remove <id>
 ```
+
+Extensions run as Python code in-process. Install/update only sources you trust. In non-interactive installs, pass `--yes` (or set `EIGA_TRUST_EXTENSIONS=1`) after reviewing the source.
 
 See [docs/extension-distribution.md](docs/extension-distribution.md) for
 version/API compatibility, pinning and update behavior.
 
-Example extension commands (from `extensions`):
+Example (after installing an extension that provides a command named `example`):
 
 ```bash
-eiga-cli redacted-source -s leo -y 2023
-eiga-cli redacted-source --latest
-eiga-cli redacted-source --english -s "avatar" -y 2009
-eiga-cli localized -s "spider man"
-eiga-cli redacted-source -s "jjk" --play
+eiga-cli example -s "query"
+eiga-cli example --latest
 ```
 
 If no extensions are installed, core still starts and shows help / extension status.
@@ -94,34 +85,24 @@ If no extensions are installed, core still starts and shows help / extension sta
 Search every installed extension at once by passing a query without a command:
 
 ```bash
-eiga-cli -s "spider"
-eiga-cli -s "spider" -y 2002
+eiga-cli -s "query"
+eiga-cli -s "query" -y 2024
 ```
 
 Results appear as one flat list labelled `[source] title`, with a coverage
-summary showing which sources answered, timed out, or failed:
+summary showing which sources answered, timed out, or failed.
 
-```text
-✓ redacted-source 8  ✓ redacted-source 5  ✗ redacted-source (timeout)
-[redacted-source] Spider-Man: No Way Home (2021)
-[redacted-source] Spider-Man: No Way Home (2021)
-[redacted-source] Spider-Man 2 (2004)
-```
-
-`-y/--year` narrows results for providers that support it. Aggregator
+`-y/--year` is passed to providers that declare year support. Aggregator
 extensions are skipped during global search so their results do not duplicate
-the sources they combine. If no provider is installed, core prints an install
-hint.
-
-**Planned, not implemented in v1:** explore v2 adds an optional metadata stage
-that turns the free-text query into title/year/type before fan-out.
+the sources they combine. If no search provider is installed, core prints an
+install hint.
 
 ## Playback and downloads
 
 - Download is the default action.
-- `--play` hands the resolved URL to the embedded `eiga-player`.
+- `--play` hands the resolved URL to the embedded player runtime when that optional runtime is installed.
 - Media downloads use `yt-dlp`/`ffmpeg`/browser options (as selected by core).
-- Magnet downloads are handed to the OS torrent handler; magnet playback is handled by the embedded player.
+- Magnet links (when returned by an extension) can be handed to the OS handler for download; in-player magnet playback depends on player/runtime support.
 - `eiga-cli --player-version` reports the embedded player version.
 
 The binary also accepts internal player shim flags (`--_yt-dlp`, `--_play`) used by the embedded player/runtime.
@@ -157,6 +138,6 @@ See [docs/configuration.md](docs/configuration.md).
 
 ## Disclaimer
 
-This project does not host media. Use it only for content you are allowed to access and download, and follow the terms of third-party sources/extensions.
+This project does not host or bundle media sources. It is a generic runtime for extensions. Use it only with content/sources you are legally allowed to access, and follow applicable laws and third-party terms.
 
 Licensed under the [MIT License](LICENSE).

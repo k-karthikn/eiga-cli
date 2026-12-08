@@ -6,13 +6,45 @@ import os
 import platform
 from pathlib import Path
 
-from eiga_player.cli import main as player_main
-from eiga_player.webview_player import webview_available as player_webview_available
 from .ui import console, detail, error, status, warn
 from .utils import safe_header_items
 from .version import EMBEDDED_PLAYER_VERSION
 
 _BROWSER_ONLY_MACHINES = frozenset({"aarch64", "arm64"})
+
+_PLAYER_IMPORT_ERROR: Exception | None = None
+
+try:
+    from eiga_player.cli import main as _real_player_main
+    from eiga_player.webview_player import webview_available as _real_webview_available
+except Exception as exc:  # optional dependency
+    _PLAYER_IMPORT_ERROR = exc
+
+    def _real_player_main(argv: list[str]) -> int:  # type: ignore[no-redef]
+        raise RuntimeError("embedded player is not installed")
+
+    def _real_webview_available() -> bool:  # type: ignore[no-redef]
+        return False
+
+
+def player_main(argv: list[str]) -> int:
+    """Entry point used for internal player shim modes."""
+    if _PLAYER_IMPORT_ERROR is not None:
+        error("Embedded player is not installed.")
+        detail("Install the optional player dependency/runtime to use playback.")
+        detail(f"Import error: {_PLAYER_IMPORT_ERROR}")
+        return 1
+    return _real_player_main(argv)
+
+
+def webview_available() -> bool:
+    if _PLAYER_IMPORT_ERROR is not None:
+        return False
+    return _real_webview_available()
+
+
+# Backward-compatible name used by tests/older code.
+player_webview_available = webview_available
 
 
 def browser_only_target() -> bool:
@@ -52,6 +84,11 @@ def build_player_argv(url: str, title: str | None = None,
 
 def play(url: str, title: str | None = None, headers: dict | None = None,
          kind: str = "media", fallbacks: tuple[str, ...] = ()) -> bool:
+    if _PLAYER_IMPORT_ERROR is not None:
+        error("Playback requires the embedded player runtime, but it is not installed.")
+        detail("Install the player-enabled package/build, or use --download / --print-url.")
+        detail(f"Import error: {_PLAYER_IMPORT_ERROR}")
+        return False
     if browser_only_target():
         os.environ["EIGA_NO_WEBVIEW"] = "1"
     argv = build_player_argv(url, title, headers, kind, fallbacks)
@@ -78,4 +115,6 @@ __all__ = [
     "build_player_argv",
     "play",
     "player_main",
+    "webview_available",
+    "player_webview_available",
 ]

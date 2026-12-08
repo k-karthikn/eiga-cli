@@ -1,6 +1,6 @@
 # Agent notes
 
-Python 3.10–3.13 source-neutral terminal CLI runtime (`main.py` → `eiga_cli.app`). Site/source logic lives in external extensions (default dev path: `../extensions`).
+Python 3.10–3.13 source-neutral terminal CLI runtime (`main.py` → `eiga_cli.app`). Source-specific logic lives in external extensions loaded explicitly (for example via `--extensions-dir` or config `extensions_dir`).
 
 ## Layout
 - `eiga_cli/` — runtime/core package (`app.py`, `cli.py`, `config.py`, `media.py`, `player.py`, `extensions/`, `api/`).

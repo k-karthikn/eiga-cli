@@ -27,7 +27,7 @@ Options:
   -Tag vX.Y.Z               Pin a release tag
   -Ref REF                  Git ref for source channel
   -BuildFromSource          Build PyInstaller binary from this checkout
-  -WithWebview              Source/build: install player-webview extra
+  -WithWebview              Source/build: install optional native webview extra
   -AllowBrowserOnly         -BuildFromSource only: allow a browser-only build
                             (skips the native-webview bundle guard)
   -Prefix DIR               Install under DIR (test/dev)

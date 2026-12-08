@@ -20,7 +20,7 @@ This document covers the supported install channels, paths, updates, and uninsta
 | Linux aarch64 | Yes | Yes |
 | Windows x86_64 | Yes | Yes (git + uv) |
 | macOS (arm64/x86_64) | No (source only for now) | Yes |
-| Termux (aarch64) | No (source only) | Yes (libtorrent skipped) |
+| Termux (aarch64) | No (source only) | Yes (optional torrent engine skipped when unavailable) |
 
 The Linux x86_64 release binary is built on Ubuntu 22.04 and requires glibc
 2.35+ (Ubuntu 22.04+, Debian 12+, RHEL 9+) plus WebKitGTK 4.1 for the native
@@ -46,7 +46,7 @@ Managed source install (macOS, Termux, unsupported arch, or contributors):
 curl -fsSL https://raw.githubusercontent.com/HaimiyaKurotsuki/eiga-cli/main/install.sh | bash -s -- --channel source
 ```
 
-Termux is auto-detected and uses the source channel; the libtorrent engine is skipped because no Termux wheel is published.
+Termux is auto-detected and uses the source channel; optional torrent-engine packages are skipped where unsupported.
 
 ### Windows (PowerShell)
 
@@ -74,7 +74,7 @@ powershell -ExecutionPolicy Bypass -File .\install.ps1 -BuildFromSource
 
 `--build-from-source` builds the PyInstaller binary from the current checkout and installs it using the managed binary layout.
 
-On Linux x86_64 the local build requires the native player window: the installer sets `EIGA_PLAYER_WEBVIEW=1`, installs the `player-webview` extra, and refuses to install if PyInstaller cannot build the GTK/WebKit backend or if the bundle guard fails. Pass `--allow-browser-only` only when you intentionally want a browser-only local binary (for example on a machine without GTK/WebKit development packages). Windows `-BuildFromSource` likewise sets `EIGA_PLAYER_WEBVIEW=1`; `-AllowBrowserOnly` is the explicit override.
+On Linux x86_64 the local build requires the native player window: the installer sets `EIGA_PLAYER_WEBVIEW=1`, installs the `player` + `player-webview` extras, and refuses to install if PyInstaller cannot build the GTK/WebKit backend or if the bundle guard fails. Pass `--allow-browser-only` only when you intentionally want a browser-only local binary (for example on a machine without GTK/WebKit development packages). Windows `-BuildFromSource` likewise sets `EIGA_PLAYER_WEBVIEW=1`; `-AllowBrowserOnly` is the explicit override.
 
 ## Installer options
 
@@ -154,7 +154,7 @@ Behavior:
 - Downgrades are refused unless `--force`.
 - Binary updates download the release asset, verify its SHA-256 against `SHA256SUMS`, smoke-test `--version`, keep the previous binary as `*.old`, then swap atomically.
 - Windows: if the running exe cannot be replaced in place, the updater stages the new binary and writes a helper script to finish the swap after exit. Install metadata is not rewritten in that path; `self info`/`self check-update` may report the previous version until the next installer or `self update` run refreshes it.
-- Source updates require a managed git checkout (`app/.git`), refuse a dirty tree unless `--force`, fetch tags, checkout the target ref, re-run `uv sync --no-dev` (Termux skips libtorrent), and refresh the launcher.
+- Source updates require a managed git checkout (`app/.git`), refuse a dirty tree unless `--force`, fetch tags, checkout the target ref, re-run `uv sync --no-dev --extra player` (Termux skips the optional torrent engine when unavailable), and refresh the launcher.
 - Concurrent updates are blocked by a lock file (`.update.lock` in the install root).
 - Updates never overwrite user config, extensions, or cache.
 

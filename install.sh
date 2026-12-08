@@ -330,28 +330,30 @@ install_source() {
   commit="$(git -C "$APP_DIR" rev-parse HEAD)"
 
   if command -v uv >/dev/null 2>&1; then
-    local sync_args=(sync --no-dev --project "$APP_DIR")
-    if [[ $IS_TERMUX -eq 1 ]]; then sync_args+=(--no-install-package libtorrent); fi
+    local sync_args=(sync --no-dev --project "$APP_DIR" --extra player)
+    if [[ $IS_TERMUX -eq 1 ]]; then
+      # Optional torrent engine may be unavailable on Termux wheels.
+      sync_args+=(--no-install-package libtorrent)
+    fi
     if [[ $WITH_WEBVIEW -eq 1 ]]; then sync_args+=(--extra player-webview); fi
     uv "${sync_args[@]}"
   else
     warn "uv not found; falling back to python venv + pip (uv is strongly recommended)"
     if [[ $IS_TERMUX -eq 1 ]]; then
-      warn "Termux pip fallback cannot skip libtorrent; install uv for a working Termux source install"
+      warn "Termux pip fallback cannot skip optional torrent-engine packages; install uv for a working Termux source install"
     fi
     command -v python3 >/dev/null 2>&1 || die "python3 is required for source installs"
     python3 - "$APP_DIR" <<'PY'
 import sys
-raise SystemExit(0 if (3,10) <= sys.version_info[:2] < (3,14) else 1)
+raise SystemExit(0 if sys.version_info[:2] >= (3, 10) else 1)
 PY
-    [[ $? -eq 0 ]] || die "Python 3.10-3.13 is required (found: $(python3 --version 2>&1))"
+    [[ $? -eq 0 ]] || die "Python 3.10+ is required (found: $(python3 --version 2>&1))"
     python3 -m venv "$APP_DIR/.venv"
-    "$APP_DIR/.venv/bin/pip" install --upgrade pip
+    "$APP_DIR/.venv/bin/pip" install --upgrade pip setuptools wheel
+    "$APP_DIR/.venv/bin/pip" install "${APP_DIR}[player]" || die "pip install failed"
     if [[ $WITH_WEBVIEW -eq 1 ]]; then
       "$APP_DIR/.venv/bin/pip" install "${APP_DIR}[player-webview]" \
         || die "pip install with player-webview extra failed; system GTK/WebKit dev packages may be missing"
-    else
-      "$APP_DIR/.venv/bin/pip" install "$APP_DIR"
     fi
   fi
 
@@ -401,8 +403,11 @@ install_build_from_source() {
     return 0
   fi
 
-  local sync_args=()
-  if [[ $IS_TERMUX -eq 1 ]]; then sync_args+=(--no-install-package libtorrent); fi
+  local sync_args=(--extra player)
+  if [[ $IS_TERMUX -eq 1 ]]; then
+    # Optional torrent engine may be unavailable on Termux wheels.
+    sync_args+=(--no-install-package libtorrent)
+  fi
   if [[ "$webview_mode" == "1" ]]; then sync_args+=(--extra player-webview); fi
   uv sync "${sync_args[@]}"
   uv run pyinstaller --clean --noconfirm eiga-cli.spec

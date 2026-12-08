@@ -25,7 +25,11 @@ SAMPLE_FILES = {
     "uv.lock": '[[package]]\nname = "eiga-cli"\nversion = "1.2.3"\n',
 }
 
-DEPS_PROJECT = '[project]\ndependencies = ["beautifulsoup4", "eiga-player==0.2.4", "httpx"]\n'
+DEPS_PROJECT = '''[project]
+dependencies = ["beautifulsoup4", "httpx"]
+[project.optional-dependencies]
+player = ["eiga-player==0.2.4", "pywebview>=6.2.1"]
+'''
 
 
 def _write_samples(root: Path) -> None:
@@ -150,12 +154,23 @@ class BundleGuardTests(unittest.TestCase):
             with self.subTest(target=target):
                 self.assertEqual(self._run_guard(target), 0)
 
-    def test_missing_asset_module_or_engine_fails(self):
-        for missing in (("hls.min.js",), (check_bundle.PLAYER_MODULES[0],),
-                        ("libtorrent/libtorrent.so",)):
+    def test_missing_asset_or_core_module_fails(self):
+        for missing in (("hls.min.js",), (check_bundle.PLAYER_MODULES[0],)):
             with self.subTest(missing=missing):
                 with self.assertRaises(SystemExit):
                     self._run_guard("linux-x86_64", missing=missing)
+
+    def test_missing_torrent_engine_is_allowed_unless_required(self):
+        # Torrent support is optional by default.
+        self.assertEqual(self._run_guard("linux-x86_64", missing=("libtorrent/libtorrent.so",)), 0)
+        # But an explicit full/torrent build can require it.
+        with self.assertRaises(SystemExit):
+            with TemporaryDirectory() as directory:
+                path = Path(directory) / "binary"
+                path.touch()
+                archive = self._archive("linux-x86_64", missing=("libtorrent/libtorrent.so",))
+                with mock.patch.object(check_bundle, "CArchiveReader", lambda _: archive):
+                    check_bundle.main(["check_bundle.py", str(path), "linux-x86_64", "--require-torrent"])
 
     def test_linux_x86_64_browser_only_requires_explicit_override(self):
         with self.assertRaises(SystemExit):
@@ -165,8 +180,7 @@ class BundleGuardTests(unittest.TestCase):
         )
 
     def test_browser_only_override_still_checks_shared_payload(self):
-        for missing in (("hls.min.js",), (check_bundle.PLAYER_MODULES[0],),
-                        ("libtorrent/libtorrent.so",)):
+        for missing in (("hls.min.js",), (check_bundle.PLAYER_MODULES[0],)):
             with self.subTest(missing=missing):
                 with self.assertRaises(SystemExit):
                     self._run_guard(
@@ -223,30 +237,43 @@ class InstallBuildDepsTests(unittest.TestCase):
             install_build_deps.main(root)
         return commands
 
-    def test_non_termux_installs_player_and_libtorrent(self):
+    def test_non_termux_installs_base_player_and_libtorrent(self):
         with TemporaryDirectory() as directory:
             root = Path(directory)
             self._project(root)
             commands = self._run(root)
-            self.assertFalse(any("eiga-player" in command for command in commands[0]))
-            self.assertIn("--no-deps", commands[1])
-            self.assertIn("eiga-player==0.2.4", commands[1])
-            self.assertIn("libtorrent==2.0.14", commands[2])
-            self.assertEqual(commands[-1][-1], ".")
 
-    def test_termux_skips_libtorrent_and_relaxes_python_pin(self):
+        self.assertEqual(
+            commands,
+            [
+                [sys.executable, "-m", "pip", "install", "beautifulsoup4", "httpx"],
+                [sys.executable, "-m", "pip", "install", "pywebview>=6.2.1"],
+                [sys.executable, "-m", "pip", "install", "--no-deps", "eiga-player==0.2.4"],
+                [sys.executable, "-m", "pip", "install", "libtorrent==2.0.14"],
+                [sys.executable, "-m", "pip", "install", "--no-deps", "."],
+            ],
+        )
+
+    def test_termux_skips_libtorrent_but_installs_player(self):
         with TemporaryDirectory() as directory:
             root = Path(directory)
             self._project(root)
             commands = self._run(root, termux=True)
-            self.assertFalse(any("libtorrent" in command for command in commands))
-            self.assertIn("--ignore-requires-python", commands[1])
-            self.assertIn("--ignore-requires-python", commands[-1])
+
+        self.assertEqual(
+            commands,
+            [
+                [sys.executable, "-m", "pip", "install", "beautifulsoup4", "httpx"],
+                [sys.executable, "-m", "pip", "install", "pywebview>=6.2.1"],
+                [sys.executable, "-m", "pip", "install", "--no-deps", "--ignore-requires-python", "eiga-player==0.2.4"],
+                [sys.executable, "-m", "pip", "install", "--no-deps", "--ignore-requires-python", "."],
+            ],
+        )
 
     def test_missing_player_requirement_fails(self):
         with TemporaryDirectory() as directory:
             root = Path(directory)
-            self._project(root, '[project]\ndependencies = ["httpx"]\n')
+            self._project(root, '[project]\ndependencies = ["httpx"]\n[project.optional-dependencies]\nplayer=[]\n')
             with self.assertRaises(SystemExit):
                 self._run(root)
 

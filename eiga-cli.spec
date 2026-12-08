@@ -106,6 +106,8 @@ player_modules = [
     'eiga_player.preflight',
     'eiga_player.router',
     'eiga_player.webview_player',
+]
+torrent_modules = [
     'eiga_player.torrent',
     'eiga_player.torrent.config',
     'eiga_player.torrent.errors',
@@ -117,13 +119,18 @@ player_modules = [
 ]
 player_asset = files("eiga_player").joinpath("assets/hls.min.js")
 
-# eiga-player 0.2.17 streams magnets locally through libtorrent. It is a binary
-# extension imported lazily inside the player, so collect it explicitly. The
-# try/except keeps builds working when no compatible wheel is installed.
+# Torrent/magnet support is optional. Collect libtorrent when available, but do
+# not fail the build when it is intentionally not installed.
 try:
     libtorrent_datas, libtorrent_binaries, libtorrent_hidden = collect_all('libtorrent')
 except Exception:
     libtorrent_datas, libtorrent_binaries, libtorrent_hidden = [], [], []
+has_libtorrent = bool(libtorrent_datas or libtorrent_binaries or libtorrent_hidden)
+if has_libtorrent:
+    player_modules = player_modules + torrent_modules
+    print("[eiga-cli.spec] torrent support enabled (libtorrent bundled)")
+else:
+    print("[eiga-cli.spec] torrent support not bundled (libtorrent not available)")
 
 hiddenimports = (player_modules + libtorrent_hidden + webview_hidden
                  + [f'webview.platforms.{p}' for p in sorted(platforms)])
