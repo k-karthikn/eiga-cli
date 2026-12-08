@@ -1,6 +1,6 @@
 # Task: Verify, merge, and release search quality v1.1
 
-- **Status:** IN_PROGRESS
+- **Status:** DONE
 - **Created:** 2026-12-07
 - **Parent:** 031
 - **Repos:** `eiga-cli` + `extensions`
@@ -79,3 +79,13 @@ This is the gate between v1.1 and the metadata v2 work (039–041).
 - PRs opened: core https://github.com/HaimiyaKurotsuki/eiga-cli/pull/8 , extensions https://github.com/HaimiyaKurotsuki/extensions/pull/2 .
 - Remaining (needs CI/maintainer action): merge PRs after CI green, run manual release workflow, verify artifacts+SHA256SUMS, install released binary and smoke-test global+named search, then bump extensions CI pin to core `v0.10.0` tag and re-run extensions CI.
 - Live redacted-source smoke not run in this environment (upstream intermittency noted in 045); automated truncation/matching/prompt regressions cover the reported cases.
+
+
+## Result
+
+- Core PR merged: https://github.com/HaimiyaKurotsuki/eiga-cli/pull/8 (merge commit `fdfab58`).
+- Extensions PR merged: https://github.com/HaimiyaKurotsuki/extensions/pull/2 (merge commit `eed8525`).
+- Core release: `v0.10.0` published (workflow run 47891571843, success). Assets: linux-x86_64/aarch64, windows-x86_64, SHA256SUMS (all verified with `sha256sum -c`).
+- Live smoke (released binary, local extensions dir): `eiga -s spiderman --print-url` returned `✓ redacted-source 0  ✓ redacted-source 14  ✓ redacted-source 26` (proves truncation fix; 26 > old 15 cap).
+- Extensions CI pin bumped to core `v0.10.0` (PR https://github.com/HaimiyaKurotsuki/extensions/pull/3, merged) and extensions tagged `v0.3.0`.
+- Notes: live redacted-source/redacted-source catalogue endpoints were intermittent/unreachable from this environment for interactive end-to-end name-typo smoke; matching/UX behaviour is covered by automated tests. `self info` reflects installed-source metadata when run from a standalone binary outside the managed install.

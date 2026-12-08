@@ -32,7 +32,7 @@
 | DONE | 2026-12-06 | Loading Animations and Progress Feedback | [028-loading-animations-and-progress-feedback.md](tasks/028-loading-animations-and-progress-feedback.md) |
 | DONE | 2026-12-06 | Polish Output Surfaces and Media Action Flow | [029-polish-output-surfaces-and-media-flow.md](tasks/029-polish-output-surfaces-and-media-flow.md) |
 | DONE | 2026-12-06 | Fix v0.8.3 release workflow failure (linux webview build) | [030-fix-v0-8-3-release-workflow-linux-webview.md](tasks/030-fix-v0-8-3-release-workflow-linux-webview.md) |
-| IN_PROGRESS | 2026-12-07 | Built-in explore / global search (epic) | [031-add-builtin-extension.md](tasks/031-add-builtin-extension.md) |
+| DONE | 2026-12-07 | Built-in explore / global search (epic) | [031-add-builtin-extension.md](tasks/031-add-builtin-extension.md) |
 | DONE | 2026-12-07 | Core search-provider contract and result types | [032-core-search-provider-contract.md](tasks/032-core-search-provider-contract.md) |
 | DONE | 2026-12-07 | Core explore fan-out and merge engine | [033-core-explore-fanout-engine.md](tasks/033-core-explore-fanout-engine.md) |
 | DONE | 2026-12-07 | Extension search adapters for explore | [034-extension-search-adapters.md](tasks/034-extension-search-adapters.md) |
@@ -48,5 +48,5 @@
 | DONE | 2026-12-07 | Bounded concurrent catalogue crawling | [044-concurrent-catalogue-crawl.md](tasks/044-concurrent-catalogue-crawl.md) |
 | DONE | 2026-12-07 | Harden transient HTTP fetching (503/429) | [045-transient-http-retry.md](tasks/045-transient-http-retry.md) |
 | DONE | 2026-12-07 | Interactive picker and stream-prompt UX | [046-interactive-picker-ux.md](tasks/046-interactive-picker-ux.md) |
-| IN_PROGRESS | 2026-12-07 | Verify, merge, and release search quality v1.1 | [047-verify-merge-release-search-quality.md](tasks/047-verify-merge-release-search-quality.md) |
+| DONE | 2026-12-07 | Verify, merge, and release search quality v1.1 | [047-verify-merge-release-search-quality.md](tasks/047-verify-merge-release-search-quality.md) |
 | DONE | 2026-12-07 | Optional native search endpoints for catalogue extensions | [048-extension-native-search-endpoints.md](tasks/048-extension-native-search-endpoints.md) |

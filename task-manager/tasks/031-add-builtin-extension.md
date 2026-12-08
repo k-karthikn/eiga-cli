@@ -1,6 +1,6 @@
 # Task: Built-in explore / global search (epic)
 
-- **Status:** IN_PROGRESS
+- **Status:** DONE
 - **Created:** 2026-12-07
 - **Updated:** 2026-12-07
 - **Priority:** P1 (new capability)
@@ -178,3 +178,5 @@ tag together with the core release.
   transient HTTP retries (429/5xx/Retry-After, no 403/404 retry); 046 fixed picker zero-match
   re-prompt and clarified redacted-source stream prompt/cancel. 048 stretch probe found no confirmed native
   search endpoint; no endpoint invented. Core tests/verify/neutrality green; extensions tests green.
+
+- 2026-12-07 — v1.1 released: core v0.10.0 (PR #8, release workflow green, SHA256SUMS verified) and extensions v0.3.0 (PR #2 merged, CI pin PR #3 merged, tag v0.3.0). Live smoke showed global spiderman fan-out returning redacted-source 26 results.
