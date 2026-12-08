@@ -34,25 +34,25 @@ The installer writes to the same directory the runtime reads:
 
 ```bash
 # From a local directory (a single extension or a root containing several)
-eiga-cli extensions install /path/to/extensions
+eiga-cli extensions install /path/to/extensions-root
 
 # Install only one extension from a multi-extension source
-eiga-cli extensions install /path/to/extensions --id redacted-source
+eiga-cli extensions install /path/to/extensions-root --id <id>
 
 # From git, optionally pinned to a branch or tag
-eiga-cli extensions install https://github.com/HaimiyaKurotsuki/extensions.git
-eiga-cli extensions install https://github.com/HaimiyaKurotsuki/extensions.git --ref v0.2.0
+eiga-cli extensions install https://github.com/<owner>/<extensions-repo>.git
+eiga-cli extensions install https://github.com/<owner>/<extensions-repo>.git --ref v0.2.0
 
 # Inspect what is installed (manifest-level; extension code is not loaded)
 eiga-cli extensions list
 eiga-cli extensions list --json
 
 # Reinstall from the recorded source
-eiga-cli extensions update redacted-source
+eiga-cli extensions update <id>
 eiga-cli extensions update --all
 
 # Remove an installed extension
-eiga-cli extensions remove redacted-source
+eiga-cli extensions remove <id>
 ```
 
 `install` replaces an existing extension only with `--force`; `update` always

@@ -5,12 +5,12 @@ Each extension directory must contain `eiga-extension.json`.
 ```json
 {
   "schema_version": 1,
-  "id": "redacted-source",
-  "name": "redacted-source",
-  "version": "0.2.0",
+  "id": "example",
+  "name": "Example",
+  "version": "0.1.0",
   "api": ">=1.1,<2.0",
-  "description": "localized catalogue extension",
-  "module": "eiga_ext_redacted-source",
+  "description": "Example source extension",
+  "module": "eiga_ext_example",
   "entrypoint": "register",
   "requires": [],
   "defaults": {}

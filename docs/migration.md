@@ -10,13 +10,15 @@ This refactor makes `eiga-cli` source-neutral.
 
 ## Command mapping
 
-| Old | New (with `extensions`) |
-|---|---|
-| `eiga-cli --localized -s leo -y 2023` | `eiga-cli redacted-source -s leo -y 2023` |
-| `eiga-cli --localized --latest` | `eiga-cli redacted-source --latest` |
-| `eiga-cli --english -s "avatar" -y 2009` | `eiga-cli redacted-source --english -s "avatar" -y 2009` |
-| `eiga-cli --localized --localized -s "spider man"` | `eiga-cli localized -s "spider man"` |
-| `eiga-cli --redacted-source -s "jjk" --play` | `eiga-cli redacted-source -s "jjk" --play` |
+Old provider flags were removed from core. Install/point to an extension that provides the command you need, then use:
+
+```bash
+eiga-cli <command> -s "query"
+eiga-cli <command> -s "query" -y 2024
+eiga-cli <command> -s "query" --play
+```
+
+The exact command names/flags are defined by the installed extension.
 
 ## Config migration
 
@@ -31,7 +33,7 @@ New core config:
 ```json
 {
   "schema_version": 2,
-  "extensions_dir": "../extensions",
+  "extensions_dir": null,
   "download_path": "~/Downloads/",
   "headers": {"User-Agent": "eiga-cli/<version>"},
   "cache_ttl_seconds": 900,

@@ -207,7 +207,7 @@ class ExtensionCliTests(unittest.TestCase):
             with patch("eiga_cli.config._default_config_path", return_value=config), \
                     patch("eiga_cli.config._default_cache_dir", return_value=base / "cache"), \
                     redirect_stdout(output):
-                code = main(["extensions", "install", str(source),
+                code = main(["extensions", "install", "--yes", str(source),
                              "--extensions-dir", str(target)])
                 self.assertEqual(0, code)
                 self.assertIn("Installed demo", output.getvalue())
@@ -240,7 +240,7 @@ class ExtensionCliTests(unittest.TestCase):
             with patch("eiga_cli.config._default_config_path", return_value=config), \
                     patch("eiga_cli.config._default_cache_dir", return_value=base / "cache"), \
                     redirect_stdout(output):
-                code = main(["extensions", "install", str(base / "missing"),
+                code = main(["extensions", "install", "--yes", str(base / "missing"),
                              "--extensions-dir", str(base / "installed")])
             self.assertEqual(1, code)
             self.assertIn("not found", output.getvalue())

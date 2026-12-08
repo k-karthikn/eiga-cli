@@ -3,7 +3,7 @@
 This is the fastest path to a working `eiga-cli` extension. It matches the current runtime (API v1.1).
 
 **Read this first:** [extensions.md](extensions.md) (model) → this guide → [extension-api.md](extension-api.md) / [extension-manifest.md](extension-manifest.md).  
-**Real references:** [`extensions`](https://github.com/HaimiyaKurotsuki/extensions) — `redacted-source` is the simplest end-to-end catalogue extension; `redacted-source` is the most complex (API parsing, selection, stream/magnet handling).
+**Real references:** look at installed extension packages you trust (simple catalogue-style and API-style extensions make good references).
 
 ## What an extension does (and does not do)
 
@@ -128,7 +128,7 @@ The handler receives an `ExtensionContext` (`ctx`) and parsed `args` containing:
 - `ctx.data_dir` / `ctx.cache_dir` — per-extension writable dirs.
 - `ctx.extensions.get(id)` — access another loaded extension module (when you declare `requires`).
 
-Real scraping example (the pattern `redacted-source` uses):
+Real scraping example (generic pattern):
 
 ```python
 from eiga_cli.api import CrawlSpec, ResolveSpec, collect_catalogue, resolve_chain, choose_link
@@ -243,7 +243,7 @@ See [extension-distribution.md](extension-distribution.md) for updates, git sour
 
 ## Common patterns and pitfalls
 
-- **Naming:** `id`/command names should be simple, lowercase, and stable (`[a-z0-9_-]`). Add aliases for convenience (`redacted-source` aliases `localized`). Conflicting command names fail to register.
+- **Naming:** `id`/command names should be simple, lowercase, and stable (`[a-z0-9_-]`). Add aliases only when helpful. Conflicting command names fail to register.
 - **Config/defaults:** put source defaults in manifest `defaults`; read them via `ctx.settings` (core merges config `extensions.<id>` over defaults). Keep secrets out of manifests.
 - **Caching:** `collect_catalogue` / `walk_choices` accept a cache; cache keys should be stable and specific to the data. `ctx.cache` is already namespaced per extension.
 - **Errors:** raise `NoResultsError` for empty search results, `ScrapeError` for fetch/parse failures; let `SelectionCancelled` propagate when the user cancels a prompt. Core renders these cleanly.
@@ -252,7 +252,7 @@ See [extension-distribution.md](extension-distribution.md) for updates, git sour
 - **Do not call player/download directly:** never shell out to players/downloaders yourself. Return a `MediaRequest` and let core own playback/download.
 - **Return type:** the handler must return a `MediaRequest` (anything else is treated as an extension error).
 - **Async + shared client:** handlers are `async`; reuse `ctx.http` / `ctx.scraper`. Avoid blocking work on the event loop.
-- **Dependencies between extensions:** declare `requires` in the manifest and access via `ctx.extensions.get("other-id")` (see the `localized` extension, which composes `redacted-source` + `redacted-source`).
+- **Dependencies between extensions:** declare `requires` in the manifest and access via `ctx.extensions.get("other-id")`.
 
 ## Checklist
 

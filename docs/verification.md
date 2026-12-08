@@ -35,19 +35,14 @@ Installer smoke (writes only to the given temp dir):
 
 ```bash
 tmp="$(mktemp -d)"
-.venv/bin/python main.py extensions install /home/karthi/Projects/extensions --extensions-dir "$tmp"
+.venv/bin/python main.py extensions install /path/to/extensions-root --extensions-dir "$tmp"
 .venv/bin/python main.py extensions list --extensions-dir "$tmp"
 .venv/bin/python main.py --list-extensions --extensions-dir "$tmp"
-.venv/bin/python main.py extensions remove redacted-source --extensions-dir "$tmp"
+.venv/bin/python main.py extensions remove <id> --extensions-dir "$tmp"
 rm -rf "$tmp"
 ```
 
-Extension repo tests (separate repo):
-
-```bash
-cd /home/karthi/Projects/extensions
-PYTHONPATH=/home/karthi/Projects/eiga-cli /home/karthi/Projects/eiga-cli/.venv/bin/python -m unittest discover -s tests -v
-```
+Extension repo tests (separate repo): run the extension repo's test suite against this core checkout (set `PYTHONPATH` to this repo).
 
 ## Build smoke
 

@@ -19,7 +19,7 @@ Design notes for the current extension-runtime architecture.
 - [release-notes.md](release-notes.md) — release notes draft (breaking changes).
 - [open-questions.md](open-questions.md) — remaining work / decisions.
 
-Real reference extensions: [`extensions`](https://github.com/HaimiyaKurotsuki/extensions) (`redacted-source` = simplest, `redacted-source` = most complex). Local checkout in this workspace: `/home/karthi/Projects/extensions`.
+Real reference extensions should live outside this core repo and be installed/loaded explicitly.
 
 ## Historical / legacy
 

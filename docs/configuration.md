@@ -9,7 +9,7 @@ Source of truth: `eiga_cli/config.py`, `config/config.json`.
 ```json
 {
   "schema_version": 2,
-  "extensions_dir": "../extensions",
+  "extensions_dir": null,
   "download_path": "~/Downloads/",
   "headers": {
     "User-Agent": "eiga-cli/<version>"
@@ -27,7 +27,7 @@ Source of truth: `eiga_cli/config.py`, `config/config.json`.
 ## Fields
 
 - `schema_version` — config schema version (`2`).
-- `extensions_dir` — where to discover extensions. Relative paths resolve from the config location (or repo root for `config/config.json` in this checkout). Can be overridden by `EIGA_EXTENSIONS_DIR` or `--extensions-dir`.
+- `extensions_dir` — where to discover extensions. Relative paths resolve from the config location (or repo root for `config/config.json` in this checkout). Can be overridden by `EIGA_EXTENSIONS_DIR` or `--extensions-dir`. Set it explicitly to a trusted extensions directory; core does not bundle source extensions.
 - `download_path` — default download directory.
 - `headers` — default HTTP headers used by core requests (extension settings may add/override safe string headers).
 - `cache_ttl_seconds` — catalogue cache TTL.

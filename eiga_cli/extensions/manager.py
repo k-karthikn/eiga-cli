@@ -14,6 +14,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import sys
 import re
 import shutil
 import subprocess
@@ -146,7 +147,7 @@ def _prepare_source(source: str, ref: str | None) -> tuple[Path, str, str | None
         )
     if source.startswith("-"):
         raise ExtensionError("Invalid git source")
-    temporary = Path(tempfile.mkdtemp(prefix="extensions-"))
+    temporary = Path(tempfile.mkdtemp(prefix="eiga-ext-install-"))
     command = ["git", "clone", "--depth", "1"]
     if ref:
         command += ["--branch", ref]
@@ -591,6 +592,21 @@ def _write_config_json(path: Path, data: dict[str, Any]) -> None:
         temporary.unlink(missing_ok=True)
 
 
+
+def _confirm_trust(source: str, *, assume_yes: bool) -> bool:
+    if assume_yes or os.environ.get("EIGA_TRUST_EXTENSIONS") == "1":
+        return True
+    if not sys.stdin.isatty():
+        error("Refusing to install untrusted extension code in non-interactive mode.")
+        info("Re-run with --yes (or set EIGA_TRUST_EXTENSIONS=1) only if you trust this source.")
+        return False
+    warn("Extensions execute Python code when loaded. Install only sources you trust.")
+    info(f"Source: {source}")
+    try:
+        answer = input("Continue? [y/N]: ").strip().lower()
+    except EOFError:
+        return False
+    return answer in {"y", "yes"}
 def cli_main(argv: list[str], extensions_dir: Path | str, config_path: Path | str | None = None) -> int:
     """Run the built-in ``eiga-cli extensions`` command."""
     parser = argparse.ArgumentParser(
@@ -609,10 +625,14 @@ def cli_main(argv: list[str], extensions_dir: Path | str, config_path: Path | st
     install_parser.add_argument("--ref", metavar="REF", help="Git branch or tag to install")
     install_parser.add_argument("--force", action="store_true",
                                 help="Replace extensions that are already installed")
+    install_parser.add_argument("--yes", action="store_true",
+                                help="Acknowledge trust prompt for untrusted extension code (required in non-interactive mode)")
 
     update_parser = sub.add_parser("update", help="Reinstall from the recorded source")
     update_parser.add_argument("id", nargs="?", metavar="ID", help="Extension id to update")
     update_parser.add_argument("--all", action="store_true", help="Update every recorded extension")
+    update_parser.add_argument("--yes", action="store_true",
+                               help="Acknowledge trust prompt for untrusted extension code (required in non-interactive mode)")
 
     remove_parser = sub.add_parser("remove", help="Remove an installed extension")
     remove_parser.add_argument("id", metavar="ID", help="Extension id to remove")
@@ -664,6 +684,8 @@ def cli_main(argv: list[str], extensions_dir: Path | str, config_path: Path | st
             return 0
 
         if args.action == "install":
+            if not _confirm_trust(args.source, assume_yes=bool(getattr(args, "yes", False))):
+                return 1
             records = install(
                 args.source, root, ids=args.ids, ref=args.ref, force=args.force,
             )
@@ -673,9 +695,12 @@ def cli_main(argv: list[str], extensions_dir: Path | str, config_path: Path | st
                     msg += f" ({record.error})"
                 msg += f" -> {record.path}"
                 (success if record.status == 'ok' else warn)(msg)
+            warn("Extensions execute Python code when loaded; keep only trusted extensions installed.")
             return 0
 
         if args.action == "update":
+            if not _confirm_trust(args.id or "<all recorded extensions>", assume_yes=bool(getattr(args, "yes", False))):
+                return 1
             records = update(root, args.id, all=args.all)
             for record in records:
                 msg = f"{record.status.capitalize()} {record.id} {record.version}"
@@ -683,6 +708,7 @@ def cli_main(argv: list[str], extensions_dir: Path | str, config_path: Path | st
                     msg += f" ({record.error})"
                 msg += f" -> {record.path}"
                 (success if record.status == 'ok' else warn)(msg)
+            warn("Extensions execute Python code when loaded; keep only trusted extensions installed.")
             return 0
 
         if args.action == "remove":

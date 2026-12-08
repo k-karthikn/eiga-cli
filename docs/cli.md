@@ -56,7 +56,7 @@ Behavior:
 - Providers run in parallel with a per-source timeout. One slow or failing
   source never blocks the others.
 - Output is one flat list labelled `[source] title`, preceded by a coverage
-  summary such as `✓ redacted-source 8  ✓ redacted-source 5  ✗ redacted-source (timeout)`.
+  summary such as `✓ SourceA 8  ✓ SourceB 5  ✗ SourceC (timeout)`.
 - `-y/--year` is passed only to providers that declare year support.
 - Aggregators (`aggregate=True`) are skipped during the global fan-out to avoid
   duplicate results; their own commands still work.
@@ -65,7 +65,7 @@ Behavior:
   extension command can return is still reachable in the picker.
 - Configure `search.per_source` / `search.max_results` in config (use `0` or
   `null` for no cap). When a cap hides rows, the coverage line reports it as
-  `✓ redacted-source 26 (15 shown)`.
+  `✓ Example 26 (15 shown)`.
 - With no providers installed, core prints an install hint and exits non-zero.
 - Non-interactive runs (no TTY) select the top ranked result; `--print-url`
   resolves without prompting.
@@ -76,12 +76,13 @@ contract.
 
 ## Extension commands
 
-Commands are registered by extensions at startup. Example (from `extensions`):
+Commands are registered by extensions at startup. Core does not ship source commands.
 
-- `redacted-source` (alias `localized`) — `-s/--search`, `-y/--year`, `--latest`
-- `redacted-source` (alias `english`) — `-s/--search`, `-y/--year`, `--english/--localized`
-- `localized` — `-s/--search`, `-y/--year`
-- `redacted-source` — `-s/--search`, `-y/--year`
+Examples (depends on installed extensions):
+
+- `<source-command> -s/--search <query>`
+- `<source-command> -y/--year <year>`
+- extension-specific flags such as `--latest` (only if that extension defines them)
 
 Command-specific flags are owned by the extension parser.
 

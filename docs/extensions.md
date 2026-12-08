@@ -18,18 +18,18 @@ The runtime resolves extensions from:
 4. repo-local `./extensions/` (source checkout convenience)
 5. platform default data dir (`~/.local/share/eiga-cli/extensions` on Linux)
 
-This repo's default `config/config.json` points to `../extensions`.
-
-To install extensions into the default extensions directory instead of pointing
-config at a checkout, use the built-in manager:
+The core repo does not bundle or default to any third-party source extension set.
+Point `extensions_dir`/`--extensions-dir` at a directory you trust, or install extensions explicitly:
 
 ```bash
 eiga-cli extensions install /path/to/extensions
-eiga-cli extensions install https://github.com/HaimiyaKurotsuki/extensions.git
+eiga-cli extensions install https://github.com/<owner>/<extensions-repo>.git
 eiga-cli extensions list
 eiga-cli extensions update --all
-eiga-cli extensions remove redacted-source
+eiga-cli extensions remove <id>
 ```
+
+Extensions execute Python code when loaded. Install/update only sources you trust. In non-interactive mode, pass `--yes` (or set `EIGA_TRUST_EXTENSIONS=1`) after reviewing the source.
 
 See [extension-distribution.md](extension-distribution.md) for sources, pinning,
 version/API compatibility and security notes.
@@ -45,7 +45,7 @@ eiga-cli -s "spider" -y 2002
 ```
 
 Results are one flat list labelled `[source] title`, preceded by a coverage
-summary such as `✓ redacted-source 8  ✓ redacted-source 5  ✗ redacted-source (timeout)`. A failed or slow
+summary such as `✓ SourceA 8  ✓ SourceB 5  ✗ SourceC (timeout)`. A failed or slow
 source never blocks the others. With no extensions installed, core prints an
 install hint and exits non-zero.
 
@@ -60,9 +60,9 @@ Until then, global search passes the raw query directly to providers.
 
 ```bash
 eiga-cli --list-extensions
-eiga-cli --extension-info redacted-source
-eiga-cli redacted-source -s leo -y 2023
-eiga-cli redacted-source -s "spider man" --play
+eiga-cli --extension-info <id>
+eiga-cli <command> -s "query"
+eiga-cli <command> -s "query" --play
 ```
 
 Global flags include `--play/--download`, `--extensions-dir`, `--list-extensions`, `--extension-info`, `--no-extensions`, `--player-version`.
@@ -125,4 +125,4 @@ eiga-cli --extensions-dir /path/to/extensions-root --list-extensions
 eiga-cli --extensions-dir /path/to/extensions-root --extension-info demo
 ```
 
-See [extension-starter.md](extension-starter.md) for the full guide, [extension-api.md](extension-api.md) for the SDK surface, [extension-manifest.md](extension-manifest.md) for the manifest schema, and [extension-distribution.md](extension-distribution.md) for installing/updating. Real reference extensions: `redacted-source` (simplest) and `redacted-source` (most complex) in [`extensions`](https://github.com/HaimiyaKurotsuki/extensions).
+See [extension-starter.md](extension-starter.md) for the full guide, [extension-api.md](extension-api.md) for the SDK surface, [extension-manifest.md](extension-manifest.md) for the manifest schema, and [extension-distribution.md](extension-distribution.md) for installing/updating.
