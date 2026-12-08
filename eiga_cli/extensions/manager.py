@@ -25,7 +25,7 @@ from pathlib import Path
 from typing import Any
 
 from ..api.errors import ApiMismatchError, EigaError, ExtensionError, ManifestError
-from ..ui import error
+from ..ui import console, error, format_status, info, status_style, success, warn
 from ..version import API_VERSION
 from .loader import api_compatible, discover_extension_dirs
 from .manifest import ExtensionManifest, ID_RE
@@ -645,18 +645,22 @@ def cli_main(argv: list[str], extensions_dir: Path | str, config_path: Path | st
             if args.json:
                 print(json.dumps([record.to_dict() for record in records], indent=2))
                 return 0
-            print(f"Extension directory: {root}")
+            info(f"Extension directory: {root}")
             if not records:
-                print("No extensions installed.")
-                print("Install one with: eiga-cli extensions install <path-or-git-url>")
+                warn("No extensions installed.")
+                info("Install one with: eiga-cli extensions install <path-or-git-url>")
                 return 0
-            print("")
-            print(f"{'ID':<20} {'VERSION':<10} {'STATUS':<14} SOURCE")
+            console.print("")
+            console.print(f"[header]{'ID':<20} {'VERSION':<10} {'STATUS':<14} SOURCE[/header]")
             for record in records:
-                status = record.status
+                label = format_status(record.status)
+                style = status_style(record.status)
                 if record.error and record.status != "ok":
-                    status = f"{status}: {record.error}"
-                print(f"{record.id:<20} {record.version:<10} {status:<14} {_source_label(record)}")
+                    label = f"{label}: {record.error}"
+                console.print(
+                    f"{record.id:<20} {record.version:<10} "
+                    f"[{style}]{label:<14}[/{style}] {_source_label(record)}"
+                )
             return 0
 
         if args.action == "install":
@@ -664,20 +668,26 @@ def cli_main(argv: list[str], extensions_dir: Path | str, config_path: Path | st
                 args.source, root, ids=args.ids, ref=args.ref, force=args.force,
             )
             for record in records:
-                detail = f" ({record.error})" if record.error else ""
-                print(f"{record.status.capitalize()} {record.id} {record.version}{detail} -> {record.path}")
+                msg = f"{record.status.capitalize()} {record.id} {record.version}"
+                if record.error:
+                    msg += f" ({record.error})"
+                msg += f" -> {record.path}"
+                (success if record.status == 'ok' else warn)(msg)
             return 0
 
         if args.action == "update":
             records = update(root, args.id, all=args.all)
             for record in records:
-                detail = f" ({record.error})" if record.error else ""
-                print(f"{record.status.capitalize()} {record.id} {record.version}{detail} -> {record.path}")
+                msg = f"{record.status.capitalize()} {record.id} {record.version}"
+                if record.error:
+                    msg += f" ({record.error})"
+                msg += f" -> {record.path}"
+                (success if record.status == 'ok' else warn)(msg)
             return 0
 
         if args.action == "remove":
             removed = remove(root, args.id, force=args.force)
-            print(f"Removed {removed}")
+            success(f"Removed {removed}")
             return 0
 
         if args.action == "dir":
@@ -689,10 +699,10 @@ def cli_main(argv: list[str], extensions_dir: Path | str, config_path: Path | st
             cfg = Config(config_path=Path(config_path).expanduser()) if config_path else Config()
             dirs = cfg.core.extensions_dirs
             if not dirs:
-                print("(none)")
+                warn("(none configured)")
                 return 0
             for p in dirs:
-                print(str(p))
+                console.print(str(p), markup=False)
             return 0
 
         if args.action == "set-dir":
@@ -705,14 +715,14 @@ def cli_main(argv: list[str], extensions_dir: Path | str, config_path: Path | st
                 data.pop("extensions_dir", None)
                 data.pop("extensions_dirs", None)
                 _write_config_json(cfg_path, data)
-                print(f"Cleared extensions_dir(s) from {cfg_path}")
+                success(f"Cleared extensions_dir(s) from {cfg_path}")
                 return 0
             new_path = str(Path(args.path).expanduser())
             data["extensions_dir"] = new_path
             data.pop("extensions_dirs", None)
             _write_config_json(cfg_path, data)
-            print(f"Saved extensions_dir = {new_path}")
-            print(f"Config: {cfg_path}")
+            success(f"Saved extensions_dir = {new_path}")
+            info(f"Config: {cfg_path}")
             return 0
 
         if args.action == "add-dir":
@@ -732,10 +742,10 @@ def cli_main(argv: list[str], extensions_dir: Path | str, config_path: Path | st
             data["extensions_dirs"] = current
             data.pop("extensions_dir", None)
             _write_config_json(cfg_path, data)
-            print(f"Added extensions dir: {new_path}")
-            print(f"Config: {cfg_path}")
+            success(f"Added extensions dir: {new_path}")
+            info(f"Config: {cfg_path}")
             for p in current:
-                print(f"  - {p}")
+                console.print(f"  - {p}", markup=False)
             return 0
 
         if args.action == "remove-dir":
@@ -759,8 +769,8 @@ def cli_main(argv: list[str], extensions_dir: Path | str, config_path: Path | st
                 data.pop("extensions_dirs", None)
             data.pop("extensions_dir", None)
             _write_config_json(cfg_path, data)
-            print(f"Removed extensions dir: {target}")
-            print(f"Config: {cfg_path}")
+            success(f"Removed extensions dir: {target}")
+            info(f"Config: {cfg_path}")
             return 0
     except EigaError as exc:
         error(str(exc))

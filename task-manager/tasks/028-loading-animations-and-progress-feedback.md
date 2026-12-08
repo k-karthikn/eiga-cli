@@ -1,5 +1,5 @@
 # Task: Loading Animations and Progress Feedback
-- **Status:** TODO
+- **Status:** DONE
 - **Created:** 2026-12-06
 
 ## Objective
@@ -25,3 +25,9 @@ Add clear, non-noisy loading/progress feedback for slow operations (catalogue fe
 - Prefer subtle, informative status over flashy animations.
 - Never let a spinner corrupt prompt input or piped output.
 - Avoid adding new runtime dependencies for animations.
+
+## Verification (2026-12-08)
+- Added shared `ui.status()` spinner helper (auto-disabled on non-TTY).
+- Spinner/status used for catalogue crawling (`api/crawl.py`), link resolution/choice-page loading (`api/resolve.py`), explore fan-out (`app.py`), and download execution (`media.py`).
+- Kept `--print-url` path clean (returns before download/play summary actions).
+- Verified: `./.venv/bin/python -m unittest discover -s tests` (189 OK), `./.venv/bin/python scripts/verify.py --skip-bundle`.

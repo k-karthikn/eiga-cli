@@ -1,5 +1,5 @@
 # Task: TUI Design System and Message Styles
-- **Status:** TODO
+- **Status:** DONE
 - **Created:** 2026-12-06
 
 ## Objective
@@ -24,3 +24,10 @@ Create a small, centralized TUI styling layer for eiga-cli (theme palette, seman
 - Keep the surface small and dependency-free beyond existing `rich`/`InquirerPy`.
 - Do not hardcode site/provider branding; this is core runtime UI.
 - Prefer semantic helpers over raw markup sprinkled across modules.
+
+## Verification (2026-12-08)
+- Added shared UI theme/helpers in `eiga_cli/ui.py` (semantic message helpers, status style/labels, prompt style, spinner `status()` that disables on non-TTY).
+- Migrated core output paths to shared UI/semantic styling (`app.py`, `media.py`, `player.py`, `api/crawl.py`, `api/resolve.py`, `self_cmd.py`, `extensions/manager.py`).
+- Styled prompt helpers (`api/prompts.py`) with InquirerPy style mapping (best-effort).
+- Kept JSON/`--print-url` machine output paths as plain stdout.
+- Verified: `./.venv/bin/python -m unittest discover -s tests` (189 OK), `./.venv/bin/python scripts/verify.py --skip-bundle`, `./.venv/bin/python scripts/bump_version.py --check`.

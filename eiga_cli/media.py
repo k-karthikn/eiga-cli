@@ -12,12 +12,13 @@ import binascii
 import re
 import shutil
 import subprocess
+import sys
 import webbrowser
 from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlsplit
 
 from . import player as player_bridge
-from .ui import console, error, info, success, warn
+from .ui import console, error, info, status, success, warn
 from .utils import canonical_url, safe_header_items
 
 
@@ -115,37 +116,36 @@ class Media:
     def download(self) -> bool:
         if self.is_magnet:
             return self._open_torrent()
-        options = [
-            ("yt-dlp", "yt-dlp"),
-            ("ffmpeg", "ffmpeg"),
-            ("Browser", None),
-            ("Print URL", None),
-        ]
-        # Task 027: use styled prompt
+        selection = None
+        # Styled prompt when interactive; plain fallback for non-interactive stdin.
         try:
-            from InquirerPy import inquirer
-            from InquirerPy.base import Choice
-            try:
-                selected = inquirer.select(
-                    message="Download with",
+            if sys.stdin.isatty():
+                from InquirerPy import inquirer
+                from InquirerPy.base import Choice
+                from InquirerPy.utils import get_style
+                from .ui import PROMPT_STYLE
+                selection = inquirer.select(
+                    message="Download with:",
                     choices=[
                         Choice(value="1", name="yt-dlp"),
                         Choice(value="2", name="ffmpeg"),
                         Choice(value="3", name="Browser"),
                         Choice(value="4", name="Print URL"),
                     ],
+                    style=get_style(PROMPT_STYLE, style_override=False),
                 ).execute()
-            except KeyboardInterrupt:
+            else:
+                raise EOFError
+        except (KeyboardInterrupt, EOFError):
+            if sys.stdin.isatty():
                 warn("Cancelled.")
                 return False
-            except EOFError:
-                # Non-interactive stdin: fall back to the plain prompt below.
-                raise
-        except Exception:
-            # Fallback to simple prompt if InquirerPy is unavailable/non-interactive
             info("Download with: 1) yt-dlp  2) ffmpeg  3) Browser  4) Print URL")
-            selected = console.input("Choose 1–4: ").strip()
-        selection = str(selected).strip()
+            selection = console.input("Choose 1–4: ").strip()
+        except Exception:
+            info("Download with: 1) yt-dlp  2) ffmpeg  3) Browser  4) Print URL")
+            selection = console.input("Choose 1–4: ").strip()
+        selection = str(selection).strip()
         if selection not in {"1", "2", "3", "4"}:
             warn("Invalid choice; no download started.")
             return False
@@ -159,7 +159,7 @@ class Media:
             error("Could not open a browser. Copy this URL instead:")
             console.print(self.url, markup=False, soft_wrap=True)
             return False
-        tool = options[int(selection) - 1][1]
+        tool = "yt-dlp" if selection == "1" else "ffmpeg"
         if not shutil.which(tool):
             error(f"{tool} is not installed. Choose another method.")
             return False
@@ -174,7 +174,8 @@ class Media:
                 command.extend(["-headers", "\r\n".join(self._header_lines()) + "\r\n"])
             command.extend(["-i", self.url, "-c", "copy", str(self.output_path)])
         try:
-            subprocess.run(command, check=True)
+            with status(f"Downloading with {tool}..."):
+                subprocess.run(command, check=True)
             success(f"Saved: {self.output_path}")
             return True
         except (OSError, subprocess.CalledProcessError) as exc:

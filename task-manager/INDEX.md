@@ -25,13 +25,13 @@
 | DONE | 2026-12-04 | Extension distribution and install UX | [021-extension-distribution-and-install-ux.md](tasks/021-extension-distribution-and-install-ux.md) |
 | DONE | 2026-12-05 | Post-refactor wrap-up, release notes, and manual/live validation plan | [022-post-refactor-wrapup-and-validation.md](tasks/022-post-refactor-wrapup-and-validation.md) |
 | DONE | 2026-12-06 | Codebase cleanup and organization pass | [023-codebase-cleanup-and-organization.md](tasks/023-codebase-cleanup-and-organization.md) |
-| TODO | 2026-12-06 | Hybrid Install and Self-Update | [024-hybrid-install-and-self-update.md](tasks/024-hybrid-install-and-self-update.md) |
+| DONE | 2026-12-06 | Hybrid Install and Self-Update | [024-hybrid-install-and-self-update.md](tasks/024-hybrid-install-and-self-update.md) |
 | DONE | 2026-12-06 | Packaging hardening and one-command self update | [025-packaging-issues-and-self-update-ux.md](tasks/025-packaging-issues-and-self-update-ux.md) |
-| TODO | 2026-12-06 | TUI Design System and Message Styles | [026-tui-design-system-and-message-styles.md](tasks/026-tui-design-system-and-message-styles.md) |
-| TODO | 2026-12-06 | Navigation and Prompt UX Improvements | [027-navigation-and-prompt-ux.md](tasks/027-navigation-and-prompt-ux.md) |
-| TODO | 2026-12-06 | Loading Animations and Progress Feedback | [028-loading-animations-and-progress-feedback.md](tasks/028-loading-animations-and-progress-feedback.md) |
-| TODO | 2026-12-06 | Polish Output Surfaces and Media Action Flow | [029-polish-output-surfaces-and-media-flow.md](tasks/029-polish-output-surfaces-and-media-flow.md) |
-| TODO | 2026-12-06 | Fix v0.8.3 release workflow failure (linux webview build) | [030-fix-v0-8-3-release-workflow-linux-webview.md](tasks/030-fix-v0-8-3-release-workflow-linux-webview.md) |
+| DONE | 2026-12-06 | TUI Design System and Message Styles | [026-tui-design-system-and-message-styles.md](tasks/026-tui-design-system-and-message-styles.md) |
+| DONE | 2026-12-06 | Navigation and Prompt UX Improvements | [027-navigation-and-prompt-ux.md](tasks/027-navigation-and-prompt-ux.md) |
+| DONE | 2026-12-06 | Loading Animations and Progress Feedback | [028-loading-animations-and-progress-feedback.md](tasks/028-loading-animations-and-progress-feedback.md) |
+| DONE | 2026-12-06 | Polish Output Surfaces and Media Action Flow | [029-polish-output-surfaces-and-media-flow.md](tasks/029-polish-output-surfaces-and-media-flow.md) |
+| DONE | 2026-12-06 | Fix v0.8.3 release workflow failure (linux webview build) | [030-fix-v0-8-3-release-workflow-linux-webview.md](tasks/030-fix-v0-8-3-release-workflow-linux-webview.md) |
 | IN_PROGRESS | 2026-12-07 | Built-in explore / global search (epic) | [031-add-builtin-extension.md](tasks/031-add-builtin-extension.md) |
 | DONE | 2026-12-07 | Core search-provider contract and result types | [032-core-search-provider-contract.md](tasks/032-core-search-provider-contract.md) |
 | DONE | 2026-12-07 | Core explore fan-out and merge engine | [033-core-explore-fanout-engine.md](tasks/033-core-explore-fanout-engine.md) |

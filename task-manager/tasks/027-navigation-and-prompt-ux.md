@@ -1,5 +1,5 @@
 # Task: Navigation and Prompt UX Improvements
-- **Status:** TODO
+- **Status:** DONE
 - **Created:** 2026-12-06
 
 ## Objective
@@ -25,3 +25,11 @@ Make interactive flows feel polished and navigable by adding consistent prompt s
 - "Back" should be explicit and only shown when there is a previous step (avoid confusing top-level menus).
 - Do not make extensions responsible for navigation; core should own it.
 - Preserve non-interactive flows (`--print-url`, direct media links, extension commands with args).
+
+## Verification (2026-12-08)
+- Replaced manual download-method prompt in `eiga_cli/media.py` with styled InquirerPy select (non-interactive fallback preserved).
+- Added optional `allow_back` navigation support to `api/prompts.choose_link` (default False; API-compatible for extensions).
+- Implemented go-previous navigation in `api/resolve.py` (`resolve_chain`) with explicit Back option and history restore.
+- Ctrl+C/EOF continue to map to `SelectionCancelled`.
+- Added tests: `tests/test_resolve_nav.py`; existing prompt tests pass.
+- Verified: `./.venv/bin/python -m unittest discover -s tests` (189 OK), `./.venv/bin/python scripts/verify.py --skip-bundle`.

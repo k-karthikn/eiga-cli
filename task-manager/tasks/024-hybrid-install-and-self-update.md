@@ -1,5 +1,5 @@
 # Task: Hybrid Install and Self-Update
-- **Status:** TODO
+- **Status:** DONE
 - **Created:** 2026-12-06
 
 ## Objective
@@ -90,3 +90,8 @@ unsupported platforms, contributors). Default updates track stable release tags
 - Updated release/CI smoke to include `--version` and installer dry-run checks.
 - Added `tests/test_selfmanage.py` (20 tests). Full suite passes (`103 tests, OK`), `bump_version.py --check` passes, compileall passes.
 - Not verified here: real Windows exe replacement, real macOS/Termux install, GitHub Actions run, live GitHub release download/update.
+
+## Verification (2026-12-08)
+- Verified implemented on `main` (merged via #6 / commit `2d26125`, plus follow-ups `8b07128`, `169f53a`, `f6e5c86`).
+- Present: `eiga_cli/self_cmd.py`, `eiga_cli/selfmanage/*`, managed `install.sh`/`install.ps1`/`uninstall.*`, `docs/installation.md`, README/migration updates, PKGBUILD package-manager note, CI/release smoke includes `--version`, and `tests/test_selfmanage.py`.
+- Task checklist was left unchecked, but the feature shipped; marked DONE to sync task status.

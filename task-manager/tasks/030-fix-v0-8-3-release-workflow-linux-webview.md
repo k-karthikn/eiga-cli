@@ -1,6 +1,6 @@
 # Task: Fix v0.8.3 release workflow failure (linux webview build)
 
-- **Status:** TODO
+- **Status:** DONE
 - **Created:** 2026-12-06
 - **Priority:** P0 (release blocked)
 
@@ -134,3 +134,8 @@ This is a real compatibility constraint, not a missing-package name typo.
 - Failing run: https://github.com/HaimiyaKurotsuki/eiga-cli/actions/runs/47633351116
 - Key error: `Dependency 'girepository-2.0' is required but not found` while building PyGObject 3.58.1 on EL8/manylinux_2_28.
 - The original user-visible symptom: installed x86_64 binary opened browser fallback; source run opened native webview. Root packaging issue was missing webview payload; release pipeline still not producing a valid fixed release.
+
+## Verification (2026-12-08)
+- The original v0.8.3 linux x86_64 webview build failure was superseded/fixed by later release-workflow changes (`48a0e04`, `6760e4c`, `03caf99`) and subsequent successful releases.
+- Current workflow builds linux-x86_64 on Ubuntu 22.04 with WebKit GIR packages and pins `PyGObject==3.50.1` for girepository-1.0 compatibility.
+- Tags/releases after v0.8.3 exist (`v0.8.4`..`v0.8.7`), so this specific blocker is no longer open; marked DONE as superseded.

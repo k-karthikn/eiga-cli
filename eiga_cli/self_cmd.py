@@ -18,7 +18,7 @@ from .selfmanage import (
     read_metadata,
 )
 from .selfmanage.managers import detect_package_manager
-from .ui import console, error, info, warn
+from .ui import console, error, header, info, print_kv, success, warn
 from .version import __version__
 
 
@@ -78,23 +78,23 @@ def _print_info(as_json: bool) -> int:
     if as_json:
         print(json.dumps(data, indent=2, sort_keys=True))
         return 0
-    info(f"eiga-cli {data['version']}")
-    console.print(f"channel:     {data['channel']}")
+    header(f"eiga-cli {data['version']}")
+    print_kv("channel", data["channel"])
     install = data.get("install") or {}
     if install:
         for key in ("version", "tag", "ref", "commit", "source_url", "app_path", "exe_path", "installed_at"):
             value = install.get(key)
             if value:
-                console.print(f"{key + ':':12} {value}")
+                print_kv(key, value)
     pm = data.get("package_manager")
     if pm:
-        console.print(f"manager:     {pm['name']}")
-        console.print(f"upgrade:     {pm['upgrade_command']}")
+        print_kv("manager", pm["name"])
+        print_kv("upgrade", pm["upgrade_command"])
     paths = data["paths"]
-    console.print(f"config:      {paths['config_dir']}")
-    console.print(f"cache:       {paths['cache_dir']}")
-    console.print(f"extensions:  {paths['extensions_dir']}")
-    console.print(f"metadata:    {paths['metadata']}")
+    print_kv("config", paths["config_dir"])
+    print_kv("cache", paths["cache_dir"])
+    print_kv("extensions", paths["extensions_dir"])
+    print_kv("metadata", paths["metadata"])
     return 0
 
 

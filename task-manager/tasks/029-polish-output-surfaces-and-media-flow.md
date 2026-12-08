@@ -1,5 +1,5 @@
 # Task: Polish Output Surfaces and Media Action Flow
-- **Status:** TODO
+- **Status:** DONE
 - **Created:** 2026-12-06
 
 ## Objective
@@ -25,3 +25,11 @@ Polish the remaining user-facing surfaces (extensions list/info, self commands, 
 - Preserve script-friendly behavior: `--print-url` prints URL; `--json` stays JSON-only.
 - Avoid heavy ASCII art/banner noise; polish should come from spacing, color semantics, and clarity.
 - Keep core source-neutral; no provider-specific branding in core UI.
+
+## Verification (2026-12-08)
+- Polished extension list surfaces (`--list-extensions` and `extensions list`) with Rich table/status styling; kept `extensions list --json` as JSON-only.
+- Styled `extensions` subcommand human messages (install/update/remove/dir config actions) while preserving key machine outputs (`dir` path, JSON).
+- Styled `self info` human output; JSON modes remain raw JSON.
+- Improved final media action summary in `app.py` (resolved kind/title, final URL, next action) and kept `--print-url` URL-only.
+- Standardized cancel/error messaging via shared UI helpers.
+- Verified: `./.venv/bin/python -m unittest discover -s tests` (189 OK), `./.venv/bin/python scripts/verify.py --skip-bundle`.

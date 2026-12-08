@@ -1,6 +1,7 @@
 """Shared terminal UI helpers for consistent, semantic output.
 
-Keep this module lightweight and dependency-light (Rich only). Avoid provider/site branding.
+Keep this module lightweight and dependency-light (Rich/InquirerPy already used by CLI).
+Avoid provider/site branding.
 """
 
 from __future__ import annotations
@@ -21,10 +22,26 @@ UI_THEME = Theme(
         "muted": "dim",
         "header": "bold",
         "label": "bold cyan",
+        "status.ok": "green",
+        "status.bad": "red",
+        "status.warn": "yellow",
     }
 )
 
 console = Console(theme=UI_THEME)
+
+# InquirerPy style (optional; imported lazily by prompts).
+PROMPT_STYLE = {
+    "questionmark": "#00bcd4 bold",
+    "question": "bold",
+    "answer": "#4caf50",
+    "pointer": "#00bcd4 bold",
+    "highlighted": "#00bcd4 bold",
+    "selected": "#4caf50",
+    "separator": "#6c6c6c",
+    "instruction": "#858585",
+    "input": "",
+}
 
 
 def info(message: Any, *, markup: bool = True, **kwargs: Any) -> None:
@@ -53,22 +70,51 @@ def header(message: Any, *, markup: bool = True, **kwargs: Any) -> None:
 
 def print_kv(key: str, value: Any, *, key_style: str = "muted", value_style: str = "") -> None:
     """Print a simple key: value line with consistent styling."""
-    if value_style:
-        console.print(f"{key}: ", style=key_style, end="")
-        console.print(str(value), style=value_style)
-    else:
-        console.print(f"{key}: {value}", style=key_style if key_style == "muted" else "")
+    console.print(f"{key}: ", style=key_style, end="")
+    console.print(str(value), style=value_style, markup=False)
+
+
+def status_style(status_name: str) -> str:
+    normalized = (status_name or "").lower()
+    if normalized == "ok":
+        return "status.ok"
+    if normalized in {"broken", "incompatible", "error"}:
+        return "status.bad"
+    if normalized in {"needs update", "needs_update", "warning"}:
+        return "status.warn"
+    return "muted"
+
+
+def format_status(status_name: str) -> str:
+    """Human label for extension/install status values."""
+    normalized = (status_name or "").strip().lower().replace("_", " ")
+    labels = {
+        "ok": "ok",
+        "broken": "broken",
+        "incompatible": "incompatible",
+        "needs update": "needs update",
+    }
+    return labels.get(normalized, normalized or "unknown")
 
 
 @contextmanager
-def status(message: str, *, spinner: str = "dots") -> Iterator[None]:
-    """Show a spinner/status for a sync block. Stops before prompts are shown by caller control."""
-    with console.status(message, spinner=spinner):
+def status(message: str, *, spinner: str = "dots", enabled: bool | None = None) -> Iterator[None]:
+    """Show a spinner/status for a sync block.
+
+    Disabled automatically on non-interactive terminals to keep piped/CI output clean.
+    Stops before prompts by caller control.
+    """
+    show = console.is_terminal if enabled is None else enabled
+    if not show:
+        yield
+        return
+    with console.status(f"[action]{message}[/action]", spinner=spinner):
         yield
 
 
 __all__ = [
     "UI_THEME",
+    "PROMPT_STYLE",
     "console",
     "info",
     "success",
@@ -77,5 +123,7 @@ __all__ = [
     "detail",
     "header",
     "print_kv",
+    "status_style",
+    "format_status",
     "status",
 ]

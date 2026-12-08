@@ -26,32 +26,42 @@ from .extensions.registry import ExtensionRegistry
 from .logger import Logger
 from .media import Media
 from .player import player_main
-from .ui import console, detail, error, info, status, warn
+from .ui import console, detail, error, info, status, status_style, success, warn
 from .utils import safe_header_items
 
 
 def _print_extensions(result) -> None:
+    from rich.table import Table
+    from .ui import format_status
+
     roots = result.roots or ([result.root] if result.root else [])
     if len(roots) == 1:
         info(f"Extension directory: {roots[0]}")
     elif roots:
         info("Extension directories:")
         for r in roots:
-            info(f"  - {r}")
+            detail(f"  - {r}")
     else:
         info("Extension directory: (none)")
     if not result.extensions:
         warn("No extensions found.")
         info("Set extensions_dir in config, or pass --extensions-dir PATH.")
         return
-    console.print("")
-    console.print("ID        STATUS    COMMANDS              NAME")
+    table = Table(show_header=True, header_style="header")
+    table.add_column("ID", style="label")
+    table.add_column("Status")
+    table.add_column("Commands")
+    table.add_column("Name")
     for ext in result.extensions:
         commands = ", ".join(spec.name for spec in result.registry.by_extension.get(ext.manifest.id, [])) or "—"
-        status = ext.status
+        label = format_status(ext.status)
+        st_style = status_style(ext.status)
+        status_text = f"[{st_style}]{label}[/{st_style}]"
         if ext.error:
-            status = f"{status}: {ext.error}"
-        console.print(f"{ext.manifest.id:<9} {status:<9} {commands:<21} {ext.manifest.name}")
+            status_text += f"\n[muted]{ext.error}[/muted]"
+        table.add_row(ext.manifest.id, status_text, commands, ext.manifest.name)
+    console.print("")
+    console.print(table)
 
 
 def _print_version() -> None:
@@ -200,7 +210,7 @@ def _finalize_media(config: Config, result: MediaRequest, client: httpx.AsyncCli
     except Exception:
         pass
     console.print(f"Final URL: {media.url}", markup=False, soft_wrap=True)
-    action = "download" if download else ("play/stream" if result.kind != "stream" else "stream")
+    action = "Download" if download else ("Open stream in player" if result.kind == "stream" else "Play in player")
     info(f"Next action: {action}")
     return 0 if media.process(download) else 1
 
@@ -250,11 +260,11 @@ def _format_coverage(outcomes, merge_stats=None) -> str:
     for source, count, state in coverage(outcomes):
         shown = merge_stats.shown_label(source, count) if merge_stats is not None else str(count)
         if state == "ok":
-            parts.append(f"[green]✓ {source} {shown}[/green]")
+            parts.append(f"[{status_style('ok')}]✓ {source} {shown}[/{status_style('ok')}]")
         elif state == "timeout":
-            parts.append(f"[yellow]✗ {source} (timeout)[/yellow]")
+            parts.append(f"[{status_style('warning')}]✗ {source} (timeout)[/{status_style('warning')}]")
         else:
-            parts.append(f"[red]✗ {source} (error)[/red]")
+            parts.append(f"[{status_style('error')}]✗ {source} (error)[/{status_style('error')}]")
     return "  ".join(parts)
 
 
@@ -481,7 +491,7 @@ def main(argv: list[str] | None = None) -> int:
         if getattr(cmd_args, "download", False):
             download = True
         if globals_.play and globals_.download:
-            console.print("[red]--play and --download cannot be used together.[/red]")
+            error("--play and --download cannot be used together.")
             return 2
 
         print_url = globals_.print_url or getattr(cmd_args, "print_url", False)

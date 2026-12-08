@@ -8,7 +8,7 @@ from pathlib import Path
 
 from eiga_player.cli import main as player_main
 from eiga_player.webview_player import webview_available as player_webview_available
-from .ui import console, error, warn
+from .ui import console, detail, error, status, warn
 from .utils import safe_header_items
 from .version import EMBEDDED_PLAYER_VERSION
 
