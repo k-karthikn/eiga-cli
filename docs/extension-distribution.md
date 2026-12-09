@@ -109,17 +109,23 @@ extensions rather than crashing the CLI.
 
 ## Security scope
 
-The MVP intentionally does not include:
+Extensions are Python code and run in-process when loaded, so installing one is
+an explicit trust decision. The installer provides:
 
-- a marketplace/registry, ratings or discovery,
-- signing/verification of extension archives,
-- sandboxing of extension Python code,
-- an auto-update daemon.
+- a trust prompt; non-interactive installs/updates require `--yes` or
+  `EIGA_TRUST_EXTENSIONS=1`,
+- the resolved git commit recorded for git sources (pin reproducibly with
+  `extensions install --ref <commit>`),
+- a SHA-256 tree checksum recorded at install time; `eiga-cli extensions verify`
+  (and `extensions list`) flags installed trees that no longer match.
 
-Installing an extension is an explicit trust decision, exactly like pointing
-`extensions_dir` at a checkout: extensions are Python code and run in-process
-when loaded. The installer only protects against malformed manifests, accidental
-overwrites and partial copies.
+Still out of scope: archive signing, a marketplace/registry or allowlist,
+sandboxed execution, and an auto-update daemon. A checksum detects local
+tampering or drift; it is not proof of authorship. Only install sources you
+trust.
+
+The checksum covers copied extension files and ignores caches such as `.git`
+and `__pycache__`.
 
 ## Troubleshooting
 

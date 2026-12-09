@@ -78,7 +78,7 @@ def status_style(status_name: str) -> str:
     normalized = (status_name or "").lower()
     if normalized == "ok":
         return "status.ok"
-    if normalized in {"broken", "incompatible", "error"}:
+    if normalized in {"broken", "incompatible", "error", "modified", "invalid", "missing"}:
         return "status.bad"
     if normalized in {"needs update", "needs_update", "warning"}:
         return "status.warn"

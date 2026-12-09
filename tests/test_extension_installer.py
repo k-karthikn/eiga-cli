@@ -246,5 +246,47 @@ class ExtensionCliTests(unittest.TestCase):
             self.assertIn("not found", output.getvalue())
 
 
+class ExtensionChecksumTests(unittest.TestCase):
+    def test_install_records_checksum_and_detects_tampering(self):
+        with tempfile.TemporaryDirectory() as d:
+            base = Path(d)
+            source = write_demo_extension(base / "source")
+            target = base / "installed"
+            record = install(str(source), target)[0]
+            self.assertTrue(record.checksum)
+            self.assertEqual("ok", list_extensions(target)[0].status)
+
+            module_file = next((target / "demo").rglob("__init__.py"))
+            module_file.write_text(
+                module_file.read_text(encoding="utf-8") + "\n# tampered\n",
+                encoding="utf-8",
+            )
+            self.assertEqual("modified", list_extensions(target)[0].status)
+
+            update(target, "demo")
+            self.assertEqual("ok", list_extensions(target)[0].status)
+
+    def test_cli_verify_reports_tampering_with_nonzero_exit(self):
+        with tempfile.TemporaryDirectory() as d:
+            base = Path(d)
+            source = write_demo_extension(base / "source")
+            target = base / "installed"
+            install(str(source), target)
+
+            output = io.StringIO()
+            with redirect_stdout(output):
+                code = main(["extensions", "verify", "--extensions-dir", str(target)])
+            self.assertEqual(0, code)
+            self.assertIn("checksum matches", output.getvalue())
+
+            module_file = next((target / "demo").rglob("__init__.py"))
+            module_file.write_text("tampered", encoding="utf-8")
+            output = io.StringIO()
+            with redirect_stdout(output):
+                code = main(["extensions", "verify", "--extensions-dir", str(target)])
+            self.assertEqual(1, code)
+            self.assertIn("modified", output.getvalue())
+
+
 if __name__ == "__main__":
     unittest.main()

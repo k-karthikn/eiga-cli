@@ -12,6 +12,7 @@ directory copied in by hand still shows up in ``list`` and ``--list-extensions``
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import sys
@@ -51,6 +52,8 @@ class ExtensionRecord:
     source: str = ""
     source_type: str = ""
     ref: str = ""
+    commit: str = ""
+    checksum: str = ""
     installed_at: str = ""
     status: str = "ok"
     error: str = ""
@@ -63,6 +66,47 @@ class ExtensionRecord:
 
 def _now() -> str:
     return datetime.now(timezone.utc).replace(microsecond=0).isoformat()
+
+
+def _tree_sha256(directory: Path) -> str:
+    """Deterministic SHA-256 over relative file paths and contents.
+
+    Used to detect post-install tampering with an extension's files. The digest
+    is not a signature: it proves the tree matches what was recorded at install
+    time, not who authored it.
+    """
+    hasher = hashlib.sha256()
+    for root, dirs, files in os.walk(directory, followlinks=False):
+        dirs[:] = sorted(d for d in dirs if d not in {".git", "__pycache__"})
+        root_path = Path(root)
+        for name in sorted(files):
+            path = root_path / name
+            if path.is_symlink() or not path.is_file():
+                continue
+            rel = path.relative_to(directory).as_posix().encode("utf-8")
+            hasher.update(rel)
+            hasher.update(b"\0")
+            with path.open("rb") as handle:
+                for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+                    hasher.update(chunk)
+            hasher.update(b"\0")
+    return hasher.hexdigest()
+
+
+def _git_commit(source_dir: Path) -> str:
+    """Resolve the checked-out commit for a git source, or '' if unknown."""
+    if not (source_dir / ".git").exists():
+        return ""
+    try:
+        completed = subprocess.run(
+            ["git", "-C", str(source_dir), "rev-parse", "HEAD"],
+            capture_output=True, text=True, check=False,
+        )
+    except OSError:
+        return ""
+    if completed.returncode != 0:
+        return ""
+    return completed.stdout.strip()
 
 
 def _state_path(root: Path) -> Path:
@@ -305,6 +349,7 @@ def _install_manifests(
     source: str,
     source_type: str,
     ref: str,
+    commit: str = "",
     force: bool,
     state: dict[str, dict[str, Any]],
 ) -> list[ExtensionRecord]:
@@ -324,12 +369,15 @@ def _install_manifests(
         previous = _previous_version(destination) if destination.exists() else ""
         assert manifest.path is not None
         _copy_extension(manifest.path, destination)
+        checksum = _tree_sha256(destination)
         state[manifest.id] = {
             "version": manifest.version,
             "api": manifest.api,
             "source": source,
             "source_type": source_type,
             "ref": ref,
+            "commit": commit,
+            "tree_sha256": checksum,
             "installed_at": _now(),
         }
         _write_state(root, state)
@@ -341,6 +389,8 @@ def _install_manifests(
             source=source,
             source_type=source_type,
             ref=ref,
+            commit=commit,
+            checksum=checksum,
             installed_at=state[manifest.id]["installed_at"],
             status="updated" if previous else "installed",
             error=f"replaced {previous}" if previous and previous != manifest.version else "",
@@ -373,10 +423,11 @@ def install(
                 + "\n  ".join(errors)
             )
         state = _read_state(root)
+        commit = _git_commit(source_dir) if source_type == "git" else ""
         return _install_manifests(
             root, manifests,
             source=recorded_source, source_type=source_type, ref=ref or "",
-            force=force, state=state,
+            commit=commit, force=force, state=state,
         )
     finally:
         if temporary:
@@ -398,6 +449,16 @@ def _scan_definitions(
     return manifests, invalid
 
 
+def _tamper_error(info: dict[str, Any], directory: Path) -> str:
+    """Return a message when installed files no longer match their checksum."""
+    recorded = str(info.get("tree_sha256", ""))
+    if not recorded or not directory.is_dir():
+        return ""
+    if _tree_sha256(directory) != recorded:
+        return "installed files differ from the checksum recorded at install time"
+    return ""
+
+
 def list_extensions(extensions_dir: Path | str) -> list[ExtensionRecord]:
     """Return installed/discovered extensions without importing their code."""
     root = Path(extensions_dir).expanduser()
@@ -409,16 +470,23 @@ def list_extensions(extensions_dir: Path | str) -> list[ExtensionRecord]:
         info = state.get(identifier, {})
         manifest = manifests.get(identifier)
         if manifest is not None:
+            path = manifest.path or root / identifier
             status = "ok" if api_compatible(manifest.api, API_VERSION) else "api-mismatch"
             error = "" if status == "ok" else (
                 f"requires API {manifest.api} (core provides {API_VERSION})"
             )
+            if status == "ok":
+                tampered = _tamper_error(info, path)
+                if tampered:
+                    status, error = "modified", tampered
             records.append(ExtensionRecord(
                 id=manifest.id, version=manifest.version, api=manifest.api,
-                path=manifest.path or root / identifier,
+                path=path,
                 source=str(info.get("source", "")),
                 source_type=str(info.get("source_type", "manual")),
                 ref=str(info.get("ref", "")),
+                commit=str(info.get("commit", "")),
+                checksum=str(info.get("tree_sha256", "")),
                 installed_at=str(info.get("installed_at", "")),
                 status=status, error=error,
             ))
@@ -431,6 +499,8 @@ def list_extensions(extensions_dir: Path | str) -> list[ExtensionRecord]:
                 source=str(info.get("source", "")),
                 source_type=str(info.get("source_type", "manual")),
                 ref=str(info.get("ref", "")),
+                commit=str(info.get("commit", "")),
+                checksum=str(info.get("tree_sha256", "")),
                 installed_at=str(info.get("installed_at", "")),
                 status="invalid", error=error,
             ))
@@ -442,6 +512,8 @@ def list_extensions(extensions_dir: Path | str) -> list[ExtensionRecord]:
             source=str(info.get("source", "")),
             source_type=str(info.get("source_type", "")),
             ref=str(info.get("ref", "")),
+            commit=str(info.get("commit", "")),
+            checksum=str(info.get("tree_sha256", "")),
             installed_at=str(info.get("installed_at", "")),
             status="missing", error="installed record exists but the directory is gone",
         ))
@@ -506,10 +578,11 @@ def update(
         )
         try:
             selected = [_find_manifest(source_dir, identifier) for identifier in group_ids]
+            commit = _git_commit(source_dir) if resolved_type == "git" else ""
             records.extend(_install_manifests(
                 root, selected,
                 source=recorded_source, source_type=resolved_type, ref=ref,
-                force=True, state=state,
+                commit=commit, force=True, state=state,
             ))
         finally:
             if temporary:
@@ -618,6 +691,11 @@ def cli_main(argv: list[str], extensions_dir: Path | str, config_path: Path | st
     list_parser = sub.add_parser("list", help="List installed extensions")
     list_parser.add_argument("--json", action="store_true", help="Print machine-readable JSON")
 
+    verify_parser = sub.add_parser(
+        "verify", help="Check installed files against the checksum recorded at install time"
+    )
+    verify_parser.add_argument("--json", action="store_true", help="Print machine-readable JSON")
+
     install_parser = sub.add_parser("install", help="Install from a directory or git URL")
     install_parser.add_argument("source", metavar="SOURCE", help="Local directory or git URL")
     install_parser.add_argument("--id", dest="ids", action="append", metavar="ID",
@@ -681,6 +759,29 @@ def cli_main(argv: list[str], extensions_dir: Path | str, config_path: Path | st
                     f"{record.id:<20} {record.version:<10} "
                     f"[{style}]{label:<14}[/{style}] {_source_label(record)}"
                 )
+            return 0
+
+        if args.action == "verify":
+            records = list_extensions(root)
+            if not records:
+                warn("No extensions installed.")
+                return 0
+            if args.json:
+                print(json.dumps([record.to_dict() for record in records], indent=2))
+            problems = []
+            for record in records:
+                if record.status not in {"ok", "api-mismatch"}:
+                    problems.append(record)
+                    warn(f"{record.id}: {format_status(record.status)}"
+                         + (f" — {record.error}" if record.error else ""))
+                elif record.checksum:
+                    info(f"{record.id}: checksum matches ({record.checksum[:12]}…)")
+                else:
+                    info(f"{record.id}: no recorded checksum (installed manually or pre-upgrade)")
+            if problems:
+                error(f"{len(problems)} extension(s) need attention.")
+                return 1
+            success("All recorded extension checksums match.")
             return 0
 
         if args.action == "install":
