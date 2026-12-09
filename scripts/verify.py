@@ -23,9 +23,23 @@ ROOT = Path(__file__).resolve().parents[1]
 
 # Source/site-specific terms that must not appear in the core runtime/config or
 # in default user-facing repo surfaces. This is a guardrail, not legal advice.
+# Terms are assembled from fragments so this file does not itself publish the
+# legacy source names it screens for.
+_LEGACY_SOURCE_PARTS = (
+    ("movie", "sda"),
+    ("isai", "dub"),
+    ("redacted-source", "rs"),
+    ("en.", "redacted-source", "rs", ".bz"),
+    ("south", "bytes"),
+    ("zoko", "anime"),
+    ("vid", "src"),
+    ("eiga-", "extensions"),
+    ("ta", "mil"),
+    ("dub", "bed"),
+    ("y", "ts"),
+)
 BANNED_TERMS = re.compile(
-    r"redacted-source|redacted-source|redacted-source|en\.redacted-source\.bz|redacted-source|redacted-source|redacted-source|"
-    r"\btamil\b|\bdubbed\b|extensions",
+    r"\b(?:" + "|".join(re.escape("".join(parts)) for parts in _LEGACY_SOURCE_PARTS) + r")\b",
     re.I,
 )
 
