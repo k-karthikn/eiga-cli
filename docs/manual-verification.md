@@ -102,6 +102,7 @@ Run with VLC and/or mpv installed. Use a local or authorized test URL.
 - [ ] `eiga-cli --help` shows global flags and extension commands (no old provider flags).
 - [ ] `eiga-cli --list-extensions` works on a clean setup.
 - [ ] `eiga-cli --extension-info <id>` shows manifest and commands.
+- [ ] Source-channel `self update` completes and then `--play` still reaches the embedded player (the update re-syncs the `player` extra).
 - [ ] A missing/invalid extensions dir shows clear guidance (no crash/traceback).
 - [ ] An invalid manifest or API mismatch is reported clearly.
 - [ ] `eiga-cli extensions install <path-or-git-url>` into a temp dir works and the installed extension is discoverable.

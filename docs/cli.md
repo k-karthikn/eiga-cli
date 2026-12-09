@@ -12,7 +12,7 @@ Source of truth: `eiga_cli/cli.py`, `eiga_cli/app.py`, extension `register()`/`c
 |---|---|
 | `--help` | Show global help and discovered extension commands |
 | `--player-version` | Print embedded `eiga-player` version and exit |
-| `-p`, `--play` | Resolve then play/stream via embedded player |
+| `-p`, `--play` | Resolve then play/stream via embedded player (requires optional player runtime) |
 | `-d`, `--download` | Resolve then download (default) |
 | `--print-url` | Resolve and print the final URL, then exit (no download/play) |
 | `--extensions-dir PATH` | Override extension directory for this run |
@@ -85,6 +85,12 @@ Examples (depends on installed extensions):
 - extension-specific flags such as `--latest` (only if that extension defines them)
 
 Command-specific flags are owned by the extension parser.
+
+## Playback note
+
+`--play` uses the embedded player Python runtime (`eiga_player`, installed via the optional `eiga-cli[player]` extra).
+If you see `No module named 'eiga_player'`, install/sync the player extra or use `--print-url` / `--download`.
+See [installation.md](installation.md#--play-says-embedded-player-runtime-is-not-installed--no-module-named-eiga_player).
 
 ## Exit behavior
 

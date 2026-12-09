@@ -418,14 +418,15 @@ def _source_update(
     # Re-sync dependencies.
     uv = shutil.which("uv")
     if uv:
-        cmd = [uv, "sync", "--no-dev", "--project", str(app_dir)]
+        cmd = [uv, "sync", "--no-dev", "--project", str(app_dir), "--extra", "player"]
         if is_termux():
+            # Optional torrent engine may be unavailable on Termux wheels.
             cmd += ["--no-install-package", "libtorrent"]
         _run(cmd)
     else:
         venv_python = app_dir / ".venv" / ("Scripts/python.exe" if paths.is_windows else "bin/python")
         if venv_python.exists():
-            _run([str(venv_python), "-m", "pip", "install", "-e", str(app_dir)])
+            _run([str(venv_python), "-m", "pip", "install", "-e", f"{app_dir}[player]"])
 
     # Refresh launcher shim.
     if not paths.is_windows:

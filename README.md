@@ -107,6 +107,19 @@ install hint.
 
 The binary also accepts internal player shim flags (`--_yt-dlp`, `--_play`) used by the embedded player/runtime.
 
+### If `--play` says the embedded player is not installed
+
+This means the Python player runtime (`eiga_player`) is missing from the environment that is running `eiga-cli` (common after updating a source install, or when using a base-only env).
+
+- **Source checkout (uv):** `uv sync --extra player` (add `--extra player-webview` on Linux desktop for native window)
+- **Managed source install (`self update` / install.sh source):** re-sync the app env:
+  - Linux/macOS: `uv sync --no-dev --extra player --project ~/.local/share/eiga-cli/app`
+  - Termux: `uv sync --no-dev --extra player --no-install-package libtorrent --project ~/.local/share/eiga-cli/app`
+- **pip/venv install:** `pip install "eiga-cli[player]"`
+- **Workaround:** use `--print-url` or `--download` instead of `--play`
+
+Note: the `eiga-player` binary name is different from the Python module `eiga_player` used by `--play`.
+
 ## Configuration
 
 Config is core-only (v2). Runtime settings:

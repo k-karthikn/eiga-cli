@@ -7,7 +7,7 @@ This document covers the supported install channels, paths, updates, and uninsta
 | Channel | What it does | Self-update | Use when |
 |---|---|---|---|
 | `binary` (default) | Downloads a PyInstaller release asset and verifies `SHA256SUMS` | Yes (`eiga-cli self update`) | Linux/Windows supported releases |
-| `source` | Managed git clone + `uv` virtualenv | Yes (`eiga-cli self update`) | Termux, macOS, unsupported arch, contributors |
+| `source` | Managed git clone + `uv` virtualenv (includes optional player runtime) | Yes (`eiga-cli self update`) | Termux, macOS, unsupported arch, contributors |
 | package manager | Installed by AUR/pipx/uv tool/system package | No (use the package manager) | You want OS/package-manager ownership |
 
 `eiga-cli self update` tracks **stable release tags** (`vX.Y.Z`) by default. It checks the latest applicable target first and keeps the install unchanged when it is already current. Pre-releases are opt-in (`--pre`). A specific git ref is an explicit source-channel opt-in (`--ref`), never the default.
@@ -139,6 +139,13 @@ eiga-cli self rollback
 eiga-cli self uninstall [--purge] [--yes]
 ```
 
+Notes:
+
+- Binary installs update the managed binary payload.
+- Managed source installs fetch/checkout the target ref and re-sync the app environment with the optional player runtime (`uv sync --no-dev --extra player --project <app>`; Termux also uses `--no-install-package libtorrent`).
+- If a source install was updated before this fix and `--play` fails with `No module named 'eiga_player'`, run the sync command above once (or rerun the installer) to restore the player extra.
+- If you use package-manager installs (AUR/pipx/uv tool/system package), update with that package manager instead of `self update`.
+
 Exit codes for `self check-update`: `0` up to date, `10` update available, `1` error.
 
 Behavior:
@@ -210,7 +217,12 @@ After that, `eiga-cli self info` will show install metadata and `eiga-cli self u
 - **`self update` says "already up to date" but you want to reinstall**: rerun with `--force` (or reinstall with the installer).
 - **Source update says "dirty tree"**: inspect local changes in the managed app dir, then rerun with `--force` only if you want to discard them.
 - **Stale update lock**: if no update is running, delete the reported `.update.lock` file.
-- **Python version errors (source channel)**: use Python 3.10–3.13.
+- **`--play` says "embedded player runtime is not installed" / `No module named 'eiga_player'`**:
+  - Managed source install: `uv sync --no-dev --extra player --project ~/.local/share/eiga-cli/app` (Termux: add `--no-install-package libtorrent`)
+  - uv checkout: `uv sync --extra player`
+  - pip/venv: `pip install "eiga-cli[player]"`
+  - Workaround: `--print-url` or `--download`
+- **Python version errors (source channel)**: use Python 3.10+ for base runtime; the optional embedded player/torrent stack may require a platform-supported Python/wheel combination.
 - **`uv`/`git` missing (source channel)**: install `uv` and `git`, then rerun.
 - **AUR / package-manager install**: do not use `self update`; use the package manager command shown by `eiga-cli self info`.
 

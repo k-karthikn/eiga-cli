@@ -1,6 +1,6 @@
 # Agent notes
 
-Python 3.10–3.13 source-neutral terminal CLI runtime (`main.py` → `eiga_cli.app`). Source-specific logic lives in external extensions loaded explicitly (for example via `--extensions-dir` or config `extensions_dir`).
+Python 3.10+ source-neutral terminal CLI runtime (`main.py` → `eiga_cli.app`); the optional embedded player/torrent stack may have narrower wheel support. Source-specific logic lives in external extensions loaded explicitly (for example via `--extensions-dir` or config `extensions_dir`).
 
 ## Layout
 - `eiga_cli/` — runtime/core package (`app.py`, `cli.py`, `config.py`, `media.py`, `player.py`, `extensions/`, `api/`).

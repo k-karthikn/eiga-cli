@@ -10,12 +10,12 @@ This guide outlines our development workflow and standards to help you get start
 
 ### Prerequisites
 
-- **Python**: Version `3.10` to `3.13` (the pinned player's `libtorrent` engine has no 3.14 wheel yet).
+- **Python**: Version `3.10+` for core development. The optional embedded player/torrent stack is pinned for compatibility and may require a platform-supported Python/wheel combination (see `pyproject.toml` optional `player` extra).
 - **Package Manager**: [uv](https://docs.astral.sh/uv/) (recommended) or standard Python `pip` and `venv`.
 - **Git**: Installed and configured.
 - **Optional Tools**:
-  - `vlc`: For streaming playback (`--play`).
   - `ffmpeg` / `yt-dlp`: For media downloads.
+  - Optional embedded player runtime: install the `player` extra (see setup below) for `--play`.
   - *Termux/Linux build requirements* (if compiling `lxml` from source): `clang`, `libxml2`, `libxslt`.
 
 ### Step-by-Step Setup
@@ -31,8 +31,13 @@ This guide outlines our development workflow and standards to help you get start
 
    - **Option A: Using `uv` (Recommended)**
      ```bash
-     # Install all dependencies and create virtual environment
+     # Core dev environment
      uv sync
+
+     # Optional: enable embedded `--play` support in this checkout
+     uv sync --extra player
+     # Linux desktop native window (optional)
+     uv sync --extra player --extra player-webview
      ```
 
    - **Option B: Using standard `venv` and `pip`**
@@ -41,6 +46,8 @@ This guide outlines our development workflow and standards to help you get start
      source .venv/bin/activate  # On Windows: .venv\Scripts\activate
      python -m pip install --upgrade pip
      python -m pip install -e .
+     # Optional: enable embedded `--play` support
+     python -m pip install -e ".[player]"
      ```
 
 3. **Verify local setup and run the CLI:**
@@ -112,6 +119,7 @@ Run unit tests using Python's built-in `unittest` runner:
 
 - **Using `uv`:**
   ```bash
+  # If you want player tests to run (instead of skip), sync with --extra player
   uv run python -m unittest discover -s tests -v
   ```
 
@@ -142,8 +150,7 @@ python scripts/bump_version.py --check
 
 All three source checks can be run at once with `python scripts/verify.py --skip-bundle`.
 
-CI runs the tests, compilation check and version check on Python 3.10 and 3.13
-for every pull request.
+CI runs tests, compilation checks, and version consistency checks on Python 3.10 and 3.13 for every pull request. The CI test environment installs the optional `player` extra so player-bridge tests run.
 
 ### 4. Writing Tests
 

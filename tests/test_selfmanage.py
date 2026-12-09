@@ -177,6 +177,65 @@ class ManagerDetectionTests(unittest.TestCase):
         self.assertEqual(info.name, "pacman")
 
 
+class SourceUpdateCommandTests(unittest.TestCase):
+    def test_source_update_uses_uv_sync_with_player_extra(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            app_dir = Path(tmp) / "app"
+            app_dir.mkdir()
+            (app_dir / ".git").mkdir()
+            paths = install_paths("linux", "x86_64", home=Path(tmp), env={})
+            metadata = InstallMetadata(channel="source", version="0.8.2", tag="v0.8.2", ref="v0.8.2", app_path=str(app_dir))
+            calls = []
+
+            def fake_run(cmd, **_kwargs):
+                calls.append(cmd)
+                if cmd[:4] == ["git", "-C", str(app_dir), "status"]:
+                    return ""
+                return ""
+
+            with mock.patch.object(updater, "_run", side_effect=fake_run),                     mock.patch.object(updater, "write_metadata"),                     mock.patch.object(updater.shutil, "which", return_value="/usr/bin/uv"),                     mock.patch.object(updater, "is_termux", return_value=False):
+                updater._source_update(
+                    paths, metadata,
+                    version=None, tag="v0.8.3", ref=None, pre=False, force=False,
+                    dry_run=False, client=None,
+                    target=("v0.8.3", "0.8.3", "v0.8.3"),
+                )
+
+        sync_cmds = [c for c in calls if c[:3] == ["/usr/bin/uv", "sync", "--no-dev"]]
+        self.assertTrue(sync_cmds, calls)
+        self.assertIn("--extra", sync_cmds[-1])
+        self.assertIn("player", sync_cmds[-1])
+
+    def test_source_update_pip_fallback_installs_player_extra(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            app_dir = Path(tmp) / "app"
+            venv_python = app_dir / ".venv" / "bin" / "python"
+            venv_python.parent.mkdir(parents=True)
+            venv_python.write_text("", encoding="utf-8")
+            (app_dir / ".git").mkdir()
+            paths = install_paths("linux", "x86_64", home=Path(tmp), env={})
+            metadata = InstallMetadata(channel="source", version="0.8.2", tag="v0.8.2", ref="v0.8.2", app_path=str(app_dir))
+            calls = []
+
+            def fake_run(cmd, **_kwargs):
+                calls.append(cmd)
+                if cmd[:4] == ["git", "-C", str(app_dir), "status"]:
+                    return ""
+                return ""
+
+            with mock.patch.object(updater, "_run", side_effect=fake_run),                     mock.patch.object(updater, "write_metadata"),                     mock.patch.object(updater.shutil, "which", return_value=None),                     mock.patch.object(updater, "is_termux", return_value=False):
+                updater._source_update(
+                    paths, metadata,
+                    version=None, tag="v0.8.3", ref=None, pre=False, force=False,
+                    dry_run=False, client=None,
+                    target=("v0.8.3", "0.8.3", "v0.8.3"),
+                )
+
+        pip_cmds = [c for c in calls if len(c) >= 5 and c[1:4] == ["-m", "pip", "install"]]
+        self.assertTrue(pip_cmds, calls)
+        self.assertTrue(any(str(c[-1]).endswith("[player]") for c in pip_cmds), pip_cmds)
+
+
 class PerformUpdateTests(unittest.TestCase):
     def setUp(self):
         self._tmp = tempfile.TemporaryDirectory()

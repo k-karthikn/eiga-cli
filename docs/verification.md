@@ -16,6 +16,9 @@ This runs:
 ## Direct commands
 
 ```bash
+# Optional: include embedded player runtime so player-bridge tests run
+# uv sync --extra player
+
 .venv/bin/python -m unittest discover -s tests -v
 .venv/bin/python -m compileall -q main.py eiga_cli scripts
 .venv/bin/python scripts/bump_version.py --check

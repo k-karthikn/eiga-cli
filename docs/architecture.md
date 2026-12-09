@@ -18,7 +18,7 @@
 - `eiga_cli/extensions/` — manifest validation, loader, registry, context.
 - `eiga_cli/api/` — public extension SDK (`types`, `fetch`, `crawl`, `resolve`, `prompts`, `cache`, `errors`).
 - `eiga_cli/media.py` — filename safety, download tool selection, player delegation.
-- `eiga_cli/player.py` — embedded `eiga-player` argv mapping and status handling.
+- `eiga_cli/player.py` — optional embedded `eiga-player` argv mapping and status handling (lazy import; clear error when player extra is not installed).
 
 ## Boundaries
 

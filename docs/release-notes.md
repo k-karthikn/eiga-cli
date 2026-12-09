@@ -1,5 +1,15 @@
 # Release notes
 
+## 0.10.2 (playback runtime patch)
+
+- Source-channel `self update` now re-syncs the app environment with the optional
+  player extra (`uv sync --no-dev --extra player`; pip fallback installs
+  `eiga-cli[player]`), fixing `--play` failing with `No module named 'eiga_player'`
+  after an update.
+- Documentation now explains the optional `[player]` extra, the difference between
+  the `eiga-player` binary and the `eiga_player` Python module, and how to repair a
+  source install that lost the player runtime.
+
 ## 0.10.0 (search quality v1.1)
 
 - Global search no longer drops provider results at 15 per source by default:
