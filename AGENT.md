@@ -14,6 +14,7 @@ Python 3.10+ source-neutral terminal CLI runtime (`main.py` → `eiga_cli.app`);
 - Extensions return `MediaRequest`; core owns play/download decisions and player handoff.
 - Prove site scraping changes in extension repos/lab first, then port to extension code.
 - Don’t overwrite unrelated uncommitted files (task-manager files may be user-owned).
+- Commit immediately after every change (even a single file), without waiting for the user to ask; use a short, descriptive commit message.
 - Update docs/tests when behavior changes.
 - Version bumps go through `scripts/bump_version.py --set`; `--check` must pass.
 
