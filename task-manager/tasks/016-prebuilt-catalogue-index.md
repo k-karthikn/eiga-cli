@@ -18,7 +18,7 @@ search; existing live scraping remains the fallback, and source-y is out of scop
   referer)`; shared `resolve_link()` walks release/quality/server pages and
   **prompts interactively** via `choose_link()` when there is more than one
   choice. `collect()` walks catalogue pages (max 80) and title-filters.
-- `source-aProvider` (`--regional`, `--latest`, `dubbed_movies()`) and
+- `source-aProvider` (`--regional`, `--latest`, `localized_movies()`) and
   `source-bProvider` (`--alternate-language`, localized catalogue) get every catalogue path
   from `Config.endpoint(name, first=..., year=...)`; defaults are in
   `src/config.py::DEFAULT_CONFIG`. No path may be hardcoded.
