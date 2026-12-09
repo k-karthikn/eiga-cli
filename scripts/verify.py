@@ -11,6 +11,7 @@ and smoke flags are added; pass --skip-bundle to leave those out.
 from __future__ import annotations
 
 import argparse
+import ast
 import platform
 import re
 import subprocess
@@ -43,6 +44,7 @@ REPO_SCAN_ROOTS = [
     Path("docs"),
     Path("scripts"),
     Path("tests"),
+    Path("task-manager"),
     Path("README.md"),
     Path("pyproject.toml"),
     Path("install.sh"),
@@ -51,6 +53,19 @@ REPO_SCAN_ROOTS = [
     Path("main.py"),
     Path(".github"),
 ]
+
+# Selector defaults in the core SDK must stay empty/neutral so that site-specific
+# scraping lives only in extensions. Keys are field names in
+# eiga_cli/api/source.py; values are the only accepted neutral defaults.
+NEUTRAL_SELECTOR_DEFAULTS = {
+    "downloads": "",
+    "entries": "",
+    "card": "",
+    "title": "",
+    "watch_title_pattern": "",
+    "link_text": "",
+    "link": "a[href]",
+}
 
 
 def detect_target() -> str:
@@ -109,21 +124,30 @@ def _scan_paths(paths: list[Path], pattern: re.Pattern[str], *, allow: set[Path]
 def _check_core_structure() -> list[str]:
     issues: list[str] = []
     source = (ROOT / "eiga_cli/api/source.py").read_text(encoding="utf-8")
-    # Core selector defaults must remain neutral/empty (extensions own site selectors).
-    for name in ("downloads", "entries", "card", "title", "watch_title_pattern", "link_text"):
-        # allow `link: str = "a[href]"` as neutral; catch non-empty site-like defaults
-        pass
-    banned_defaults = re.compile(
-        r'downloads\s*:\s*str\s*=\s*"[^"]*\.(?:dlink|coral)|'
-        r'entries\s*:\s*str\s*=\s*"[^"]*\.f\s+a\[href\]|'
-        r'card\s*:\s*str\s*=\s*"div\.latest"|'
-        r'link\s*:\s*str\s*=\s*"a\.green|'
-        r'link_text\s*:\s*str\s*=\s*"Download Now"|'
-        r'watch_title_pattern\s*:\s*str\s*=\s*"[^"]*watch\|play online'
-    )
-    for i, line in enumerate(source.splitlines(), 1):
-        if banned_defaults.search(line):
-            issues.append(f"eiga_cli/api/source.py:{i}:non-neutral default selector: {line.strip()}")
+    # Core selector defaults must remain neutral/empty (extensions own site
+    # selectors). Parse each annotated default and assert its literal value.
+    for name, expected in NEUTRAL_SELECTOR_DEFAULTS.items():
+        match = re.search(
+            rf"^[ \t]*{name}[ \t]*:[ \t]*str[ \t]*=[ \t]*(.+?)[ \t]*$",
+            source,
+            re.MULTILINE,
+        )
+        if match is None:
+            issues.append(f"eiga_cli/api/source.py: missing selector default for {name!r}")
+            continue
+        raw = match.group(1)
+        try:
+            value = ast.literal_eval(raw)
+        except (SyntaxError, ValueError):
+            issues.append(
+                f"eiga_cli/api/source.py: cannot parse default for {name!r}: {raw.strip()}"
+            )
+            continue
+        if value != expected:
+            issues.append(
+                f"eiga_cli/api/source.py: non-neutral default for {name!r}: "
+                f"{value!r} (expected {expected!r})"
+            )
 
     config = (ROOT / "config/config.json").read_text(encoding="utf-8")
     if "extensions" in config.lower():
