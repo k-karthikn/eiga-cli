@@ -59,8 +59,50 @@ EXTRACTORS = {
     "eiga_cli/version.py": r'^__version__\s*=\s*"([^"]+)"',
     "eiga_cli/config.py": r"eiga-cli/(\d+\.\d+\.\d+)",
     "PKGBUILD": r"^pkgver=(\S+)",
+    ".SRCINFO": r"^\s*pkgver\s*=\s*(\S+)",
     "uv.lock": r'^name = "eiga-cli"\nversion = "([^"]+)"',
 }
+
+SRCINFO_SUMS = ("sha256sums", "sha256sums_x86_64", "sha256sums_aarch64")
+
+
+def _sync_srcinfo_version(version: str, root: Path = ROOT) -> None:
+    """Rewrite the pkgver and version-bearing source URLs in .SRCINFO."""
+    path = root / ".SRCINFO"
+    text = path.read_text(encoding="utf-8")
+    match = re.search(r"^\s*pkgver\s*=\s*(\S+)", text, re.MULTILINE)
+    if match is None:
+        raise SystemExit("Could not read pkgver from .SRCINFO")
+    old = match.group(1)
+    if old == version:
+        return
+    # Version strings only appear in pkgver and source URLs; never in hashes.
+    updated = text.replace(old, version)
+    if updated == text:
+        raise SystemExit("Could not update pkgver in .SRCINFO")
+    path.write_text(updated, encoding="utf-8")
+
+
+def _sync_srcinfo_checksums(root: Path = ROOT) -> None:
+    """Mirror PKGBUILD sha256sums* values into .SRCINFO."""
+    pkgbuild = (root / "PKGBUILD").read_text(encoding="utf-8")
+    path = root / ".SRCINFO"
+    text = path.read_text(encoding="utf-8")
+    for name in SRCINFO_SUMS:
+        match = re.search(rf"^{name}=\(([^)]*)\)", pkgbuild, re.MULTILINE)
+        if match is None:
+            raise SystemExit(f"Could not read {name} from PKGBUILD")
+        value = match.group(1).strip().strip("'\"")
+        text, count = re.subn(
+            rf"^(\s*{name}\s*=\s*).*$",
+            rf"\g<1>{value}",
+            text,
+            count=1,
+            flags=re.MULTILINE,
+        )
+        if count != 1:
+            raise SystemExit(f"Could not update {name} in .SRCINFO")
+    path.write_text(text, encoding="utf-8")
 
 
 def current_versions(root: Path = ROOT) -> dict[str, str]:
@@ -113,6 +155,11 @@ def set_version(version: str, root: Path = ROOT) -> None:
     if updated != text:
         pkgbuild.write_text(updated, encoding="utf-8")
 
+    # Keep the AUR metadata in lockstep with PKGBUILD: same version, and the
+    # checksums reset to SKIP until the release job pins the real hashes.
+    _sync_srcinfo_version(version, root)
+    _sync_srcinfo_checksums(root)
+
 
 def pin_checksum(checksum: str, root: Path = ROOT) -> None:
     """Write a verified source-tarball hash into PKGBUILD (legacy/single-hash)."""
@@ -128,6 +175,7 @@ def pin_checksum(checksum: str, root: Path = ROOT) -> None:
         raise SystemExit("Could not update sha256sums in PKGBUILD")
     if updated != text:
         pkgbuild.write_text(updated, encoding="utf-8")
+    _sync_srcinfo_checksums(root)
 
 
 def pin_checksums(
@@ -159,6 +207,7 @@ def pin_checksums(
             raise SystemExit(f"Could not update {name} in PKGBUILD")
     if updated != text:
         pkgbuild.write_text(updated, encoding="utf-8")
+    _sync_srcinfo_checksums(root)
 
 
 def pin_checksums_from_file(path: Path, root: Path = ROOT) -> None:

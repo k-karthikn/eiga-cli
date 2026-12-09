@@ -56,7 +56,7 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add pyproject.toml eiga_cli/version.py eiga_cli/config.py PKGBUILD uv.lock
+          git add pyproject.toml eiga_cli/version.py eiga_cli/config.py PKGBUILD .SRCINFO uv.lock
           if git diff --cached --quiet; then
             echo "No version changes staged; aborting." >&2
             exit 1
@@ -323,7 +323,7 @@ jobs:
           python3 scripts/bump_version.py --pin-checksums-from /tmp/SHA256SUMS --source-sha256 "$SRC_HASH"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add PKGBUILD
+          git add PKGBUILD .SRCINFO
           if git diff --cached --quiet; then
             echo "PKGBUILD checksums already current."
             exit 0
