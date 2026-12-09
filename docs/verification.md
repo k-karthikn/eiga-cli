@@ -9,8 +9,11 @@
 This runs:
 - `unittest` discovery (`tests/`)
 - `compileall` for `main.py`, `eiga_cli/`, `scripts/`
-- `scripts/bump_version.py --check`
-- core neutrality check (no site-specific terms in `eiga_cli/` or `config/config.json`)
+- `scripts/bump_version.py --check` (pyproject, `version.py`, `config.py`, `PKGBUILD`, `.SRCINFO`, `uv.lock`)
+- core neutrality check:
+  - no site-specific terms in `eiga_cli/` or `config/config.json`
+  - SDK selector defaults in `eiga_cli/api/source.py` are empty/neutral (`link` may only be `a[href]`)
+- repo-wide neutrality check across `eiga_cli/`, `config/`, `docs/`, `scripts/`, `tests/`, `task-manager/`, `README.md`, `pyproject.toml`, installers, `eiga-cli.spec`, `main.py`, and `.github/` (only `SECURITY-AUDIT.md` and `scripts/verify.py` may mention historical source names)
 - core import boundary check (no stale legacy `from src.*` / `import src.*` in `eiga_cli/` or `main.py`)
 
 ## Direct commands
