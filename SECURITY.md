@@ -10,7 +10,7 @@ Security fixes are applied to the latest release on `main` (currently the
 Please **do not** open a public issue for a security problem.
 
 - Preferred: use GitHub's private vulnerability reporting at
-  <https://github.com/HaimiyaKurotsuki/eiga-cli/security/advisories/new>.
+  <https://github.com/k-karthikn/eiga-cli/security/advisories/new>.
 - Include affected version/commit, reproduction steps, and impact.
 
 We will acknowledge reports, investigate, and coordinate a fix and disclosure.

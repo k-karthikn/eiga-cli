@@ -68,7 +68,7 @@ class MetadataTests(unittest.TestCase):
             path = Path(td) / "install.json"
             meta = InstallMetadata(
                 channel="binary", version="0.8.0", tag="v0.8.0",
-                source_url="https://github.com/HaimiyaKurotsuki/eiga-cli",
+                source_url="https://github.com/k-karthikn/eiga-cli",
                 app_path="/a/b", exe_path="/c/d", os="linux", arch="x86_64",
                 managed_by="install.sh", installed_at="2026-12-06T00:00:00Z",
             )

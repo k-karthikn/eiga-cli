@@ -31,7 +31,7 @@ ROOT = Path(__file__).resolve().parents[1]
 AUR_REPO = "ssh://aur@aur.archlinux.org/eiga-cli-bin.git"
 AUR_PACKAGE = "eiga-cli-bin"
 AUR_WEB = f"https://aur.archlinux.org/packages/{AUR_PACKAGE}"
-GITHUB_REPO = "HaimiyaKurotsuki/eiga-cli"
+GITHUB_REPO = "k-karthikn/eiga-cli"
 
 
 class StepError(RuntimeError):

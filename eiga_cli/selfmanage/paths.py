@@ -13,7 +13,7 @@ import sys
 from dataclasses import dataclass
 from pathlib import Path
 
-DEFAULT_REPO = "HaimiyaKurotsuki/eiga-cli"
+DEFAULT_REPO = "k-karthikn/eiga-cli"
 DEFAULT_RELEASE_BASE = "https://github.com/{repo}/releases/download"
 DEFAULT_API_BASE = "https://api.github.com"
 

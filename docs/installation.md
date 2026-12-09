@@ -35,19 +35,19 @@ player window. Use the source channel on older distributions.
 ### Linux / macOS
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/HaimiyaKurotsuki/eiga-cli/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/k-karthikn/eiga-cli/main/install.sh | bash
 ```
 
 Pin a release:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/HaimiyaKurotsuki/eiga-cli/main/install.sh | bash -s -- --version 0.8.0
+curl -fsSL https://raw.githubusercontent.com/k-karthikn/eiga-cli/main/install.sh | bash -s -- --version 0.8.0
 ```
 
 Managed source install (macOS, Termux, unsupported arch, or contributors):
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/HaimiyaKurotsuki/eiga-cli/main/install.sh | bash -s -- --channel source
+curl -fsSL https://raw.githubusercontent.com/k-karthikn/eiga-cli/main/install.sh | bash -s -- --channel source
 ```
 
 Termux is auto-detected and uses the source channel; optional torrent-engine packages are skipped where unsupported.
@@ -55,7 +55,7 @@ Termux is auto-detected and uses the source channel; optional torrent-engine pac
 ### Windows (PowerShell)
 
 ```powershell
-irm https://raw.githubusercontent.com/HaimiyaKurotsuki/eiga-cli/main/install.ps1 | iex
+irm https://raw.githubusercontent.com/k-karthikn/eiga-cli/main/install.ps1 | iex
 ```
 
 Pinned / source:
@@ -205,7 +205,7 @@ Uninstall removes the managed binary/shim/payload/metadata. Config, cache, and e
 Older `install.sh` versions copied a bare binary to `~/.local/bin/eiga-cli` with no metadata. Re-run the new installer once to adopt the managed layout:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/HaimiyaKurotsuki/eiga-cli/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/k-karthikn/eiga-cli/main/install.sh | bash
 ```
 
 After that, `eiga-cli self info` will show install metadata and `eiga-cli self update` will work. If metadata is missing, `self info` reports `unmanaged` and `self update` tells you how to reinstall.

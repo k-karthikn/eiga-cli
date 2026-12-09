@@ -199,7 +199,7 @@ If you find a bug or have an idea for a feature, please let us know through GitH
 
 ### Reporting Bugs
 
-Before submitting an issue, search the [existing issues](https://github.com/HaimiyaKurotsuki/eiga-cli/issues) to avoid duplicates.
+Before submitting an issue, search the [existing issues](https://github.com/k-karthikn/eiga-cli/issues) to avoid duplicates.
 
 When opening a bug report, please include:
 - **CLI & Python version**: Run `python --version` and note the CLI release version.

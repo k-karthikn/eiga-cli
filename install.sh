@@ -9,7 +9,7 @@ RED='\033[0;31m'
 YELLOW='\033[0;33m'
 NC='\033[0m'
 
-REPO="${EIGA_REPO:-HaimiyaKurotsuki/eiga-cli}"
+REPO="${EIGA_REPO:-k-karthikn/eiga-cli}"
 API_BASE="${EIGA_API_BASE:-https://api.github.com}"
 RELEASE_BASE="${EIGA_RELEASE_BASE:-https://github.com/${REPO}/releases/download}"
 
@@ -55,7 +55,7 @@ Environment:
   EIGA_NO_SMOKE=1 (skip smoke test)
 
 Examples:
-  curl -fsSL https://raw.githubusercontent.com/HaimiyaKurotsuki/eiga-cli/main/install.sh | bash
+  curl -fsSL https://raw.githubusercontent.com/k-karthikn/eiga-cli/main/install.sh | bash
   bash install.sh --version 0.8.0
   bash install.sh --channel source
   bash install.sh --build-from-source

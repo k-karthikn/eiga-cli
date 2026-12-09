@@ -82,7 +82,7 @@ Older `install.sh`/`install.ps1` copied a bare binary into the PATH directory wi
 The new installers default to the **binary release** channel and write `install.json` so `eiga-cli self update` can verify and swap releases safely. To migrate an existing manual install, rerun the installer once:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/HaimiyaKurotsuki/eiga-cli/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/k-karthikn/eiga-cli/main/install.sh | bash
 ```
 
 See [installation.md](installation.md) for channels, paths, `self update`/`self rollback`, and uninstall.

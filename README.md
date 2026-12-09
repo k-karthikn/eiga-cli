@@ -19,13 +19,13 @@ Python 3.10+ is supported for the base runtime. The optional embedded player/tor
 Linux/macOS:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/HaimiyaKurotsuki/eiga-cli/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/k-karthikn/eiga-cli/main/install.sh | bash
 ```
 
 Windows (PowerShell):
 
 ```powershell
-irm https://raw.githubusercontent.com/HaimiyaKurotsuki/eiga-cli/main/install.ps1 | iex
+irm https://raw.githubusercontent.com/k-karthikn/eiga-cli/main/install.ps1 | iex
 ```
 
 The default binary channel supports Linux x86_64/aarch64 and Windows x86_64. macOS and Termux install from source (`--channel source`; macOS auto-selects it).
@@ -35,7 +35,7 @@ For source installs, version pinning, installer flags, install paths, `self upda
 ### Development from a checkout
 
 ```bash
-git clone https://github.com/HaimiyaKurotsuki/eiga-cli.git
+git clone https://github.com/k-karthikn/eiga-cli.git
 cd eiga-cli
 python -m pip install .
 eiga-cli --help

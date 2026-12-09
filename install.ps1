@@ -49,7 +49,7 @@ function Need-Cmd([string]$Name) {
     if (-not (Get-Command $Name -ErrorAction SilentlyContinue)) { Die "required command not found: $Name" }
 }
 
-$repo = if ($env:EIGA_REPO) { $env:EIGA_REPO } else { 'HaimiyaKurotsuki/eiga-cli' }
+$repo = if ($env:EIGA_REPO) { $env:EIGA_REPO } else { 'k-karthikn/eiga-cli' }
 $apiBase = if ($env:EIGA_API_BASE) { $env:EIGA_API_BASE.TrimEnd('/') } else { 'https://api.github.com' }
 $releaseBase = if ($env:EIGA_RELEASE_BASE) { $env:EIGA_RELEASE_BASE.TrimEnd('/') } else { "https://github.com/$repo/releases/download" }
 
