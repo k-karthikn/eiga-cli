@@ -1,5 +1,25 @@
 # Release notes
 
+## 1.0.0 (ownership, policy, and integrity refresh)
+
+- Reframed the project as a source-neutral, extension-driven runtime with
+  explicit ownership/metadata refresh for the 1.0.0 release.
+- Added an Acceptable Use Policy (`docs/acceptable-use.md`) and a documented
+  security / illegal-or-infringing-content reporting route (`SECURITY.md`), and
+  linked them from the README.
+- Hardened distribution/install integrity: release/install/self-update flows
+  verify published checksums (`SHA256SUMS`), and PKGBUILD checksums are pinned
+  for release artifacts. The release workflow can also attach a minisign
+  signature (`SHA256SUMS.minisig`) when signing is configured; checksums provide
+  integrity, signatures provide authenticity (see `docs/verification.md`).
+- Hardened extension trust workflow: installs record the resolved git commit and
+  a tree SHA-256 checksum, and `eiga-cli extensions verify` reports tampering or
+  drift against the recorded checksum.
+- Clarified capability/distribution disclosure: the base package is neutral, but
+  official binaries and the default POSIX source install include the optional
+  player/torrent-capable runtime; use the base/minimal install paths where a
+  torrent-free runtime is required.
+
 ## 0.10.2 (playback runtime patch)
 
 - Source-channel `self update` now re-syncs the app environment with the optional

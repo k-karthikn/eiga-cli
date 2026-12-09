@@ -284,6 +284,73 @@ jobs:
             | sort | xargs -r sha256sum > SHA256SUMS
           ls -lh
 
+      - name: Sign checksums (optional)
+        shell: bash
+        env:
+          MINISIGN_KEY: ${{ secrets.MINISIGN_KEY }}
+          MINISIGN_PASSWORD: ${{ secrets.MINISIGN_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [ -z "${MINISIGN_KEY:-}" ]; then
+            echo "MINISIGN_KEY not configured; publishing unsigned SHA256SUMS (checksums only)."
+            exit 0
+          fi
+          sudo apt-get update >/dev/null && sudo apt-get install -y --no-install-recommends minisign >/dev/null
+          printf '%s' "$MINISIGN_KEY" > /tmp/minisign.key
+          chmod 600 /tmp/minisign.key
+          cd release-assets
+          if [ -n "${MINISIGN_PASSWORD:-}" ]; then
+            MINISIGN_PASSWORD="$MINISIGN_PASSWORD" minisign -Sm SHA256SUMS -s /tmp/minisign.key -t "eiga-cli release checksums"
+          else
+            minisign -Sm SHA256SUMS -s /tmp/minisign.key -t "eiga-cli release checksums"
+          fi
+          rm -f /tmp/minisign.key
+          test -f SHA256SUMS.minisig
+
+      - name: Pin binary checksums before tagging
+        shell: bash
+        env:
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          set -euo pipefail
+          # Pin the binary checksums into the commit that the release tag will
+          # point to. The source-tarball checksum cannot be included in that same
+          # commit (the tag archive hash depends on the tagged commit content),
+          # so it is pinned in a follow-up commit after the tag exists.
+          python3 scripts/bump_version.py --pin-checksums-from release-assets/SHA256SUMS
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add PKGBUILD .SRCINFO
+          if git diff --cached --quiet; then
+            echo "PKGBUILD binary checksums already current."
+          else
+            git commit -m "chore(pkgbuild): pin v$VERSION release binary checksums [skip ci]"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
+
+      - name: Create (or move) release tag to pinned commit
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.RELEASE_TOKEN || secrets.GITHUB_TOKEN }}
+          TAG: ${{ needs.version.outputs.tag }}
+        run: |
+          set -euo pipefail
+          API="https://api.github.com/repos/$GITHUB_REPOSITORY"
+          COMMIT="$(git rev-parse HEAD)"
+          # Move tag when needed so the published tag includes pinned binary checksums.
+          # (The version job may have created it before binary checksums existed.)
+          tag_sha=$(git ls-remote --tags origin "refs/tags/$TAG" | awk '{print $1}' | head -n1 || true)
+          if [ -n "$tag_sha" ] && [ "$tag_sha" != "$COMMIT" ]; then
+            echo "Moving $TAG from $tag_sha to $COMMIT so tag contains pinned binary checksums"
+            gh api -X DELETE "$API/git/refs/tags/$TAG" || true
+            git push origin ":refs/tags/$TAG" || true
+            tag_sha=""
+          fi
+          if [ -z "$tag_sha" ]; then
+            gh api -X POST "$API/git/refs" -f ref="refs/tags/$TAG" -f sha="$COMMIT"
+          fi
+          echo "Release tag $TAG is at $(git rev-parse HEAD)"
+
       - name: Create release
         shell: bash
         env:
@@ -292,41 +359,36 @@ jobs:
           VERSION: ${{ needs.version.outputs.version }}
         run: |
           set -euo pipefail
-          gh release create "$TAG" \
-            --title "eiga-cli $VERSION" \
-            --generate-notes \
-            --verify-tag \
-            release-assets/*
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" release-assets/* --clobber
+            gh release edit "$TAG" --title "eiga-cli $VERSION" --verify-tag
+          else
+            gh release create "$TAG" \
+              --title "eiga-cli $VERSION" \
+              --generate-notes \
+              --verify-tag \
+              release-assets/*
+          fi
 
-  pkgbuild:
-    name: Pin PKGBUILD checksums
-    needs: [version, publish]
-    if: needs.version.result == 'success' && needs.publish.result == 'success'
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout release branch
-        uses: actions/checkout@v7
-        with:
-          ref: ${{ github.ref_name }}
-          fetch-depth: 0
-
-      - name: Pin verified release checksums
+      - name: Pin source tarball checksum (post-tag)
         shell: bash
         env:
           VERSION: ${{ needs.version.outputs.version }}
+          TAG: ${{ needs.version.outputs.tag }}
         run: |
           set -euo pipefail
-          BASE="https://github.com/$GITHUB_REPOSITORY/releases/download/v$VERSION"
-          SRC_URL="https://github.com/$GITHUB_REPOSITORY/archive/refs/tags/v$VERSION.tar.gz"
-          curl -fsSL --retry 3 "$BASE/SHA256SUMS" -o /tmp/SHA256SUMS
+          # The source archive for a tag can only be hashed after the tag exists.
+          # Its checksum therefore cannot live inside the tagged commit itself.
+          # Record it on the release branch for AUR/packaging consumers.
+          SRC_URL="https://github.com/$GITHUB_REPOSITORY/archive/refs/tags/$TAG.tar.gz"
           SRC_HASH=$(curl -fsSL --retry 3 "$SRC_URL" | sha256sum | cut -d' ' -f1)
-          python3 scripts/bump_version.py --pin-checksums-from /tmp/SHA256SUMS --source-sha256 "$SRC_HASH"
+          python3 scripts/bump_version.py --pin-checksum "$SRC_HASH"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add PKGBUILD .SRCINFO
           if git diff --cached --quiet; then
-            echo "PKGBUILD checksums already current."
+            echo "Source checksum already current."
             exit 0
           fi
-          git commit -m "chore(pkgbuild): pin v$VERSION release checksums [skip ci]"
-          git push origin "HEAD:${GITHUB_REF_NAME}"
+          git commit -m "chore(pkgbuild): pin v$VERSION source checksum [skip ci]"
+          git push origin "HEAD:${GITHUB_REF_NAME}" 

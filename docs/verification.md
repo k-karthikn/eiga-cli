@@ -60,3 +60,33 @@ dist/eiga-cli --list-extensions
 ```
 
 Manual/live playback checks are intentionally handled by the maintainer.
+
+
+## Release asset integrity and authenticity
+
+Release binaries are published with `SHA256SUMS`.
+
+- **Integrity (what install/self-update enforce):** the downloaded file's SHA-256
+  matches the `SHA256SUMS` entry published with that release.
+- **Authenticity (optional but recommended):** when `SHA256SUMS.minisig` is
+  present, verify it with minisign against the project's release public key.
+
+```bash
+# Authenticity (when SHA256SUMS.minisig is published)
+minisign -Vm SHA256SUMS -p eiga-cli-release.pub
+
+# Integrity (always)
+sha256sum --check --ignore-missing SHA256SUMS
+```
+
+Notes:
+- `v1.0.0` predates this signing/pin-ordering fix. Do **not** rewrite the
+  published `v1.0.0` tag. Treat `v1.0.0` as checksum-only and prefer `v1.0.1+`
+  for signature-capable verification.
+- For `v1.0.1+`, the release workflow pins Linux binary checksums into the
+  tagged commit before publishing the tag/release. The source tarball checksum
+  is pinned in a follow-up branch commit after the tag exists (the tag archive
+  hash depends on the tagged commit content, so it cannot be self-contained in
+  that same commit).
+- `scripts/verify.py --skip-bundle` confirms source/version/neutrality
+  integrity for a checkout; it does not prove GitHub release provenance.

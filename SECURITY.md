@@ -3,7 +3,7 @@
 ## Supported versions
 
 Security fixes are applied to the latest release on `main` (currently the
-`0.10.x` line). Older releases are not maintained.
+`1.0.x` line). Older releases are not maintained.
 
 ## Reporting a vulnerability
 
@@ -45,5 +45,17 @@ private channel first.
 See [docs/acceptable-use.md](docs/acceptable-use.md) for the acceptable-use
 policy and [docs/extension-distribution.md](docs/extension-distribution.md) for
 the extension trust model.
+
+## Release verification
+
+- Release downloads are verified by SHA-256 checksums (`SHA256SUMS`).
+- When a release also includes `SHA256SUMS.minisig`, verify it with minisign
+  using the project's published release public key (see `docs/verification.md`).
+- Checksums prove **integrity** (the file was not altered after publication).
+  A valid signature proves **publisher authenticity** when you trust the public
+  key.
+- The `v1.0.0` release predates the signing/pin-ordering workflow fix and is
+  checksum-only; do not rewrite published tags. Prefer `v1.0.1+` for
+  signature-capable verification.
 
 This document is a project policy, not legal advice.
