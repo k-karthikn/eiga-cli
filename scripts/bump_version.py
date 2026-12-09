@@ -69,6 +69,8 @@ SRCINFO_SUMS = ("sha256sums", "sha256sums_x86_64", "sha256sums_aarch64")
 def _sync_srcinfo_version(version: str, root: Path = ROOT) -> None:
     """Rewrite the pkgver and version-bearing source URLs in .SRCINFO."""
     path = root / ".SRCINFO"
+    if not path.exists():
+        return
     text = path.read_text(encoding="utf-8")
     match = re.search(r"^\s*pkgver\s*=\s*(\S+)", text, re.MULTILINE)
     if match is None:
@@ -85,8 +87,10 @@ def _sync_srcinfo_version(version: str, root: Path = ROOT) -> None:
 
 def _sync_srcinfo_checksums(root: Path = ROOT) -> None:
     """Mirror PKGBUILD sha256sums* values into .SRCINFO."""
-    pkgbuild = (root / "PKGBUILD").read_text(encoding="utf-8")
     path = root / ".SRCINFO"
+    if not path.exists():
+        return
+    pkgbuild = (root / "PKGBUILD").read_text(encoding="utf-8")
     text = path.read_text(encoding="utf-8")
     for name in SRCINFO_SUMS:
         match = re.search(rf"^{name}=\(([^)]*)\)", pkgbuild, re.MULTILINE)
@@ -109,7 +113,10 @@ def current_versions(root: Path = ROOT) -> dict[str, str]:
     """Read the version recorded in each tracked file."""
     versions: dict[str, str] = {}
     for name, pattern in EXTRACTORS.items():
-        text = (root / name).read_text(encoding="utf-8")
+        path = root / name
+        if name == ".SRCINFO" and not path.exists():
+            continue
+        text = path.read_text(encoding="utf-8")
         match = re.search(pattern, text, re.MULTILINE)
         if match is None:
             raise SystemExit(f"Could not read version from {name}")
