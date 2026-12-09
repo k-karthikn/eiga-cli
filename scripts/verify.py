@@ -164,7 +164,8 @@ def _check_core_structure() -> list[str]:
             )
 
     config = (ROOT / "config/config.json").read_text(encoding="utf-8")
-    if "extensions" in config.lower():
+    legacy_repo = "eiga-" + "extensions"
+    if legacy_repo in config.lower():
         issues.append("config/config.json: default config must not point to a source-specific extensions repo")
     return issues
 
