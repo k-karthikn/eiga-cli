@@ -87,6 +87,20 @@ class RoutingDecisionTests(unittest.TestCase):
         self.assertFalse(_is_explore_invocation(["demo", "-s", "spider"], registry))
         self.assertFalse(_is_explore_invocation([], registry))
 
+    def test_query_equal_to_a_command_or_alias_still_routes_to_explore(self):
+        """A one-word search is not the command that happens to share its name."""
+        registry = ExtensionRegistry()
+        registry.add_command(name="catalog", aliases=("gallery",), help="x",
+                             configure=lambda p: None, handler=lambda ctx, args: None)
+        registry.add_command(name="video", help="x", configure=lambda p: None,
+                             handler=lambda ctx, args: None)
+        self.assertTrue(_is_explore_invocation(["-s", "gallery"], registry))
+        self.assertTrue(_is_explore_invocation(["-y", "2024", "-s", "gallery"], registry))
+        self.assertTrue(_is_explore_invocation(["-s", "video"], registry))
+        # The command still owns a flag that follows it.
+        self.assertFalse(_is_explore_invocation(["gallery", "-s", "x"], registry))
+        self.assertFalse(_is_explore_invocation(["video", "-s", "x"], registry))
+
     def test_coverage_format_marks_ok_timeout_and_error(self):
         line = _format_coverage([
             TaskOutcome("A", [object()], None, False),

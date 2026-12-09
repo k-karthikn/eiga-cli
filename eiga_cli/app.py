@@ -243,14 +243,18 @@ def _has_search_flag(argv: list[str]) -> bool:
 
 
 def _is_explore_invocation(argv: list[str], registry: ExtensionRegistry) -> bool:
-    """True when argv asks for global search rather than a registered command."""
+    """True when argv asks for global search rather than a registered command.
+
+    Only the first token can name a command. A search flag in front of it means
+    global search even when the query text happens to equal a command or alias,
+    so a one-word search is never mistaken for the command spelled the same way.
+    """
     if not argv:
         return False
     if argv[0] == "explore":
         return True
-    first = next((token for token in argv if not token.startswith("-")), None)
     known = set(registry.commands) | set(registry.aliases) | {"extensions", "self", "explore"}
-    if first in known:
+    if argv[0] in known:
         return False
     return _has_search_flag(argv)
 
