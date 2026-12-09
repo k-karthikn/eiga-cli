@@ -2,6 +2,10 @@
 
 This document covers the supported install channels, paths, updates, and uninstall flows for `eiga-cli`.
 
+## Capability note
+
+The base Python package is a source-neutral runtime with no player or BitTorrent dependency. Official `binary` releases and the default `source` install include the optional embedded player and BitTorrent (`libtorrent`) support; Termux source installs skip the torrent engine when it is unavailable. Install the base package only if you do not want playback/torrent capability.
+
 ## Channels
 
 | Channel | What it does | Self-update | Use when |

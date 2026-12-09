@@ -330,6 +330,7 @@ install_source() {
   commit="$(git -C "$APP_DIR" rev-parse HEAD)"
 
   if command -v uv >/dev/null 2>&1; then
+    log "source install: syncing base runtime with embedded player + BitTorrent support (player extra)"
     local sync_args=(sync --no-dev --project "$APP_DIR" --extra player)
     if [[ $IS_TERMUX -eq 1 ]]; then
       # Optional torrent engine may be unavailable on Termux wheels.

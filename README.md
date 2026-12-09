@@ -4,6 +4,14 @@ Source-neutral terminal runtime for discovering and resolving media via extensio
 
 `eiga-cli` is a generic core: it handles CLI/config/prompts/scraping helpers, extension loading, and media handoff. Source/catalogue logic lives in external extensions that you install or point to explicitly.
 
+## What gets installed
+
+- **Base Python package** (`pip install eiga-cli`): source-neutral runtime with no player or BitTorrent dependency.
+- **Official release binaries**: bundled with the optional embedded player and BitTorrent (`libtorrent`) support. This capability is deliberate; it is not required by the core runtime.
+- **Default POSIX source install** (`install.sh --channel source`): syncs the `player` extra, so it also includes the embedded player and BitTorrent support (except on Termux, where the torrent engine is skipped).
+
+If you want a runtime without playback/torrent capability, install the base package only and skip the `player` extra.
+
 ## Install
 
 Python 3.10+ is supported for the base runtime. The optional embedded player/torrent stack may have narrower platform/wheel support depending on the build/profile.
@@ -35,7 +43,7 @@ eiga-cli --help
 
 With [uv](https://docs.astral.sh/uv/): `uv sync --extra player` then `uv run eiga-cli --help` for a source checkout with embedded playback. Add `--extra player-webview` on Linux desktops for the native player window; base `uv sync` installs the runtime without the optional embedded player.
 
-To build and install the managed binary from a checkout, use `./install.sh --build-from-source`. On Linux x86_64 this requires the native webview backend and fails the bundle guard if it is missing; `--allow-browser-only` is the explicit override for an intentional browser-only local build. Release binaries can be built with optional torrent support (`--require-torrent` in bundle checks for torrent-capable targets). Windows uses `install.ps1 -BuildFromSource` (with `-AllowBrowserOnly` as the override).
+To build and install the managed binary from a checkout, use `./install.sh --build-from-source`. On Linux x86_64 this requires the native webview backend and fails the bundle guard if it is missing; `--allow-browser-only` is the explicit override for an intentional browser-only local build. Official release binaries are built with torrent support enabled (`--require-torrent` in the bundle guard); the base Python package does not depend on it. Windows uses `install.ps1 -BuildFromSource` (with `-AllowBrowserOnly` as the override).
 
 Termux has no published binary; see [docs/installation.md](docs/installation.md#development-from-a-checkout) for the source install steps.
 
