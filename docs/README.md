@@ -13,6 +13,7 @@ Design notes for the current extension-runtime architecture.
 - [architecture.md](architecture.md) — runtime modules and flow.
 - [cli.md](cli.md) — global CLI + extension command model.
 - [configuration.md](configuration.md) — core config v2.
+- [acceptable-use.md](acceptable-use.md) — acceptable use policy (with [../SECURITY.md](../SECURITY.md) for security/takedown contact).
 - [verification.md](verification.md) — offline checks and smoke commands.
 - [manual-verification.md](manual-verification.md) — maintainer manual playback/build checklist.
 - [migration.md](migration.md) — old flags/config -> new extension model.
