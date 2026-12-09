@@ -193,6 +193,30 @@ class GitInstallTests(unittest.TestCase):
             records = update(target, "demo")
             self.assertEqual("0.2.0", records[0].version)
 
+    def test_install_from_git_commit_sha_ref(self):
+        with tempfile.TemporaryDirectory() as d:
+            base = Path(d)
+            repo = base / "repo"
+            repo.mkdir()
+            write_demo_extension(repo)
+            self._git(repo, "init", "-q")
+            self._git(repo, "add", ".")
+            self._git(repo, "commit", "-qm", "initial")
+            sha = subprocess.run(
+                ["git", "-C", str(repo), "rev-parse", "HEAD"],
+                check=True, capture_output=True, text=True,
+            ).stdout.strip()
+
+            # Move HEAD forward so the SHA is not the default branch tip.
+            _set_manifest(repo / "demo", version="0.2.0")
+            self._git(repo, "add", ".")
+            self._git(repo, "commit", "-qm", "bump")
+
+            target = base / "installed"
+            records = install(repo.as_uri(), target, ref=sha)
+            self.assertEqual("0.1.0", records[0].version)
+            self.assertEqual(sha, records[0].commit)
+
 
 class ExtensionCliTests(unittest.TestCase):
     def test_cli_install_list_and_remove(self):

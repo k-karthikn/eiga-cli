@@ -28,8 +28,9 @@ ROOT = Path(__file__).resolve().parents[1]
 _LEGACY_SOURCE_PARTS = (
     ("movie", "sda"),
     ("isai", "dub"),
-    ("redacted-source", "rs"),
-    ("en.", "redacted-source", "rs", ".bz"),
+    ("ta", "mil", "rock", "ers"),
+    ("en.", "ta", "mil", "rock", "ers", ".bz"),
+    ("ta", "mil", "yo", "gi"),
     ("south", "bytes"),
     ("zoko", "anime"),
     ("vid", "src"),

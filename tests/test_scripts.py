@@ -9,7 +9,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest import mock
 
-from scripts import bump_version, install_build_deps, release_version
+from scripts import bump_version, install_build_deps, release_version, verify
 
 try:
     from scripts import check_bundle
@@ -318,3 +318,34 @@ class ReleaseVersionTests(unittest.TestCase):
             )
             with self.assertRaises(SystemExit):
                 release_version.resolve_release(root, release_tag="v9.9.9")
+
+
+class VerifyGuardTests(unittest.TestCase):
+    def test_banned_term_table_catches_legacy_name_probes(self):
+        # Probes are assembled from fragments so this test does not publish the
+        # banned names literally (the guard scans tests/ too).
+        probes = [
+            "".join(("movie", "sda")),
+            "".join(("isai", "dub")),
+            "".join(("ta", "mil", "rock", "ers")),
+            "".join(("en.", "ta", "mil", "rock", "ers", ".bz")),
+            "".join(("ta", "mil", "yo", "gi")),
+            "".join(("south", "bytes")),
+            "".join(("zoko", "anime")),
+            "".join(("vid", "src")),
+            "".join(("eiga-", "extensions")),
+            "".join(("ta", "mil")),
+            "".join(("dub", "bed")),
+            "".join(("y", "ts")),
+        ]
+        for probe in probes:
+            with self.subTest(probe=probe):
+                self.assertIsNotNone(
+                    verify.BANNED_TERMS.search(probe),
+                    f"guard stopped matching probe built from fragments: {probe!r}",
+                )
+
+    def test_banned_term_table_has_no_placeholder_fragments(self):
+        joined = ["".join(parts).lower() for parts in verify._LEGACY_SOURCE_PARTS]
+        self.assertNotIn("".join(("redacted-", "source", "rs")), joined)
+        self.assertTrue(all("redacted" not in term for term in joined))

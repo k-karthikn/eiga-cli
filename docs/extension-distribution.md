@@ -39,9 +39,10 @@ eiga-cli extensions install /path/to/extensions-root
 # Install only one extension from a multi-extension source
 eiga-cli extensions install /path/to/extensions-root --id <id>
 
-# From git, optionally pinned to a branch or tag
+# From git, optionally pinned to a branch, tag, or commit SHA
 eiga-cli extensions install https://github.com/<owner>/<extensions-repo>.git
 eiga-cli extensions install https://github.com/<owner>/<extensions-repo>.git --ref v0.2.0
+eiga-cli extensions install https://github.com/<owner>/<extensions-repo>.git --ref <commit-sha>
 
 # Inspect what is installed (manifest-level; extension code is not loaded)
 eiga-cli extensions list
@@ -88,8 +89,9 @@ Rules:
   version, and explains both sides of the mismatch.
 - The loader performs the same check at startup and reports
   `API mismatch: extension requires …, core provides …` per extension.
-- `--ref <branch|tag>` pins a git install. Tags and commit-like refs stay fixed;
-  a branch ref moves when `update` re-clones it.
+- `--ref <branch|tag|commit>` pins a git install. Tags and commit refs stay fixed;
+  a branch ref moves when `update` re-clones it. Commit pinning works when the
+  remote allows fetching that commit (some hosts restrict commit-SHA fetches).
 - `update` re-reads the source recorded at install time. It does not follow a
   newer upstream default branch unless that is what the recorded ref points to.
 - `.eiga-installed.json` acts as a lightweight lock/record file. It is safe to

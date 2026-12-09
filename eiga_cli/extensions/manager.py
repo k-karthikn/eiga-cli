@@ -192,19 +192,36 @@ def _prepare_source(source: str, ref: str | None) -> tuple[Path, str, str | None
     if source.startswith("-"):
         raise ExtensionError("Invalid git source")
     temporary = Path(tempfile.mkdtemp(prefix="eiga-ext-install-"))
-    command = ["git", "clone", "--depth", "1"]
-    if ref:
-        command += ["--branch", ref]
-    command += ["--", source, str(temporary)]
     try:
-        completed = subprocess.run(command, capture_output=True, text=True, check=False)
+        if ref:
+            # SHA-safe path: supports branch/tag names and commit SHAs (when the
+            # remote allows fetching by commit). Avoids `git clone --branch`,
+            # which rejects commit SHAs.
+            commands = [
+                ["git", "init", "-q", str(temporary)],
+                ["git", "-C", str(temporary), "remote", "add", "origin", source],
+                ["git", "-C", str(temporary), "fetch", "--depth", "1", "origin", ref],
+                ["git", "-C", str(temporary), "checkout", "-q", "FETCH_HEAD"],
+            ]
+            for command in commands:
+                completed = subprocess.run(command, capture_output=True, text=True, check=False)
+                if completed.returncode != 0:
+                    detail = (completed.stderr or completed.stdout or "").strip()
+                    raise ExtensionError(
+                        f"git fetch failed for {source}@{ref}: {detail or 'unknown error'}"
+                    )
+        else:
+            command = ["git", "clone", "--depth", "1", "--", source, str(temporary)]
+            completed = subprocess.run(command, capture_output=True, text=True, check=False)
+            if completed.returncode != 0:
+                detail = (completed.stderr or completed.stdout or "").strip()
+                raise ExtensionError(f"git clone failed for {source}: {detail or 'unknown error'}")
     except FileNotFoundError as exc:
         shutil.rmtree(temporary, ignore_errors=True)
         raise ExtensionError("git is required to install from a git URL") from exc
-    if completed.returncode != 0:
+    except Exception:
         shutil.rmtree(temporary, ignore_errors=True)
-        detail = (completed.stderr or completed.stdout or "").strip()
-        raise ExtensionError(f"git clone failed for {source}: {detail or 'unknown error'}")
+        raise
     return temporary, "git", source, True
 
 
@@ -700,7 +717,7 @@ def cli_main(argv: list[str], extensions_dir: Path | str, config_path: Path | st
     install_parser.add_argument("source", metavar="SOURCE", help="Local directory or git URL")
     install_parser.add_argument("--id", dest="ids", action="append", metavar="ID",
                                 help="Install only this extension id (repeatable)")
-    install_parser.add_argument("--ref", metavar="REF", help="Git branch or tag to install")
+    install_parser.add_argument("--ref", metavar="REF", help="Git branch, tag, or commit to install")
     install_parser.add_argument("--force", action="store_true",
                                 help="Replace extensions that are already installed")
     install_parser.add_argument("--yes", action="store_true",
