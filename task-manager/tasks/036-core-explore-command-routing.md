@@ -24,7 +24,7 @@ summary, show one flat `[source]` picker, and hand the chosen result to resoluti
   `ctx.download`). Reuse, don't duplicate.
 - Skip `aggregate=True` providers during global fan-out.
 - Coverage summary before the picker (via `eiga_cli/ui.py::status` while running):
-  `✓ redacted-source 8  ✓ redacted-source 5  ✗ redacted-source (timeout)`.
+  `✓ source-y 8  ✓ source-a 5  ✗ source-b (timeout)`.
 - Flat fuzzy picker: promote `choose_link`/add a `SearchResult` variant whose labels are
   `[source] title`, preserving fuzzy filtering.
 - Resolution: if the provider has a `resolve` hook, call it; otherwise use
@@ -59,6 +59,9 @@ summary, show one flat `[source]` picker, and hand the chosen result to resoluti
 - Keep the UI in `app.py`/`ui.py`; the engine (033) stays pure.
 - Do not fetch metadata (v2 in 039/040).
 - Preserve `--print-url`/non-interactive behavior where possible; full v2 handling in 040.
+- **Post-release follow-up:** the fuzzy picker cancels when Enter is pressed with a
+  zero-match filter because InquirerPy returns `None`; 046 fixes re-prompting/cancellation
+  messaging. The list itself may also be truncated by the merge cap; see 042.
 
 ## Verification
 

@@ -51,6 +51,9 @@ summary. No metadata, no prompts, no routing.
 - Totals must not drop a source entirely because one result fails.
 - Keep `source` labels in the results so the picker can render `[source] title`.
 - Do not synthesize metadata fields that the extension did not provide.
+- **Post-release follow-up:** the default `per_source=15` cap can drop a result that the
+  named command can reach (observed with source-y result #19 and a `2026` picker filter). Fixed
+  by 042, which raises/configures the cap and reports truncation.
 
 ## Verification
 
