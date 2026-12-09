@@ -156,9 +156,11 @@ See [docs/configuration.md](docs/configuration.md).
 - [docs/architecture.md](docs/architecture.md) — runtime architecture
 - [docs/migration.md](docs/migration.md) — old flags/config -> extension model
 - [docs/verification.md](docs/verification.md) — tests/checks
+- [docs/acceptable-use.md](docs/acceptable-use.md) — acceptable use policy
+- [SECURITY.md](SECURITY.md) — security reports and takedown contact
 
 ## Disclaimer
 
-This project does not host or bundle media sources. It is a generic runtime for extensions. Use it only with content/sources you are legally allowed to access, and follow applicable laws and third-party terms.
+This project does not host or bundle media sources. It is a generic runtime for extensions. Use it only with content/sources you are legally allowed to access, and follow applicable laws and third-party terms. See the [Acceptable Use Policy](docs/acceptable-use.md) and [security/takedown policy](SECURITY.md).
 
 Licensed under the [MIT License](LICENSE).
