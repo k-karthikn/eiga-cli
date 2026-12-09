@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 eiga-cli = "eiga_cli.app:main"
 [project]
 name = "eiga-cli"
-version = "1.0.0"
+version = "1.0.1"
 description = "Source-neutral terminal runtime for discovering and resolving media via extensions"
 readme = "README.md"
 # Base runtime supports Python 3.10+. The optional embedded player/torrent stack
