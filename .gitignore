@@ -42,6 +42,7 @@ ENV/
 # Builds belong in dist/; never commit a stray root-level binary.
 /eiga-cli
 /padam-cli
+/typescript
 /cache/
 /logs.txt
 /test.py
