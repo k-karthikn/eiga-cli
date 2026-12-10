@@ -209,9 +209,8 @@ def _finalize_media(config: Config, result: MediaRequest, client: httpx.AsyncCli
         info(f"Resolved ({kind_label}): {result.title or 'Untitled'}")
     except Exception:
         pass
-    console.print(f"Final URL: {media.url}", markup=False, soft_wrap=True)
+    console.print(f"URL: {media.url}", markup=False, soft_wrap=True)
     action = "Download" if download else ("Open stream in player" if result.kind == "stream" else "Play in player")
-    info(f"Next action: {action}")
     return 0 if media.process(download) else 1
 
 
