@@ -19,6 +19,10 @@ Design notes for the current extension-runtime architecture.
 - [migration.md](migration.md) — old flags/config -> new extension model.
 - [release-notes.md](release-notes.md) — release notes draft (breaking changes).
 - [open-questions.md](open-questions.md) — remaining work / decisions.
+- [examples/hello/](examples/hello/) — minimal runnable extension used by the starter guide.
+
+Repo-level agent conventions live in [../AGENT.md](../AGENT.md); test/build
+commands are in [verification.md](verification.md).
 
 Real reference extensions should live outside this core repo and be installed/loaded explicitly.
 

@@ -12,21 +12,25 @@
 
 The runtime resolves extensions from:
 
-1. `--extensions-dir PATH`
-2. `EIGA_EXTENSIONS_DIR`
-3. `extensions_dir` in config
+1. `--extensions-dir PATH` (repeatable; path lists accepted)
+2. `EIGA_EXTENSIONS_DIR` (path list)
+3. `extensions_dirs` in config (ordered), then legacy `extensions_dir`
 4. repo-local `./extensions/` (source checkout convenience)
 5. platform default data dir (`~/.local/share/eiga-cli/extensions` on Linux)
 
 The core repo does not bundle or default to any third-party source extension set.
-Point `extensions_dir`/`--extensions-dir` at a directory you trust, or install extensions explicitly:
+Point `extensions_dir`/`extensions_dirs`/`--extensions-dir` at a directory you
+trust, or install extensions explicitly:
 
 ```bash
 eiga-cli extensions install /path/to/extensions
 eiga-cli extensions install https://github.com/<owner>/<extensions-repo>.git
 eiga-cli extensions list
+eiga-cli extensions verify
 eiga-cli extensions update --all
 eiga-cli extensions remove <id>
+eiga-cli extensions dirs
+eiga-cli extensions add-dir /another/trusted/dir
 ```
 
 Extensions execute Python code when loaded. Install/update only sources you trust. In non-interactive mode, pass `--yes` (or set `EIGA_TRUST_EXTENSIONS=1`) after reviewing the source.
@@ -65,7 +69,9 @@ eiga-cli <command> -s "query"
 eiga-cli <command> -s "query" --play
 ```
 
-Global flags include `--play/--download`, `--extensions-dir`, `--list-extensions`, `--extension-info`, `--no-extensions`, `--player-version`.
+Global flags include `-V/--version`, `--player-version`, `--play/--download`,
+`--print-url`, `--extensions-dir`, `--list-extensions`, `--extension-info`, and
+`--no-extensions`.
 
 ## Writing an extension
 

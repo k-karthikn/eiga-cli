@@ -32,8 +32,11 @@ This runs:
 Core runtime smoke:
 
 ```bash
+.venv/bin/python main.py --version
 .venv/bin/python main.py --list-extensions
 .venv/bin/python main.py --help
+.venv/bin/python main.py self info
+.venv/bin/python main.py explore --help
 .venv/bin/python main.py extensions --help
 ```
 
@@ -43,6 +46,7 @@ Installer smoke (writes only to the given temp dir):
 tmp="$(mktemp -d)"
 .venv/bin/python main.py extensions install /path/to/extensions-root --extensions-dir "$tmp"
 .venv/bin/python main.py extensions list --extensions-dir "$tmp"
+.venv/bin/python main.py extensions verify --extensions-dir "$tmp"
 .venv/bin/python main.py --list-extensions --extensions-dir "$tmp"
 .venv/bin/python main.py extensions remove <id> --extensions-dir "$tmp"
 rm -rf "$tmp"

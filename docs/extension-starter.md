@@ -228,7 +228,7 @@ export EIGA_EXTENSIONS_DIR=/path/to/extensions-root
 eiga-cli --list-extensions
 ```
 
-Or in config (`~/.config/eiga-cli/config.json`): `"extensions_dir": "/path/to/extensions-root"` and per-extension settings under `"extensions": { "hello": { ... } }`. See [configuration.md](configuration.md).
+Or in config (`~/.config/eiga-cli/config.json`): `"extensions_dirs": ["/path/to/extensions-root"]` (or the single `"extensions_dir"` form) and per-extension settings under `"extensions": { "hello": { ... } }`. See [configuration.md](configuration.md).
 
 To install it into the default extensions directory instead:
 

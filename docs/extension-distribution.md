@@ -23,9 +23,9 @@ is loaded normally on a later `eiga-cli` run.
 
 The installer writes to the same directory the runtime reads:
 
-1. `--extensions-dir PATH`
-2. `EIGA_EXTENSIONS_DIR`
-3. `extensions_dir` in config
+1. `--extensions-dir PATH` (repeatable; path lists accepted)
+2. `EIGA_EXTENSIONS_DIR` (path list)
+3. `extensions_dirs` in config (ordered; first match wins), then legacy `extensions_dir`
 4. repo-local `./extensions/` (source checkout convenience)
 5. platform default: `~/.local/share/eiga-cli/extensions` on Linux,
    `%LOCALAPPDATA%\eiga-cli\extensions` on Windows
@@ -48,12 +48,23 @@ eiga-cli extensions install https://github.com/<owner>/<extensions-repo>.git --r
 eiga-cli extensions list
 eiga-cli extensions list --json
 
+# Check installed files against the checksum recorded at install time
+eiga-cli extensions verify
+eiga-cli extensions verify --json
+
 # Reinstall from the recorded source
 eiga-cli extensions update <id>
 eiga-cli extensions update --all
 
 # Remove an installed extension
 eiga-cli extensions remove <id>
+
+# Inspect or change the configured extension directories
+eiga-cli extensions dir
+eiga-cli extensions dirs
+eiga-cli extensions set-dir /path/to/extensions
+eiga-cli extensions add-dir /another/trusted/dir
+eiga-cli extensions remove-dir /another/trusted/dir
 ```
 
 `install` replaces an existing extension only with `--force`; `update` always
@@ -67,8 +78,8 @@ replaces the recorded install. Until then, `eiga-cli --list-extensions` and
 3. Rejects invalid manifests and incompatible `api` ranges **before copying**.
 4. Copies each selected directory into `<extensions_dir>/<id>` using a staging
    directory, so a failed copy does not leave a half-written extension.
-5. Records `source`, `source_type`, `ref`, `version` and `installed_at` in
-   `<extensions_dir>/.eiga-installed.json`.
+5. Records `source`, `source_type`, `ref`, `version`, resolved git `commit`, a
+   tree `checksum`, and `installed_at` in `<extensions_dir>/.eiga-installed.json`.
 
 Skipped automatically: `.git`, `__pycache__`, virtualenvs, caches and
 `node_modules`. The state file is optional metadata; hand-copied extensions
