@@ -137,7 +137,11 @@ jobs:
             runner: ubuntu-24.04-arm
             suffix: linux-aarch64
             ext: ""
-            image: ghcr.io/yt-dlp/manylinux_2_28_aarch64-shared
+            # Pinned digest: the moving :latest tag now ships only a shared
+            # Python >=3.14, while eiga-player requires <3.14 and PyInstaller
+            # needs the shared build (manylinux's cp3xx trees are static).
+            # Refresh only after confirming /opt/shared-cpython-3.13 exists.
+            image: ghcr.io/yt-dlp/manylinux_2_28_aarch64-shared@sha256:815209497b3272ae7ec75f81a69dce73dff6b24c909664f6082e93cccbedb7ba
           - target: windows-x86_64
             runner: windows-latest
             suffix: windows-x86_64
