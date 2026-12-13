@@ -195,8 +195,33 @@ jobs:
             -e TARGET="${{ matrix.target }}" \
             "${{ matrix.image }}" bash -c '
               set -euxo pipefail
-              PY=/opt/shared-cpython-3.13/bin/python3.13
-              test -x "$PY"
+              # The yt-dlp shared image is rebuilt over time, so its Python
+              # layout moves. Pick any Python 3.10-3.13 (eiga-player requires
+              # <3.14), preferring the shared CPython the image provides.
+              PY=""
+              for candidate in \
+                /opt/shared-cpython-3.13/bin/python3.13 \
+                /opt/shared-cpython-3.12/bin/python3.12 \
+                /opt/shared-cpython-3.11/bin/python3.11 \
+                /opt/shared-cpython-3.10/bin/python3.10 \
+                /opt/python/cp313-cp313/bin/python3.13 \
+                /opt/python/cp312-cp312/bin/python3.12 \
+                /opt/python/cp311-cp311/bin/python3.11 \
+                /opt/python/cp310-cp310/bin/python3.10 \
+                python3.13 python3.12 python3.11 python3.10 python3; do
+                if command -v "$candidate" >/dev/null 2>&1 && \
+                   "$candidate" -c "import sys; raise SystemExit(0 if (3, 10) <= sys.version_info[:2] < (3, 14) else 1)"; then
+                  PY="$candidate"
+                  break
+                fi
+              done
+              if [ -z "$PY" ]; then
+                echo "No Python 3.10-3.13 interpreter found; available interpreters:"
+                ls -1d /opt/shared-cpython-* /opt/python/cp3* 2>/dev/null || true
+                command -v python3 || true
+                exit 1
+              fi
+              echo "Using $PY ($("$PY" -V 2>&1))"
               export EIGA_BUNDLE_TORRENT=1
               "$PY" -m pip install --upgrade pip setuptools wheel
               "$PY" -m pip install "pyinstaller>=6.21.0"
