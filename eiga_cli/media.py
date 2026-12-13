@@ -28,8 +28,11 @@ class Media:
 
     def __init__(self, url: str, title: str | None = None,
                  download_dir: str = "~/Downloads/", headers: dict | None = None,
-                 kind: str = "media", fallbacks: tuple[str, ...] = ()):
+                 kind: str = "media", fallbacks: tuple[str, ...] = (),
+                 player: str | None = None, ask: bool | None = None):
         self.is_stream_link = kind == "stream"
+        self.player = player
+        self.ask = ask
         self.url = self._final_url(url)
         primary_base = canonical_url(url) or url
         alternates: list[str] = []
@@ -96,7 +99,7 @@ class Media:
     def _play(self, kind: str) -> bool:
         """Hand the final link to the embedded player, which routes by kind."""
         return player_bridge.play(self.url, self.title, self.headers, kind,
-                                  self.fallbacks)
+                                  self.fallbacks, self.player, self.ask)
 
     def _open_torrent(self) -> bool:
         """Hand a magnet link to the OS handler; the embedded player is not involved."""

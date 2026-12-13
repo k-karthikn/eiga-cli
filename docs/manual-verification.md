@@ -1,8 +1,8 @@
 # Manual verification checklist
 
 This checklist covers behavior that cannot be proven by the offline test suite:
-GUI playback, external player installation, WebView2/WebKitGTK, magnet/protocol handoff,
-TLS inside the player window, and target-specific browser fallback. Run it on a
+playback handoff to external players, browser handoff for embed pages, saved player
+preferences, magnet/protocol handoff, and target-specific behaviour. Run it on a
 clean build from `eiga-cli.spec`, record the results, and keep this file updated
 when behavior changes.
 
@@ -21,7 +21,7 @@ prefer a local HTTP server or a small test file over a live third-party site.
 - [ ] Python version used to build: `______________________________`
 - [ ] VLC version/path: `______________________________`
 - [ ] mpv version/path: `______________________________`
-- [ ] Native webview available: `WebView2` / `WebKitGTK` / `none`
+- [ ] Player config path and saved default (`eiga-cli --player-config`): `______________`
 - [ ] Default browser: `______________________________`
 - [ ] Extensions directory used (`--extensions-dir` / config / `EIGA_EXTENSIONS_DIR`): `______________`
 - [ ] `eiga-cli --list-extensions` shows the expected extensions
@@ -33,9 +33,8 @@ Run on the machine that will execute the binary. Replace `<target>` with one of
 
 - [ ] Build from the spec, not from `main.py`:
       `uv run pyinstaller --clean --noconfirm eiga-cli.spec`
-- [ ] Browser-only variant built with `EIGA_PLAYER_WEBVIEW=0` on Linux aarch64;
-      full native backend attempted on Linux x86_64 (with
-      `uv sync --extra player-webview`) and Windows x86_64.
+- [ ] The bundle contains no `webview` module and no `gi_typelibs/`
+      directory; embed pages use the system browser.
 - [ ] `dist/` contains one executable (`eiga-cli` or `eiga-cli.exe`) and no
       companion player binary.
 - [ ] `<binary> --help` exits 0 and lists `--player-version` but no `--mode`.
@@ -57,31 +56,39 @@ These need a configured extension source you are allowed to use and legal test c
 - [ ] `eiga-cli -s <query>` global search shows coverage and a merged result list.
 - [ ] `--print-url` prints the resolved URL without playing/downloading.
 
-## 3. Native player targets: Linux x86_64 and Windows x86_64
+## 3. Player selection
 
 Run with VLC and/or mpv installed. Use a local or authorized test URL.
 
-- [ ] Linux source checkout was prepared with `uv sync --extra player-webview` when native webview is expected.
-- [ ] Direct media → VLC starts first and plays audio/video.
-- [ ] VLC fails or is unavailable → fallback to mpv works.
+- [ ] Direct media with both VLC and mpv installed → the player menu lists both
+      (and the browser only if it can open the URL) and a choice is remembered
+      only when it was saved explicitly with `--default-player`.
+- [ ] A saved default player is used without prompting while it can still play
+      the URL.
+- [ ] `--player NAME`, `--vlc` and `--mpv` override the saved default.
+- [ ] `--ask` prompts even when a default is saved; `--no-ask` and a non-TTY
+      stdin never prompt.
+- [ ] `eiga-cli --default-player mpv` saves the default; `--default-player none`
+      clears it; `eiga-cli --player-config` prints the file and value.
+- [ ] The saved default is shared with the standalone `eiga-player` binary
+      (`eiga-player --show-config` agrees).
+- [ ] Choosing a player that cannot handle the URL prints a message and asks again.
 - [ ] YouTube URL → mpv path works through bundled yt-dlp shim, with no separate
-      `yt-dlp` install required.
-- [ ] When VLC and mpv are both unavailable/failing → a WebKitGTK or WebView2
-      window opens; no regular browser tab is used.
-- [ ] If PyGObject/WebKitGTK is absent, the log reports native player unavailable and uses browser fallback with no noisy traceback.
-- [ ] A played link prints playback-started info with PID/log path and returns control while playback continues.
+      `yt-dlp` install required, even if VLC is the saved default.
+- [ ] An embed/watch page opens in the default browser via the loopback player
+      page; the page keeps working after the CLI exits (heartbeat `/ping`).
+- [ ] A played link prints playback-started info with PID/log path and returns
+      control while playback continues.
 - [ ] Referer/cookie-protected media plays (no 403).
-- [ ] HLS test stream plays in the player window.
+- [ ] HLS test stream plays in the selected player.
 
-## 4. Browser-only target: Linux aarch64
+## 4. Browser and player fallback
 
-- [ ] Binary runs on the target; `--help`, `--player-version` and
-      `--_yt-dlp --version` work there.
-- [ ] Starting playback sets `EIGA_NO_WEBVIEW=1`; no GTK/WebKitGTK import or
-      native player window is attempted.
 - [ ] Direct media with VLC/mpv present still uses those external players.
-- [ ] With VLC/mpv absent or failing, the default browser opens the loopback
-      player page rather than a blank/error page.
+- [ ] With VLC/mpv absent or failing, the browser opens the loopback player page
+      rather than a blank/error page.
+- [ ] A dead embed URL still opens in the browser instead of failing silently.
+- [ ] Closing the player window/browser does not reopen playback.
 - [ ] Exit status is sensible after closing the browser or interrupting.
 
 ## 5. Optional magnet/protocol handoff (only when supported by build/runtime)

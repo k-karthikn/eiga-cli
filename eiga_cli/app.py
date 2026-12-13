@@ -176,7 +176,8 @@ def _build_extension_context(config: Config, ext_info: ExtensionInfo, settings: 
 
 
 def _finalize_media(config: Config, result: MediaRequest, client: httpx.AsyncClient,
-                    headers: dict[str, str], download: bool, print_url: bool) -> int:
+                    headers: dict[str, str], download: bool, print_url: bool,
+                    player: str | None = None, ask: bool | None = None) -> int:
     # Assemble headers/cookies for the final URL.
     final_headers = dict(headers)
     for key, value in safe_header_items(result.headers):
@@ -190,7 +191,8 @@ def _finalize_media(config: Config, result: MediaRequest, client: httpx.AsyncCli
         final_headers["Cookie"] = cookie
 
     media = Media(result.url, result.title, config.download_path, final_headers,
-                  kind=result.kind, fallbacks=tuple(result.fallbacks))
+                  kind=result.kind, fallbacks=tuple(result.fallbacks),
+                  player=player, ask=ask)
     # filename hint: if provided, set output path name safely
     if result.filename:
         safe = Media._safe_name(Path(result.filename).stem)
@@ -215,7 +217,8 @@ def _finalize_media(config: Config, result: MediaRequest, client: httpx.AsyncCli
 
 
 async def _run_command(config: Config, registry: ExtensionRegistry, modules: dict, spec, args,
-                       download: bool, *, print_url: bool = False) -> int:
+                       download: bool, *, print_url: bool = False,
+                       player: str | None = None, ask: bool | None = None) -> int:
     manifest, merged, ext_info, headers = _extension_context_inputs(
         config, registry, spec.extension_id)
 
@@ -224,7 +227,8 @@ async def _run_command(config: Config, registry: ExtensionRegistry, modules: dic
         result = await spec.handler(ctx, args)
         if not isinstance(result, MediaRequest):
             raise ExtensionError(f"Extension {spec.extension_id!r} returned an invalid result")
-        return _finalize_media(config, result, client, headers, download, print_url)
+        return _finalize_media(config, result, client, headers, download, print_url,
+                               player=player, ask=ask)
 
 
 def _explore_parser() -> argparse.ArgumentParser:
@@ -396,7 +400,17 @@ async def _run_explore(config: Config, result, globals_, args: argparse.Namespac
                 kind=chosen.kind or "media",
             )
         return _finalize_media(config, request, ctx.http, headers, download,
-                              globals_.print_url)
+                              globals_.print_url,
+                              player=globals_.player, ask=globals_.ask)
+
+
+def _run_player_action(argv: list[str]) -> int:
+    """Run a standalone player action (config/default) with a clear error."""
+    try:
+        return player_main(argv)
+    except RuntimeError as exc:
+        error(str(exc))
+        return 1
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -414,6 +428,10 @@ def main(argv: list[str] | None = None) -> int:
         if globals_preview.show_version:
             _print_version()
             return 0
+        if globals_preview.default_player is not None:
+            return _run_player_action(["--default-player", globals_preview.default_player])
+        if globals_preview.show_player_config:
+            return _run_player_action(["--show-config"])
         if rest_preview and rest_preview[0] == "extensions":
             from .extensions.manager import cli_main as extensions_cli_main
             resolved = _resolve_extensions_dirs(config, globals_preview.extensions_dir)
@@ -435,7 +453,7 @@ def main(argv: list[str] | None = None) -> int:
         # --help with no command: print custom help including dynamic commands.
         if ("--help" in argv or "-h" in argv):
             # if command-specific help, let command parser handle later
-            tokens = [a for a in argv if not a.startswith("-")]
+            tokens = [a for a in rest_preview if not a.startswith("-")]
             cmd = tokens[0] if tokens else None
             if cmd in ("extensions", "self"):
                 pass  # handled above / by command itself
@@ -500,7 +518,7 @@ def main(argv: list[str] | None = None) -> int:
         print_url = globals_.print_url or getattr(cmd_args, "print_url", False)
         return asyncio.run(
             _run_command(config, load_result.registry, load_result.modules, spec, cmd_args, download,
-                         print_url=print_url)
+                         print_url=print_url, player=globals_.player, ask=globals_.ask)
         )
 
     except KeyboardInterrupt:

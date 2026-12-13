@@ -1,9 +1,8 @@
-"""Install build dependencies without forcing the optional native webview stack.
+"""Install build dependencies for the frozen release binaries.
 
-The browser-only release targets must not resolve the optional
-``player-webview`` extra: it needs cairo/WebKit headers that are absent from
-the manylinux and Termux images. Read the requirements from pyproject.toml so
-the workflow cannot drift from the pinned player version.
+Read the requirements from pyproject.toml so the workflow cannot drift from the
+pinned player version. The player has no native webview dependency any more, so
+only its pure-Python package and the optional torrent engine need installing.
 """
 
 from __future__ import annotations

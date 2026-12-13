@@ -41,9 +41,9 @@ python -m pip install .
 eiga-cli --help
 ```
 
-With [uv](https://docs.astral.sh/uv/): `uv sync --extra player` then `uv run eiga-cli --help` for a source checkout with embedded playback. Add `--extra player-webview` on Linux desktops for the native player window; base `uv sync` installs the runtime without the optional embedded player.
+With [uv](https://docs.astral.sh/uv/): `uv sync --extra player` then `uv run eiga-cli --help` for a source checkout with embedded playback; base `uv sync` installs the runtime without the optional embedded player. Playback uses an installed mpv/VLC, and embed pages open in your system browser, so no webview or GTK/WebKit packages are needed.
 
-To build and install the managed binary from a checkout, use `./install.sh --build-from-source`. On Linux x86_64 this requires the native webview backend and fails the bundle guard if it is missing; `--allow-browser-only` is the explicit override for an intentional browser-only local build. Official release binaries are built with torrent support enabled (`--require-torrent` in the bundle guard); the base Python package does not depend on it. Windows uses `install.ps1 -BuildFromSource` (with `-AllowBrowserOnly` as the override).
+To build and install the managed binary from a checkout, use `./install.sh --build-from-source`; it fails the bundle guard rather than installing a broken binary. Official release binaries are built with torrent support enabled (`--require-torrent` in the bundle guard); the base Python package does not depend on it. Windows uses `install.ps1 -BuildFromSource`.
 
 Termux has no published binary; see [docs/installation.md](docs/installation.md#development-from-a-checkout) for the source install steps.
 
@@ -113,13 +113,42 @@ install hint.
 - Magnet links (when returned by an extension) can be handed to the OS handler for download; in-player magnet playback depends on player/runtime support.
 - `eiga-cli --player-version` reports the embedded player version.
 
+### Choosing the player
+
+The bundled player (eiga-player 0.3.0) picks a target per URL instead of always
+opening a bundled window:
+
+- Direct media/HLS plays with an installed media player (VLC, mpv, MPlayer,
+  FFplay, Celluloid, and others where detected) or the loopback browser player.
+- Embed/watch pages always open in your system browser.
+- When more than one target can play a URL and no default is saved, the player
+  shows a numbered menu on the terminal (Enter accepts, `q` cancels).
+- No GTK, WebKitGTK or WebView2 runtime is needed.
+
+Choose for one run, and manage the saved default:
+
+```bash
+eiga-cli -p --player mpv "..."     # or --vlc / --mpv
+eiga-cli -p --ask "..."            # show the menu even with a default saved
+eiga-cli -p --no-ask "..."         # never prompt; use the default or first target
+
+eiga-cli --default-player mpv      # save a default (vlc, browser, or any detected player)
+eiga-cli --default-player none     # clear it; the menu comes back
+eiga-cli --player-config           # show the player config file and saved default
+```
+
+The saved default lives in `~/.config/eiga-player/config.toml`
+(`%APPDATA%\eiga-player\config.toml` on Windows) and is shared with the
+standalone `eiga-player` binary. It is only used when it can actually play the
+request.
+
 The binary also accepts internal player shim flags (`--_yt-dlp`, `--_play`) used by the embedded player/runtime.
 
 ### If `--play` says the embedded player is not installed
 
 This means the Python player runtime (`eiga_player`) is missing from the environment that is running `eiga-cli` (common after updating a source install, or when using a base-only env).
 
-- **Source checkout (uv):** `uv sync --extra player` (add `--extra player-webview` on Linux desktop for native window)
+- **Source checkout (uv):** `uv sync --extra player`
 - **Managed source install (`self update` / install.sh source):** re-sync the app env:
   - Linux/macOS: `uv sync --no-dev --extra player --project ~/.local/share/eiga-cli/app`
   - Termux: `uv sync --no-dev --extra player --no-install-package libtorrent --project ~/.local/share/eiga-cli/app`

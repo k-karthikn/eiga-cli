@@ -19,8 +19,6 @@ TAG=""
 REF=""
 PREFIX=""
 BUILD_FROM_SOURCE=0
-WITH_WEBVIEW=0
-ALLOW_BROWSER_ONLY=0
 DRY_RUN=0
 NO_PATH_HINT=0
 YES=0
@@ -41,9 +39,6 @@ Options:
   --tag vX.Y.Z              Pin a release tag (alias for --version)
   --ref REF                 Git ref for source channel (branch/tag/commit)
   --build-from-source       Maintainer: build PyInstaller binary from this checkout
-  --with-webview            Install the Linux native-player extra (source/build)
-  --allow-browser-only      --build-from-source only: permit a browser-only build
-                            on linux-x86_64 (skips the native-webview bundle guard)
   --prefix DIR              Install under DIR (test/dev). Uses DIR/bin and DIR/data/eiga-cli
   --dry-run                 Resolve and print actions without changing anything
   --no-path-hint            Do not print PATH instructions
@@ -82,8 +77,6 @@ while [[ $# -gt 0 ]]; do
     --prefix) PREFIX="${2:-}"; shift 2 ;;
     --prefix=*) PREFIX="${1#*=}"; shift ;;
     --build-from-source) BUILD_FROM_SOURCE=1; shift ;;
-    --with-webview) WITH_WEBVIEW=1; shift ;;
-    --allow-browser-only) ALLOW_BROWSER_ONLY=1; shift ;;
     --dry-run) DRY_RUN=1; shift ;;
     --no-path-hint) NO_PATH_HINT=1; shift ;;
     --yes) YES=1; shift ;;
@@ -153,12 +146,6 @@ if [[ "$CHANNEL" == "binary" ]] && ! supports_binary && [[ $BUILD_FROM_SOURCE -e
 fi
 if [[ -n "$REF" && "$CHANNEL" != "source" ]]; then
   die "--ref is only supported for --channel source"
-fi
-if [[ $ALLOW_BROWSER_ONLY -eq 1 && $BUILD_FROM_SOURCE -eq 0 ]]; then
-  die "--allow-browser-only is only valid with --build-from-source"
-fi
-if [[ $ALLOW_BROWSER_ONLY -eq 1 && $WITH_WEBVIEW -eq 1 ]]; then
-  die "--allow-browser-only conflicts with --with-webview"
 fi
 
 asset_name() {
@@ -336,7 +323,6 @@ install_source() {
       # Optional torrent engine may be unavailable on Termux wheels.
       sync_args+=(--no-install-package libtorrent)
     fi
-    if [[ $WITH_WEBVIEW -eq 1 ]]; then sync_args+=(--extra player-webview); fi
     uv "${sync_args[@]}"
   else
     warn "uv not found; falling back to python venv + pip (uv is strongly recommended)"
@@ -352,10 +338,6 @@ PY
     python3 -m venv "$APP_DIR/.venv"
     "$APP_DIR/.venv/bin/pip" install --upgrade pip setuptools wheel
     "$APP_DIR/.venv/bin/pip" install "${APP_DIR}[player]" || die "pip install failed"
-    if [[ $WITH_WEBVIEW -eq 1 ]]; then
-      "$APP_DIR/.venv/bin/pip" install "${APP_DIR}[player-webview]" \
-        || die "pip install with player-webview extra failed; system GTK/WebKit dev packages may be missing"
-    fi
   fi
 
   mkdir -p "$BIN_DIR"
@@ -385,20 +367,8 @@ install_build_from_source() {
   log "channel:  binary (built from local source)"
   log "version:  ${ver}"
 
-  # linux-x86_64 releases must ship the native player window. Local builds get
-  # the same requirement unless the maintainer explicitly opts into browser-only.
-  local webview_mode="auto"
-  if [[ "$OS" == "linux" && "$ARCH" == "x86_64" && $IS_TERMUX -eq 0 ]]; then
-    if [[ $ALLOW_BROWSER_ONLY -eq 1 ]]; then webview_mode="0"; else webview_mode="1"; fi
-  elif [[ $WITH_WEBVIEW -eq 1 ]]; then
-    webview_mode="1"
-  elif [[ $ALLOW_BROWSER_ONLY -eq 1 ]]; then
-    webview_mode="0"
-  fi
-  if [[ "$webview_mode" != "auto" ]]; then
-    export EIGA_PLAYER_WEBVIEW="$webview_mode"
-  fi
-  log "webview:  ${webview_mode} (EIGA_PLAYER_WEBVIEW=${EIGA_PLAYER_WEBVIEW:-auto})"
+  # linux-x86_64 releases must ship the bundled player modules; the guard checks
+  # TLS and torrent support too. There is no webview mode any more.
   if [[ $DRY_RUN -eq 1 ]]; then
     log "dry-run:  would run uv sync + pyinstaller and install to $EXE"
     return 0
@@ -409,7 +379,6 @@ install_build_from_source() {
     # Optional torrent engine may be unavailable on Termux wheels.
     sync_args+=(--no-install-package libtorrent)
   fi
-  if [[ "$webview_mode" == "1" ]]; then sync_args+=(--extra player-webview); fi
   uv sync "${sync_args[@]}"
   uv run pyinstaller --clean --noconfirm eiga-cli.spec
 
@@ -417,10 +386,8 @@ install_build_from_source() {
   [[ -x "$bin" ]] || die "PyInstaller did not produce $bin"
   if [[ $IS_TERMUX -eq 0 && -f scripts/check_bundle.py ]]; then
     local target="${OS}-${ARCH}"
-    local check_args=("$bin" "$target")
-    if [[ "$webview_mode" == "0" ]]; then check_args+=(--allow-browser-only); fi
-    if ! uv run python scripts/check_bundle.py "${check_args[@]}"; then
-      die "bundle check failed for ${target}; refusing to install a broken binary. Use --allow-browser-only only for an intentional browser-only local build."
+    if ! uv run python scripts/check_bundle.py "$bin" "$target"; then
+      die "bundle check failed for ${target}; refusing to install a broken binary."
     fi
   fi
   "$bin" --help >/dev/null

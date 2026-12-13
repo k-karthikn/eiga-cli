@@ -125,11 +125,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          # Build the native-webview target on Ubuntu 22.04: its GIRepository
-          # (1.72) and WebKitGTK 4.1 packages satisfy PyGObject/pywebview while
-          # keeping the glibc baseline at 2.35 (Ubuntu 22.04+, Debian 12+,
-          # RHEL 9+). The manylinux_2_28 image only has GIRepository 1.56, which
-          # is too old for any Python 3.13-compatible PyGObject.
+          # Ubuntu 22.04 keeps the glibc baseline at 2.35 (Ubuntu 22.04+,
+          # Debian 12+, RHEL 9+). The player has no native webview, so no GTK or
+          # WebKit development packages are needed to build it.
           - target: linux-x86_64
             runner: ubuntu-22.04
             suffix: linux-x86_64
@@ -161,32 +159,22 @@ jobs:
           echo "ARTIFACT_NAME=${BASE_NAME}${{ matrix.ext }}" >> "$GITHUB_ENV"
           echo "ARTIFACT_PATH=dist/${BASE_NAME}${{ matrix.ext }}" >> "$GITHUB_ENV"
 
-      - name: Build linux-x86_64 binary (native GTK/WebKit)
+      - name: Build linux-x86_64 binary
         if: matrix.target == 'linux-x86_64'
         shell: bash
         env:
-          EIGA_PLAYER_WEBVIEW: "1"
           EIGA_BUNDLE_TORRENT: "1"
         run: |
           set -euo pipefail
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends \
-            gir1.2-javascriptcoregtk-4.1 gir1.2-webkit2-4.1 \
-            libcairo2-dev libgirepository1.0-dev libglib2.0-dev libffi-dev \
-            libgtk-3-dev libwebkit2gtk-4.1-dev pkg-config python3-venv
           # Build in a clean venv: the runner's system dist-packages still has
-          # an old pkg_resources that pycairo references (unused) and that
-          # PyInstaller would otherwise bundle into a broken runtime hook.
+          # an old pkg_resources that PyInstaller would otherwise bundle into a
+          # broken runtime hook.
           python3 -m venv "$RUNNER_TEMP/build-venv"
           # shellcheck disable=SC1091
           source "$RUNNER_TEMP/build-venv/bin/activate"
           python -m pip install --upgrade pip setuptools wheel
           python -m pip install "pyinstaller>=6.21.0"
           python scripts/install_build_deps.py
-          # PyGObject 3.51+ requires girepository-2.0 (GLib >= 2.80). 3.50.1 is
-          # the last release that builds against girepository-1.0.
-          python -m pip install "PyGObject==3.50.1"
-          python -m pip install ".[player-webview]"
           python -m PyInstaller --clean --noconfirm eiga-cli.spec
           mv dist/eiga-cli "dist/$BASE_NAME"
           test -f "dist/$BASE_NAME"
@@ -209,7 +197,6 @@ jobs:
               set -euxo pipefail
               PY=/opt/shared-cpython-3.13/bin/python3.13
               test -x "$PY"
-              export EIGA_PLAYER_WEBVIEW=0
               export EIGA_BUNDLE_TORRENT=1
               "$PY" -m pip install --upgrade pip setuptools wheel
               "$PY" -m pip install "pyinstaller>=6.21.0"

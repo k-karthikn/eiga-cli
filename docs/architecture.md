@@ -35,7 +35,7 @@
 | `eiga_cli/extensions/` | Manifest validation, loader, registry (commands + search providers), context, and install/verify/update/remove manager. |
 | `eiga_cli/api/` | Public extension SDK (`types`, `source`, `fetch`, `crawl`, `resolve`, `prompts`, `cache`, `matching`, `remote`, `errors`). |
 | `eiga_cli/media.py` | Filename safety, download tool selection, player delegation. |
-| `eiga_cli/player.py` | Optional embedded `eiga-player` argv mapping and status handling (lazy import; clear error when the player extra is missing). |
+| `eiga_cli/player.py` | Optional embedded `eiga-player` argv mapping (including 0.3.0 player selection) and status handling (lazy import; clear error when the player extra is missing). |
 | `eiga_cli/self_cmd.py` | Built-in `self` command surface (`info`, `check-update`, `update`, `rollback`, `uninstall`). |
 | `eiga_cli/selfmanage/` | Install metadata, release/target resolution, package-manager detection, update lock, and update/uninstall execution. |
 | `eiga_cli/ui.py` | Rich console output helpers and status formatting. |

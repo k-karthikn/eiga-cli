@@ -2,14 +2,13 @@
 
 Usage:
     python scripts/check_bundle.py dist/eiga-cli linux-x86_64
-    python scripts/check_bundle.py dist/eiga-cli linux-x86_64 --allow-browser-only
+    python scripts/check_bundle.py dist/eiga-cli linux-x86_64 --require-torrent
 
 The target selects the platform-specific TLS checks. PyInstaller must be
 installed; no network access and no target execution is performed here.
 
-``--allow-browser-only`` relaxes only the Linux x86_64 native-webview checks so
-local maintainers can intentionally build a browser-only binary. Release builds
-must not use it.
+The player no longer embeds a webview: embed pages use the system browser, so
+there is no GTK/WebKitGTK runtime to require.
 """
 
 from __future__ import annotations
@@ -25,13 +24,15 @@ PLAYER_MODULES = (
     "eiga_player.backends",
     "eiga_player.browser",
     "eiga_player.browser_page",
+    "eiga_player.choose",
     "eiga_player.cli",
+    "eiga_player.config",
     "eiga_player.detach",
     "eiga_player.main",
     "eiga_player.models",
+    "eiga_player.players",
     "eiga_player.preflight",
     "eiga_player.router",
-    "eiga_player.webview_player",
 )
 
 TORRENT_MODULES = (
@@ -51,19 +52,6 @@ TARGETS = frozenset({
     "windows-x86_64",
 })
 
-# Names are prefixes because shared-library version suffixes vary by distro.
-GNUTLS_LIBS = (
-    "gio_modules/libgiognutls.so",
-    "libgnutls.so",
-    "libhogweed.so",
-    "libnettle.so",
-    "libp11-kit.so",
-    "libidn2.so",
-    "libunistring.so",
-    "libtasn1.so",
-    "libgmp.so",
-)
-
 
 def require_prefix(names: set[str], prefix: str, label: str) -> None:
     if not any(name.startswith(prefix) for name in names):
@@ -72,12 +60,11 @@ def require_prefix(names: set[str], prefix: str, label: str) -> None:
 
 def main(argv: list[str]) -> int:
     args = list(argv[1:])
-    allow_browser_only = "--allow-browser-only" in args
     require_torrent = "--require-torrent" in args
-    args = [arg for arg in args if arg not in {"--allow-browser-only", "--require-torrent"}]
+    args = [arg for arg in args if arg != "--require-torrent"]
     if len(args) != 2:
         raise SystemExit(
-            "Usage: check_bundle.py ARCHIVE TARGET [--allow-browser-only] [--require-torrent]"
+            "Usage: check_bundle.py ARCHIVE TARGET [--require-torrent]"
         )
     path, target = args
     if target not in TARGETS:
@@ -107,9 +94,16 @@ def main(argv: list[str]) -> int:
         if missing_torrent or not has_libtorrent:
             print("note: torrent/libtorrent support not bundled (optional)")
 
+    # A Python that statically links OpenSSL exposes ``_ssl`` as a built-in
+    # module (the uv standalone builds do this), so no libssl/libcrypto shared
+    # object travels in the archive. Only require the shared libraries when
+    # ``_ssl`` is a separate extension module that links against them.
+    bundled_ssl = any(Path(name).name.startswith("_ssl") for name in names)
+
     if target == "windows-x86_64":
-        require_prefix(names, "libssl-3", "OpenSSL library")
-        require_prefix(names, "libcrypto-3", "OpenSSL library")
+        if bundled_ssl:
+            require_prefix(names, "libssl-3", "OpenSSL library")
+            require_prefix(names, "libcrypto-3", "OpenSSL library")
         python_dlls = [name for name in names
                        if name.lower().startswith("python3") and name.lower().endswith(".dll")]
         if not python_dlls:
@@ -117,24 +111,9 @@ def main(argv: list[str]) -> int:
         for dll in python_dlls:
             if b"UPX!" in archive.extract(dll)[:4096]:
                 raise SystemExit(f"{dll} is UPX-compressed; Wine cannot load it")
-    else:
+    elif bundled_ssl:
         require_prefix(names, "libssl.so", "OpenSSL library")
         require_prefix(names, "libcrypto.so", "OpenSSL library")
-        if target == "linux-x86_64":
-            # The x86_64 release binary must include the native webview backend;
-            # a browser-only x86_64 build is a packaging regression. Local
-            # maintainers can opt into that explicitly with --allow-browser-only.
-            if allow_browser_only:
-                print("note: --allow-browser-only set; skipping linux-x86_64 webview checks")
-            else:
-                if "webview.platforms.gtk" not in pyz.toc:
-                    raise SystemExit(
-                        "Missing bundled webview GTK backend (webview.platforms.gtk); "
-                        "linux-x86_64 builds must include the native player window")
-                for prefix in GNUTLS_LIBS:
-                    require_prefix(names, prefix, "WebKit TLS library")
-                require_prefix(names, "gi_typelibs/WebKit2-", "WebKit2 typelib")
-                require_prefix(names, "gi_typelibs/Soup-", "Soup typelib")
 
     torrent_status = "with torrent support" if (not missing_torrent and has_libtorrent) else "without torrent support"
     print(f"{path}: player asset, modules and {target} TLS checks OK ({torrent_status}, "

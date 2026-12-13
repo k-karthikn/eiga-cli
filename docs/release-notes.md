@@ -1,5 +1,31 @@
 # Release notes
 
+## 1.1.0 (eiga-player 0.3.0: per-URL player selection)
+
+- Bundled player upgraded from 0.2.17 to **eiga-player 0.3.0**, whose headline
+  change is choosing a target per URL: installed media players (VLC, mpv,
+  MPlayer, FFplay, Celluloid and others where detected) for direct media, and
+  the system browser for embed/watch pages.
+- The built-in native webview is gone upstream: no `pywebview`, PyGObject,
+  GTK/WebKitGTK or WebView2 runtime is imported, bundled, or required. This
+  removes the `player-webview` extra, the `--with-webview` /
+  `--allow-browser-only` installer switches, the `EIGA_PLAYER_WEBVIEW` /
+  `EIGA_NO_WEBVIEW` environment variables, and the GTK/WebKit build packages
+  from CI and the release workflow. Release binaries are smaller and the single
+  Linux build now works on any host with glibc 2.35+.
+- New playback flags: `--player NAME`, `--vlc`, `--mpv`, `--ask`, `--no-ask`,
+  `--default-player NAME`, and `--player-config`. When more than one player can
+  play a URL and no default is saved, eiga-player shows a numbered menu on the
+  terminal; saved defaults live in `~/.config/eiga-player/config.toml` and are
+  shared with the standalone `eiga-player` binary.
+- The bundle guard now verifies the new player modules (`choose`, `config`,
+  `players`) in addition to the existing player/torrent/TLS checks, and accepts
+  a Python that statically links OpenSSL (no separate `libssl`/`libcrypto` in
+  the archive, as with uv's standalone builds) while still requiring them when
+  `_ssl` ships as a shared extension.
+- `--help` no longer mistakes a player-flag value (for example the `mpv` in
+  `--player mpv`) for a command name.
+
 ## 1.0.0 (ownership, policy, and integrity refresh)
 
 - Reframed the project as a source-neutral, extension-driven runtime with

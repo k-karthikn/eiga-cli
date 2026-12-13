@@ -36,8 +36,6 @@ This guide outlines our development workflow and standards to help you get start
 
      # Optional: enable embedded `--play` support in this checkout
      uv sync --extra player
-     # Linux desktop native window (optional)
-     uv sync --extra player --extra player-webview
      ```
 
    - **Option B: Using standard `venv` and `pip`**

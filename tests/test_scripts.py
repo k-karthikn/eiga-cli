@@ -28,7 +28,7 @@ SAMPLE_FILES = {
 DEPS_PROJECT = '''[project]
 dependencies = ["beautifulsoup4", "httpx"]
 [project.optional-dependencies]
-player = ["eiga-player==0.2.4", "pywebview>=6.2.1"]
+player = ["eiga-player==0.2.4"]
 '''
 
 
@@ -103,23 +103,35 @@ class BundleGuardContractTests(unittest.TestCase):
         self.assertEqual(_module_names(spec, "player_modules"),
                          _module_names(guard, "PLAYER_MODULES"))
 
+    def test_guard_covers_the_player_selection_modules(self):
+        # eiga-player 0.3.0 added choose/config/players; a bundle without them
+        # fails at import when the player resolves a target.
+        modules = set(_module_names(
+            (bump_version.ROOT / "scripts/check_bundle.py").read_text(encoding="utf-8"),
+            "PLAYER_MODULES"))
+        self.assertTrue({
+            "eiga_player.choose",
+            "eiga_player.config",
+            "eiga_player.players",
+        } <= modules)
+
 
 @unittest.skipIf(check_bundle is None, "PyInstaller is not installed")
 class BundleGuardTests(unittest.TestCase):
     @staticmethod
     def _archive(target: str, *, missing: tuple[str, ...] = (), upx: bool = False,
-                 browser_only: bool = False):
+                 static_ssl: bool = False, ssl_extension: bool = False):
         names = {"hls.min.js", "libtorrent/libtorrent.so"}
         modules = set(check_bundle.PLAYER_MODULES)
         if target == "windows-x86_64":
             names |= {"libssl-3.dll", "libcrypto-3.dll", "python313.dll"}
         else:
             names |= {"libssl.so.3", "libcrypto.so.3"}
-            if target == "linux-x86_64" and not browser_only:
-                modules.add("webview.platforms.gtk")
-                names |= {"gi_typelibs/WebKit2-4.1.typelib", "gi_typelibs/Soup-3.0.typelib"}
-                for prefix in check_bundle.GNUTLS_LIBS:
-                    names.add(prefix if prefix.startswith("gio_modules/") else prefix + ".3")
+        if static_ssl:
+            names -= {"libssl-3.dll", "libcrypto-3.dll",
+                      "libssl.so.3", "libcrypto.so.3"}
+        if ssl_extension:
+            names.add("_ssl.cpython-313-x86_64-linux-gnu.so")
         names -= set(missing)
         modules -= set(missing)
 
@@ -137,15 +149,15 @@ class BundleGuardTests(unittest.TestCase):
 
         return FakeArchive()
 
-    def _run_guard(self, target: str, *, missing=(), upx=False, browser_only=False,
-                   allow_browser_only=False):
+    def _run_guard(self, target: str, *, missing=(), upx=False, static_ssl=False,
+                   ssl_extension=False):
         with TemporaryDirectory() as directory:
             path = Path(directory) / "binary"
             path.touch()
-            archive = self._archive(target, missing=missing, upx=upx, browser_only=browser_only)
+            archive = self._archive(target, missing=missing, upx=upx,
+                                    static_ssl=static_ssl,
+                                    ssl_extension=ssl_extension)
             command = ["check_bundle.py", str(path), target]
-            if allow_browser_only:
-                command.append("--allow-browser-only")
             with mock.patch.object(check_bundle, "CArchiveReader", lambda _: archive):
                 return check_bundle.main(command)
 
@@ -172,21 +184,28 @@ class BundleGuardTests(unittest.TestCase):
                 with mock.patch.object(check_bundle, "CArchiveReader", lambda _: archive):
                     check_bundle.main(["check_bundle.py", str(path), "linux-x86_64", "--require-torrent"])
 
-    def test_linux_x86_64_browser_only_requires_explicit_override(self):
-        with self.assertRaises(SystemExit):
-            self._run_guard("linux-x86_64", browser_only=True)
-        self.assertEqual(
-            self._run_guard("linux-x86_64", browser_only=True, allow_browser_only=True), 0
-        )
+    def test_webview_free_bundle_is_accepted(self):
+        # Embed pages open in the system browser, so a bundle with no webview
+        # runtime or GTK typelibs is the supported layout.
+        archive = self._archive("linux-x86_64")
+        self.assertFalse([name for name in archive.toc if name.startswith("gi_typelibs/")])
+        self.assertEqual(self._run_guard("linux-x86_64"), 0)
 
-    def test_browser_only_override_still_checks_shared_payload(self):
-        for missing in (("hls.min.js",), (check_bundle.PLAYER_MODULES[0],)):
-            with self.subTest(missing=missing):
-                with self.assertRaises(SystemExit):
-                    self._run_guard(
-                        "linux-x86_64", missing=missing, browser_only=True,
-                        allow_browser_only=True,
-                    )
+    def test_statically_linked_openssl_needs_no_shared_libraries(self):
+        # uv's standalone CPython builds _ssl into libpython, so the archive has
+        # no libssl/libcrypto entries and must still pass.
+        for target in ("linux-x86_64", "windows-x86_64"):
+            with self.subTest(target=target):
+                self.assertEqual(
+                    self._run_guard(target, static_ssl=True), 0)
+
+    def test_shared_ssl_extension_still_requires_openssl(self):
+        for target, missing in (
+            ("linux-x86_64", ("libssl.so.3", "libcrypto.so.3")),
+            ("windows-x86_64", ("libssl-3.dll", "libcrypto-3.dll")),
+        ):
+            with self.subTest(target=target), self.assertRaises(SystemExit):
+                self._run_guard(target, missing=missing, ssl_extension=True)
 
     def test_windows_upx_python_dll_fails(self):
         with self.assertRaises(SystemExit):
@@ -198,21 +217,25 @@ class BundleGuardTests(unittest.TestCase):
 
 
 class InstallerHardeningTests(unittest.TestCase):
-    def test_posix_build_from_source_requires_webview_by_default(self):
+    def test_posix_build_from_source_checks_the_bundle(self):
         script = (bump_version.ROOT / "install.sh").read_text(encoding="utf-8")
-        self.assertIn('webview_mode="1"', script)
-        self.assertIn('export EIGA_PLAYER_WEBVIEW="$webview_mode"', script)
-        self.assertIn("--allow-browser-only", script)
-        self.assertIn("--extra player-webview", script)
-        self.assertIn('"${APP_DIR}[player-webview]"', script)
-        self.assertNotIn("continuing for local build", script)
+        self.assertIn("scripts/check_bundle.py", script)
         self.assertIn("refusing to install a broken binary", script)
+        self.assertNotIn("continuing for local build", script)
 
-    def test_windows_build_from_source_sets_webview_and_has_override(self):
+    def test_posix_installer_has_no_webview_switches(self):
+        script = (bump_version.ROOT / "install.sh").read_text(encoding="utf-8")
+        self.assertNotIn("player-webview", script)
+        self.assertNotIn("EIGA_PLAYER_WEBVIEW", script)
+        self.assertNotIn("--allow-browser-only", script)
+        self.assertNotIn("--with-webview", script)
+
+    def test_windows_installer_has_no_webview_switches(self):
         script = (bump_version.ROOT / "install.ps1").read_text(encoding="utf-8")
-        self.assertIn("$env:EIGA_PLAYER_WEBVIEW = '1'", script)
-        self.assertIn("-AllowBrowserOnly", script)
-        self.assertIn("'--allow-browser-only'", script)
+        self.assertNotIn("player-webview", script)
+        self.assertNotIn("EIGA_PLAYER_WEBVIEW", script)
+        self.assertNotIn("-AllowBrowserOnly", script)
+        self.assertNotIn("-WithWebview", script)
 
 
 @unittest.skipIf(sys.version_info < (3, 11), "tomllib is required for these tests")
@@ -247,7 +270,6 @@ class InstallBuildDepsTests(unittest.TestCase):
             commands,
             [
                 [sys.executable, "-m", "pip", "install", "beautifulsoup4", "httpx"],
-                [sys.executable, "-m", "pip", "install", "pywebview>=6.2.1"],
                 [sys.executable, "-m", "pip", "install", "--no-deps", "eiga-player==0.2.4"],
                 [sys.executable, "-m", "pip", "install", "libtorrent==2.0.14"],
                 [sys.executable, "-m", "pip", "install", "--no-deps", "."],
@@ -264,7 +286,6 @@ class InstallBuildDepsTests(unittest.TestCase):
             commands,
             [
                 [sys.executable, "-m", "pip", "install", "beautifulsoup4", "httpx"],
-                [sys.executable, "-m", "pip", "install", "pywebview>=6.2.1"],
                 [sys.executable, "-m", "pip", "install", "--no-deps", "--ignore-requires-python", "eiga-player==0.2.4"],
                 [sys.executable, "-m", "pip", "install", "--no-deps", "--ignore-requires-python", "."],
             ],

@@ -20,6 +20,11 @@ extensions; extensions register subcommands. `extensions`, `self`, and
 | `-p`, `--play` | Resolve then play/stream via embedded player (requires optional player runtime) |
 | `-d`, `--download` | Resolve then download (default) |
 | `--print-url` | Resolve and print the final URL, then exit (no download/play) |
+| `--player NAME` | Playback target for this run (`auto`, `browser`, `vlc`, `mpv`, or any detected player key) |
+| `--vlc` / `--mpv` | Shorthand for `--player vlc` / `--player mpv` |
+| `--ask` / `--no-ask` | Force or suppress the player-selection menu |
+| `--default-player NAME` | Save `NAME` as the player default and exit (`none` clears it) |
+| `--player-config` | Print the player config file and saved default, then exit |
 | `--extensions-dir PATH` | Override extension directory for this run (repeatable; `os.pathsep` lists also accepted; first match wins on duplicate IDs) |
 | `--list-extensions` | List discovered extensions and status |
 | `--extension-info ID` | Show one extension's manifest/command details |
@@ -28,6 +33,16 @@ extensions; extensions register subcommands. `extensions`, `self`, and
 
 `-p` and `-d` are mutually exclusive. `--play`/`--download`/`--print-url` are
 also accepted after an extension command and override the global intent.
+
+### Player selection
+
+Playback flags map to eiga-player 0.3.0's resolver. `--player NAME` (or the
+`--vlc`/`--mpv` shorthands) overrides the saved default for one run; `--ask` and
+`--no-ask` control the terminal menu. `--default-player` and `--player-config`
+are standalone actions handled before extension loading, so they work without a
+command. The default is stored by the player in
+`~/.config/eiga-player/config.toml` (`%APPDATA%\eiga-player\config.toml` on
+Windows) and shared with the standalone `eiga-player` binary.
 
 ## Built-in extension management
 

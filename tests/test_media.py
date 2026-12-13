@@ -82,6 +82,14 @@ class MediaTests(unittest.TestCase):
         player.assert_not_called()
         self.assertIn(magnet, [call.args[0] for call in printed.call_args_list])
 
+    def test_player_selection_is_forwarded_to_the_bridge(self):
+        with patch("eiga_cli.player.player_main", return_value=0) as player:
+            media = Media("https://cdn.example/f.mp4", "Movie", player="mpv", ask=False)
+            self.assertTrue(media.stream())
+        argv = player.call_args.args[0]
+        self.assertEqual("mpv", options(argv)["--player"])
+        self.assertIn("--no-ask", argv)
+
     def test_stream_link_uses_stream_kind_without_tool_prompt(self):
         url = "https://embed.example/episodes/one-piece-1999-season-1-episode-24#watch"
         with patch("eiga_cli.player.player_main", return_value=0) as player, \

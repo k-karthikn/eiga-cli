@@ -27,8 +27,8 @@ The base Python package is a source-neutral runtime with no player or BitTorrent
 | Termux (aarch64) | No (source only) | Yes (optional torrent engine skipped when unavailable) |
 
 The Linux x86_64 release binary is built on Ubuntu 22.04 and requires glibc
-2.35+ (Ubuntu 22.04+, Debian 12+, RHEL 9+) plus WebKitGTK 4.1 for the native
-player window. Use the source channel on older distributions.
+2.35+ (Ubuntu 22.04+, Debian 12+, RHEL 9+). Use the source channel on older
+distributions.
 
 ## Quick install
 
@@ -78,7 +78,7 @@ powershell -ExecutionPolicy Bypass -File .\install.ps1 -BuildFromSource
 
 `--build-from-source` builds the PyInstaller binary from the current checkout and installs it using the managed binary layout.
 
-On Linux x86_64 the local build requires the native player window: the installer sets `EIGA_PLAYER_WEBVIEW=1`, installs the `player` + `player-webview` extras, and refuses to install if PyInstaller cannot build the GTK/WebKit backend or if the bundle guard fails. Pass `--allow-browser-only` only when you intentionally want a browser-only local binary (for example on a machine without GTK/WebKit development packages). Windows `-BuildFromSource` likewise sets `EIGA_PLAYER_WEBVIEW=1`; `-AllowBrowserOnly` is the explicit override.
+The local build installs the `player` extra and refuses to install if the bundle guard fails. There is no embedded webview to build: embed pages open in your system browser, so no GTK/WebKit development packages are required. Windows uses `-BuildFromSource` the same way.
 
 ## Installer options
 
@@ -90,8 +90,6 @@ Linux/macOS (`install.sh`):
 --tag vX.Y.Z
 --ref REF                 # source channel only
 --build-from-source
---with-webview            # source/build: install the Linux native player extra
---allow-browser-only      # --build-from-source only: permit browser-only on linux-x86_64
 --prefix DIR              # test/dev install root override
 --dry-run
 --no-path-hint
@@ -217,7 +215,7 @@ After that, `eiga-cli self info` will show install metadata and `eiga-cli self u
 - **GitHub API rate limit**: pin a version (`--version X.Y.Z`) or retry later.
 - **No binary for this platform**: use `--channel source` (macOS/Termux/unsupported arch).
 - **Windows "file in use" during update**: close the running `eiga-cli` process; if the updater staged a helper script, run it after exit. The staged-swap path leaves `install.json` at the previous version; run the installer or `eiga-cli self update` once more to refresh metadata.
-- **`--build-from-source` fails the webview/bundle check**: install the GTK/WebKit development packages (and `uv`), or pass `--allow-browser-only` only if you intentionally want a browser-only local binary.
+- **`--build-from-source` fails the bundle check**: install `uv` and rerun; the guard reports exactly which bundled module or library is missing.
 - **`self update` says "already up to date" but you want to reinstall**: rerun with `--force` (or reinstall with the installer).
 - **Source update says "dirty tree"**: inspect local changes in the managed app dir, then rerun with `--force` only if you want to discard them.
 - **Stale update lock**: if no update is running, delete the reported `.update.lock` file.

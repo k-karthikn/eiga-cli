@@ -24,14 +24,10 @@ dependencies = [
 
 [project.optional-dependencies]
 # Embedded playback + magnet/torrent-capable player runtime (optional).
+# The player uses the system browser for embed pages and an installed media
+# player for media, so no webview runtime is pulled in.
 player = [
-    "eiga-player==0.2.17",
-    "pywebview>=6.2.1",
-]
-# Native player window on full Linux builds. Termux/aarch64 builds skip this
-# extra and use eiga-player's browser fallback instead.
-player-webview = [
-    "PyGObject>=3.50; sys_platform == 'linux'"
+    "eiga-player==0.3.0",
 ]
 
 [tool.setuptools]
