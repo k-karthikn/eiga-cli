@@ -13,8 +13,8 @@ pkgbase = eiga-cli-bin
 	source = eiga-cli-1.1.0.tar.gz::https://github.com/k-karthikn/eiga-cli/archive/refs/tags/v1.1.0.tar.gz
 	sha256sums = SKIP
 	source_x86_64 = eiga-cli-bin-1.1.0-x86_64::https://github.com/k-karthikn/eiga-cli/releases/download/v1.1.0/eiga-cli-1.1.0-linux-x86_64
-	sha256sums_x86_64 = SKIP
+	sha256sums_x86_64 = 4d6b717cdc2c12ffceef06fc6b53eb27c4e69afcf4f93273f95a85196a60a9e6
 	source_aarch64 = eiga-cli-bin-1.1.0-aarch64::https://github.com/k-karthikn/eiga-cli/releases/download/v1.1.0/eiga-cli-1.1.0-linux-aarch64
-	sha256sums_aarch64 = SKIP
+	sha256sums_aarch64 = bd66d54b118bc6daad751d828daad3b8fa3990585b3ca8d7de31abcfbe6a89c6
 
 pkgname = eiga-cli-bin
