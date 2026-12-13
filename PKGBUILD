@@ -14,7 +14,7 @@ conflicts=("${pkgname%-bin}")
 source=("${pkgname%-bin}-${pkgver}.tar.gz::${url}/archive/refs/tags/v${pkgver}.tar.gz")
 source_x86_64=("${pkgname}-${pkgver}-x86_64::${url}/releases/download/v${pkgver}/eiga-cli-${pkgver}-linux-x86_64")
 source_aarch64=("${pkgname}-${pkgver}-aarch64::${url}/releases/download/v${pkgver}/eiga-cli-${pkgver}-linux-aarch64")
-sha256sums=('SKIP')
+sha256sums=('dead83260d3a6f6c4ef6295ed37c5460ddf51bcc2d7d1815ae06f80b0fee9fe8')
 sha256sums_x86_64=('4d6b717cdc2c12ffceef06fc6b53eb27c4e69afcf4f93273f95a85196a60a9e6')
 sha256sums_aarch64=('bd66d54b118bc6daad751d828daad3b8fa3990585b3ca8d7de31abcfbe6a89c6')
 
